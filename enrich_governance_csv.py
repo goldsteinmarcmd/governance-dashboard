@@ -20,8 +20,10 @@ ACS_YEAR = "2024"
 ACS_PRODUCT = "acs/acs5"
 BASE = f"https://api.census.gov/data/{ACS_YEAR}/{ACS_PRODUCT}"
 
-# KFF-style: states that have NOT adopted ACA Medicaid expansion as commonly cited (~2025).
-# North Carolina expanded 2024 — excluded here. Verify periodically at kff.org.
+# KFF: states that have NOT adopted full ACA Medicaid expansion.
+# Verified 2026-07-11 against KFF (published 2026-05-21): 41 states+DC adopted, 10 have not.
+# Georgia has a partial/work-requirement program but is still non-expansion for KFF full ACA.
+# North Carolina expanded 2023–2024 — not in this set. Re-check: kff.org Medicaid expansion page.
 NOT_MEDICAID_EXPANDED = {
     "Alabama",
     "Florida",
@@ -336,7 +338,14 @@ def main() -> None:
         ("refresh_vera_incarceration", "Vera incarceration"),
         ("refresh_life_expectancy", "Life expectancy (Wikipedia)"),
         ("refresh_bea_gdp", "BEA GDP"),
+        ("refresh_sick_leave", "Sick leave"),
+        ("refresh_parental_leave", "Parental leave"),
+        ("refresh_paid_vacation", "Paid vacation"),
+        ("refresh_minimum_wage", "Minimum wage"),
+        ("refresh_education_per_capita", "Education per capita"),
         ("refresh_epa_aqi", "EPA AQI"),
+        ("refresh_eia_electricity", "EIA residential electricity"),
+        ("refresh_lead_energy_burden", "DOE LEAD LMI energy burden"),
     ):
         try:
             mod = __import__(mod_name, fromlist=["refresh_path"])
@@ -344,6 +353,55 @@ def main() -> None:
             print(f"{label}: completed (n={n}), {dst.name}")
         except Exception as exc:
             print(f"{label} skipped ({exc})")
+
+    from governance_sources import (
+        EDUCATION_FUNDING_COLUMN,
+        EDUCATION_FUNDING_PER_CAPITA_COLUMN,
+        GDP_COLUMN,
+        GDP_PER_CAPITA_COLUMN,
+        POP_UNDER_25_COLUMN,
+        POP_25_PLUS_COLUMN,
+        POP_COLUMN,
+        resolve_csv_column,
+    )
+    from refresh_utils import (
+        canonicalize_csv_headers,
+        read_csv_rows,
+        update_education_funding_per_capita,
+        update_population_under_25,
+        update_state_gdp_per_capita,
+        write_csv_rows,
+    )
+
+    n_hdr = canonicalize_csv_headers(dst)
+    print(f"Canonical column headers: {n_hdr} renamed in {dst.name}")
+
+    fieldnames, rows = read_csv_rows(dst)
+    gdp_col = resolve_csv_column(fieldnames, GDP_COLUMN, "State GDP (2022) (in millions)")
+    pop_col = resolve_csv_column(fieldnames, POP_COLUMN, "Population (2022)")
+    n_pc = update_state_gdp_per_capita(
+        fieldnames, rows, gdp_col, pop_col, GDP_PER_CAPITA_COLUMN
+    )
+    n_u25 = 0
+    n_edu_pc = 0
+    if POP_25_PLUS_COLUMN in fieldnames:
+        n_u25 = update_population_under_25(
+            fieldnames, rows, pop_col, POP_25_PLUS_COLUMN, POP_UNDER_25_COLUMN
+        )
+    funding_col = resolve_csv_column(
+        fieldnames, EDUCATION_FUNDING_COLUMN, "Total Education Funding (in thousands)"
+    )
+    if funding_col in fieldnames and POP_UNDER_25_COLUMN in fieldnames:
+        n_edu_pc = update_education_funding_per_capita(
+            fieldnames,
+            rows,
+            funding_col,
+            POP_UNDER_25_COLUMN,
+            EDUCATION_FUNDING_PER_CAPITA_COLUMN,
+        )
+    write_csv_rows(dst, fieldnames, rows)
+    print(f"GDP per capita: {n_pc} states updated in {dst.name}")
+    print(f"Population younger than 25: {n_u25} states; education funding per capita: {n_edu_pc} states")
 
 
 if __name__ == "__main__":

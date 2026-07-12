@@ -46,7 +46,7 @@ def _latest_rows_by_state(rows: list[dict[str, str]]) -> dict[str, dict[str, str
 
 def refresh_path(
     csv_path: Path,
-    pop_col: str = "Population (2022)",
+    pop_col: str | None = None,
     total_col: str = "Incarcerated Total",
     rate_col: str = "Incarceration Rate",
 ) -> int:
@@ -63,6 +63,21 @@ def refresh_path(
 
     if total_col not in fieldnames or rate_col not in fieldnames:
         raise ValueError(f"CSV missing {total_col} or {rate_col}")
+
+    try:
+        from governance_sources import POP_COLUMN, resolve_csv_column
+    except ImportError:
+        POP_COLUMN = "Population (ACS 2024 5-year)"
+
+        def resolve_csv_column(fieldnames: list[str], new_name: str, *legacy_names: str) -> str:
+            if new_name in fieldnames:
+                return new_name
+            for leg in legacy_names:
+                if leg in fieldnames:
+                    return leg
+            return new_name
+
+    pop_col = pop_col or resolve_csv_column(fieldnames, POP_COLUMN, "Population (2022)")
 
     n = 0
     for row in rows:

@@ -31,6 +31,26 @@ WIKI_URL = (
 DEFAULT_UCR_YEAR = 2024
 USER_AGENT = "GovernanceDashboardUCRRefresh/1.0 (educational; contact: local)"
 
+try:
+    from governance_sources import (
+        POP_COLUMN,
+        VIOLENT_COUNT_COLUMN,
+        VIOLENT_RATE_COLUMN,
+        resolve_csv_column,
+    )
+except ImportError:
+    POP_COLUMN = "Population (ACS 2024 5-year)"
+    VIOLENT_RATE_COLUMN = "Violent crime rate per 100,000 (2024)"
+    VIOLENT_COUNT_COLUMN = "Total Violent Crimes (2024)"
+
+    def resolve_csv_column(fieldnames: list[str], new_name: str, *legacy_names: str) -> str:
+        if new_name in fieldnames:
+            return new_name
+        for leg in legacy_names:
+            if leg in fieldnames:
+                return leg
+        return new_name
+
 
 def _norm_state_key(name: str) -> str:
     return re.sub(r"\s+", " ", str(name).strip())
@@ -62,9 +82,9 @@ def fetch_wikipedia_rates(year: int = DEFAULT_UCR_YEAR) -> dict[str, float]:
 def refresh_path(
     csv_path: Path,
     year: int = DEFAULT_UCR_YEAR,
-    rate_col: str = "Total Violent Crimes Occurred per 100,000",
-    count_col: str = "Total Violent Crimes (2020)",
-    pop_col: str = "Population (2022)",
+    rate_col: str | None = None,
+    count_col: str | None = None,
+    pop_col: str | None = None,
 ) -> int:
     """Update `csv_path` in place. Returns number of rows updated."""
     rates = fetch_wikipedia_rates(year)
@@ -72,8 +92,17 @@ def refresh_path(
         reader = csv.DictReader(f)
         fieldnames = list(reader.fieldnames or [])
         rows = list(reader)
+    rate_col = rate_col or resolve_csv_column(
+        fieldnames,
+        VIOLENT_RATE_COLUMN,
+        "Total Violent Crimes Occurred per 100,000",
+    )
+    count_col = count_col or resolve_csv_column(
+        fieldnames, VIOLENT_COUNT_COLUMN, "Total Violent Crimes (2020)"
+    )
+    pop_col = pop_col or resolve_csv_column(fieldnames, POP_COLUMN, "Population (2022)")
     if rate_col not in fieldnames or count_col not in fieldnames:
-        raise ValueError(f"CSV missing expected columns; have: {fieldnames[:8]}…")
+        raise ValueError(f"CSV missing violent-crime columns; have: {fieldnames[:12]}…")
 
     n = 0
     for row in rows:
@@ -93,10 +122,18 @@ def refresh_path(
             row[count_col] = str(est)
             n += 1
 
+    from refresh_utils import canonicalize_csv_headers, rename_csv_column
+
+    if rate_col != VIOLENT_RATE_COLUMN:
+        fieldnames = rename_csv_column(fieldnames, rows, rate_col, VIOLENT_RATE_COLUMN)
+    if count_col != VIOLENT_COUNT_COLUMN:
+        fieldnames = rename_csv_column(fieldnames, rows, count_col, VIOLENT_COUNT_COLUMN)
+
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
+    canonicalize_csv_headers(csv_path)
     return n
 
 

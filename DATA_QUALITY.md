@@ -5,12 +5,20 @@
 
 ---
 
-## Fixes applied this pass
+## Fixes applied (2026-05-22)
+
+| Issue | Location | Action |
+|--------|----------|--------|
+| Vermont legislature flipped R/D | `parse_party_strength` treated Wikipedia **`MC`** (Majority Caucus) as Republican | **`MC`** now maps first count → Democrats column (17–13 Senate, 94–56 House). **Party Control** → `Mixed` (R governor, D legislature). Re-run `refresh_politics_wiki.py`. |
+| Nebraska unicameral house blank | Wikipedia lower house `(Unicameral)` | `refresh_politics_wiki.py` mirrors Senate counts into House columns. |
+| Party Control ignored governor | `party_control_label` when both chambers agreed | If governor party ≠ unified chamber majority → **`Mixed`** (e.g. Vermont). |
+
+## Fixes applied (2026-04-19 pass)
 
 | Issue | Location | Action |
 |--------|----------|--------|
 | Spreadsheet formula in a cell | Nebraska, `State House Majority %` was `#DIV/0!` | Removed by fixing inputs (see Nebraska below). |
-| Impossible / missing numeric | Nebraska, `Life Expectancy 2019 Female` was `0` | Set to **81.0** as a placeholder consistent with neighboring years; **replace with an official CDC/NCHS value** when you cite this publicly. |
+| Impossible / missing numeric | Nebraska, `Life Expectancy 2019 Female` was `0` | Later set to **81.0** placeholder; **replaced 2026-07-11** with CDC NCHS 2021 female **80.3** (overall 77.8, male 75.4). |
 | Wrong state in narrative | South Dakota, `Sick Leave Policy` cited **North Dakota** | Corrected to **South Dakota**. |
 | Name typo | New York, `Governor` **Holuch** | Corrected to **Hochul**. |
 | Header typo | `State House Repbulicans` | Renamed to **`State House Republicans`** (regenerate enriched CSV so the new header propagates). |
@@ -55,13 +63,19 @@ After `enrich_governance_csv.py`, **median income**, **poverty rate**, **number 
 
 The same command chain also runs, in order: **`refresh_violent_crime_ucr.py`** (FBI UCR via Wikipedia), **`refresh_vera_incarceration.py`** (Vera *Incarceration Trends*), **`refresh_life_expectancy.py`** (Wikipedia → CDC-cited table), **`refresh_bea_gdp.py`** (BEA **SAGDP2N** if `BEA_API_KEY` is set), and **`refresh_epa_aqi.py`** (placeholder; AQI fields remain manual unless you extend it). Re-verify FBI, BJS, CDC, and BEA figures before external publication.
 
+## Verified 2026-07-11
+
+| Item | Result |
+|------|--------|
+| **Medicaid expansion Y/N** | Non-expansion set matches KFF (10 states): AL, FL, GA, KS, MS, SC, TN, TX, WI, WY. Enriched CSV has `N` for those 10 and `Y` for the other 40. Source: [KFF status page](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/) (published 2026-05-21). |
+| **Nebraska female LE** | Was a spreadsheet placeholder (`81.0` / formerly `0`). Official **CDC NCHS U.S. State Life Tables, 2021**: overall **77.8**, male **75.4**, female **80.3** ([NVSR 73-07](https://www.cdc.gov/nchs/data/nvsr/nvsr73/nvsr73-07.pdf)). Enriched CSV already matched; source `Sheet1` updated to the same values. |
+
 ## Manual review backlog (not auto-fixable without sources)
 
-1. **Mixed years across columns** — e.g. GDP 2022, life expectancy 2019, violent crime 2020, while ACS-backed fields use the enrichment vintage. Fine for exploration; **label charts** with the correct vintage per column when publishing.
-2. **Governor / party freshness** — several names and balances drift after elections (e.g. Louisiana row still shows a prior administration in your snapshot). **Refresh** from a single election-date cut.
-3. **North Carolina** — sick-leave narrative may be **stale** relative to Medicaid expansion and local law changes; **re-verify** against current statutes.
-4. **Nebraska female LE (81.0)** — placeholder until tied to **CDC WONDER** or another official series.
-5. **New Hampshire House** — very large seat counts (197/198); may be correct for that chamber’s size — **sanity-check** against official roster.
+1. **Mixed years across columns** — e.g. GDP vs life expectancy vs crime vintages differ by design. Fine for exploration; **label charts** with the correct vintage per column when publishing.
+2. **Governor / party freshness** — re-run `refresh_politics_wiki.py` after elections; spot-check against Open States / NGA.
+3. **North Carolina** — sick-leave narrative may be **stale** relative to local law changes; **re-verify** against current statutes.
+4. **New Hampshire House** — very large seat counts (197/198); may be correct for that chamber’s size — **sanity-check** against official roster.
 
 ---
 

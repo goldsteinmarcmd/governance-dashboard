@@ -40,7 +40,7 @@ On each `enrich_governance_csv.py` run, these **existing** sheet columns are **o
 | `SNAP household rate ACS (% HH)` | Households receiving SNAP ÷ all households | `B22001_002E` ÷ `B22001_001E` |
 | `Broadband household rate ACS (% HH)` | Households with any broadband subscription | `B28002_004E` ÷ `B28002_001E` |
 | `No internet access ACS (% HH)` | Households with no internet access | `B28002_013E` ÷ `B28002_001E` |
-| `Medicaid expansion adopted (Y/N)` | ACA Medicaid expansion adopted | **Manual rule:** `N` for Alabama, Florida, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin, Wyoming; `Y` otherwise. **Re-verify** at [KFF Medicaid expansion](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/) when politics change (e.g. new state adoptions). |
+| `Medicaid expansion adopted (Y/N)` | ACA Medicaid expansion adopted | **Manual rule** in `enrich_governance_csv.py`: `N` for Alabama, Florida, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin, Wyoming; `Y` otherwise. **Verified 2026-07-11** against [KFF](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/) (10 non-expansion states; GA partial program still counts as non-expansion). Re-check when a holdout adopts. |
 
 ## Violent crime (FBI UCR)
 
@@ -76,9 +76,25 @@ Refreshed by **`refresh_life_expectancy.py`**. Keep **`LE_TABLE_YEAR`** in that 
 
 Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise skipped).
 
-## EPA AQI columns
+## Political / workforce / environment (refresh scripts)
 
-`Median AQI`, `Max AQI`, `90th Percentile AQI`, and `% … Days` fields are **not** overwritten automatically (`refresh_epa_aqi.py` is a placeholder). Use [EPA AirData](https://www.epa.gov/outdoor-air-quality-data), [AQS](https://www.epa.gov/aqs), and [AirNow](https://www.airnow.gov/) to update the sheet or extend the script.
+| Columns | Script | Source |
+|---------|--------|--------|
+| `Governor`, `Party`, legislature counts & `Party Control` | `refresh_politics_wiki.py` | Wikipedia (verify with [Open States](https://openstates.org/) / [NGA](https://www.nga.org/governors/)) |
+| `Number of Doctors per 100,000 resident population` | `refresh_physicians_cdc.py` | [CDC NCHS 2018 table](https://www.ncbi.nlm.nih.gov/books/NBK569310/table/ch2.tab16/) |
+| `Total Education Funding (in thousands)` | `refresh_education_nces.py` | NCES NPEFS **TR** (total revenue, stored in thousands); fiscal year via `NCES_FISCAL_YEAR` (default **2022**) |
+| `Sick Leave Policy` | `refresh_sick_leave.py` | Narrative summary (CRS/NCSL-style; verify statutes) |
+| `Sick Leave Mandate (paid)` | `refresh_sick_leave.py` | `Y` / `Partial` / `N` |
+| `Sick Leave Pay Rule` | `refresh_sick_leave.py` | Compensation rule (e.g. regular rate of pay) |
+| `Sick Leave Accrual Rate` | `refresh_sick_leave.py` | Accrual formula (e.g. 1 hour per 30 hours worked) |
+| `Sick Leave Required Paid Hours` | `refresh_sick_leave.py` | State-mandated annual paid hours employers must provide (highest tier; blank if no fixed minimum) |
+| `Sick Leave Required Paid Days (8hr)` | `refresh_sick_leave.py` | Required paid hours ÷ 8 |
+| `Sick Leave Paid Hours Detail` | `refresh_sick_leave.py` | Size tiers and local-law notes |
+| `Minimum Wage (2026 $/hr)` | `refresh_minimum_wage.py` | General state minimum cash wage; [DOL state pages](https://www.dol.gov/agencies/whd/minimum-wage/state) / [NCSL](https://www.ncsl.org/labor-and-employment/state-minimum-wages) |
+| `Population younger than 25 (ACS …)` | `refresh_education_per_capita.py` | ACS **B01003** total minus **S1501** population **25 years and over** (under 25 only) |
+| `Education funding per capita (… pop under 25)` | `refresh_education_per_capita.py` | NCES NPEFS **TR** (dollars) ÷ population **younger than 25** — **not** total population |
+| `Minimum Wage Note (2026)` | `refresh_minimum_wage.py` | Regional tiers, mid-year increases, federal-floor notes |
+| `Max AQI`, `90th Percentile AQI`, `Median AQI`, `% … Days` | `refresh_epa_aqi.py` | [EPA AirData](https://aqs.epa.gov/aqsweb/airdata/download_files.html) annual county AQI (`EPA_AQI_YEAR`, default **2023**) |
 
 ## End-to-end refresh
 
@@ -86,7 +102,7 @@ Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise ski
 arch -arm64 python3 enrich_governance_csv.py
 ```
 
-runs ACS merge, then (in order): **`refresh_violent_crime_ucr`**, **`refresh_vera_incarceration`**, **`refresh_life_expectancy`**, **`refresh_bea_gdp`** (if `BEA_API_KEY` set), **`refresh_epa_aqi`** (no-op unless extended).
+runs ACS merge, then (in order): **`refresh_violent_crime_ucr`**, **`refresh_vera_incarceration`**, **`refresh_life_expectancy`**, **`refresh_bea_gdp`** (if `BEA_API_KEY` set), **`refresh_politics_wiki`**, **`refresh_physicians_cdc`**, **`refresh_education_nces`**, **`refresh_sick_leave`**, **`refresh_parental_leave`**, **`refresh_paid_vacation`**, **`refresh_minimum_wage`**, **`refresh_epa_aqi`**.
 
 **Join key**
 

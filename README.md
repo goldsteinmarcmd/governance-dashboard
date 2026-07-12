@@ -13,13 +13,40 @@ pip install -r requirements-dashboard.txt
 streamlit run app.py
 ```
 
-Tabs: **Overview** (medians, including **median income**) · **US map** · **Rank states** · **Compare metrics** · **Correlation** (heatmaps of **Pearson r**, **R²**, **p-values** across metrics) · **Policy vs outcomes** · **Trends** · **Full table** · **About**.
+Tabs: **US map** · **Rank states** · **Compare metrics** · **Correlation** (heatmaps of **Pearson r**, **R²**, **p-values** across metrics) · **Policy vs outcomes** · **Full table** · **About**.
+
+### Rule 2 (energy + housing stress) — Maslow cross-metrics
+
+Columns from `refresh_eia_electricity.py`:
+
+- `_elec_price_cents` — residential ¢/kWh (EIA)
+- `_elec_vs_us_pct` — vs US average
+
+Columns from `refresh_lead_energy_burden.py` (reads `data/lead_state_lmi_energy_burden.csv`):
+
+- `_lead_lmi_burden_pct` — LMI energy burden % (DOE LEAD 2022, households below 80% AMI)
+- `_lead_lmi_burden_vs_us_pct` — vs average of states in table
+
+Rebuild LEAD cache when DOE publishes a new vintage (slow; downloads OpenEI state zips):
+
+```bash
+python3 build_lead_state_burden_cache.py   # resume-friendly; ~5–15 GB download once
+python3 refresh_lead_energy_burden.py
+```
+
+Pair in **Compare metrics** or **Correlation** with ACS columns: `_rent30`, `_rent50`, `_snap`, `_child_pov_pct`, `_median_aqi`, `_poverty_pct`, `_elec_price_cents`.
+
+For **shutoff policy**, link [Energy Justice Lab](https://utilitydisconnections.org/) in posts. Full RFRF doc set: `rfrf_reddit/docs/ENERGY_AND_RULE2.md`.
+
+Suggested pairs: high `_elec_price_cents` + high `_rent30` (“double squeeze”); high `_lead_lmi_burden_pct` + moderate `_elec_price_cents` (burden ≠ sticker price); high `_lead_lmi_burden_pct` + high `_child_pov_pct`.
 
 After editing `governence_data - Sheet1.csv`:
 
 ```bash
 python3 enrich_governance_csv.py
 ```
+
+That run refreshes **ACS**, **violent crime**, **incarceration**, **life expectancy**, **BEA GDP** (needs `BEA_API_KEY`), **governors/legislature**, **physicians**, **education funding**, **sick leave**, **AQI**, **EIA residential electricity**, and **DOE LEAD LMI energy burden** columns. Optional env vars: `NCES_FISCAL_YEAR`, `EPA_AQI_YEAR`, `EIA_ELECTRICITY_YEAR`, `EIA_API_KEY`, `LEAD_ENERGY_BURDEN_YEAR` (see `.env.example`).
 
 ## Vision deck (Marp)
 
@@ -37,11 +64,13 @@ Or use the **Marp for VS Code** extension for preview.
 |------|------|
 | `governence_data - Sheet1.csv` | Editable source |
 | `governence_data_enriched_acs2022.csv` | Source + ACS columns |
-| `enrich_governance_csv.py` | Regenerate enriched CSV (Census API) |
+| `build_lead_state_burden_cache.py` | One-time/rebuild LEAD state burden cache (OpenEI downloads) |
+| `refresh_lead_energy_burden.py` | Merge LEAD LMI burden into enriched CSV |
+| `data/lead_state_lmi_energy_burden.csv` | Bundled LEAD cache (50 states, AMI <80%) |
 | `DATA_DICTIONARY_governance_enrichment.md` | ACS column definitions |
 | `DATA_QUALITY.md` | Validation notes |
 | `RFRF_VISION_DECK.md` | Marp slides |
-| `us_national_timeseries.csv` | Add `year` rows for Trends tab |
+| `us_national_timeseries.csv` | Optional national median time series data file |
 
 ## Secrets (local only)
 

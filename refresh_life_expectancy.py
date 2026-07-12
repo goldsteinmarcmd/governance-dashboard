@@ -24,8 +24,30 @@ import pandas as pd
 WIKI_URL = (
     "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_life_expectancy"
 )
-LE_TABLE_YEAR = 2021
+try:
+    from governance_sources import LE_YEAR
+except ImportError:
+    LE_YEAR = "2021"
+
+LE_TABLE_YEAR = int(LE_YEAR)
 USER_AGENT = "GovernanceDashboardLERefresh/1.0 (educational)"
+
+try:
+    from governance_sources import LE_COLUMNS, resolve_csv_column
+except ImportError:
+    LE_COLUMNS = (
+        "Life Expectancy (2021)",
+        "Life Expectancy Male (2021)",
+        "Life Expectancy Female (2021)",
+    )
+
+    def resolve_csv_column(fieldnames: list[str], new_name: str, *legacy_names: str) -> str:
+        if new_name in fieldnames:
+            return new_name
+        for leg in legacy_names:
+            if leg in fieldnames:
+                return leg
+        return new_name
 
 
 def _norm_state(s: str) -> str:
@@ -63,15 +85,18 @@ def fetch_le(year: int = LE_TABLE_YEAR) -> dict[str, tuple[float, float, float]]
 def refresh_path(
     csv_path: Path,
     year: int = LE_TABLE_YEAR,
-    col_all: str = "Life Expectancy 2019",
-    col_m: str = "Life Expectancy 2019 Male",
-    col_f: str = "Life Expectancy 2019 Female",
+    col_all: str | None = None,
+    col_m: str | None = None,
+    col_f: str | None = None,
 ) -> int:
     le = fetch_le(year)
     with csv_path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         fieldnames = list(reader.fieldnames or [])
         rows = list(reader)
+    col_all = col_all or resolve_csv_column(fieldnames, LE_COLUMNS[0], "Life Expectancy 2019")
+    col_m = col_m or resolve_csv_column(fieldnames, LE_COLUMNS[1], "Life Expectancy 2019 Male")
+    col_f = col_f or resolve_csv_column(fieldnames, LE_COLUMNS[2], "Life Expectancy 2019 Female")
 
     n = 0
     for row in rows:
@@ -87,10 +112,19 @@ def refresh_path(
             row[col_f] = f"{f:.1f}"
         n += 1
 
+    from refresh_utils import canonicalize_csv_headers, rename_csv_column
+
+    for old, new in zip(
+        (col_all, col_m, col_f),
+        LE_COLUMNS,
+    ):
+        if old != new:
+            fieldnames = rename_csv_column(fieldnames, rows, old, new)
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
+    canonicalize_csv_headers(csv_path)
     return n
 
 
