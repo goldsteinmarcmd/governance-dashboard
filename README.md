@@ -2,6 +2,20 @@
 
 State-level **governance + outcomes** data for Reasonable Future–style arguments, plus a **Streamlit** explorer and a **Marp** vision deck.
 
+## Live site (GitHub Pages)
+
+Interactive static dashboard (map, rankings, compare, correlation, table):
+
+**https://goldsteinmarcmd.github.io/governance-dashboard/**
+
+Rebuild locally anytime with:
+
+```bash
+python3 build_github_pages.py
+```
+
+That writes `docs/` (deployed automatically on push to `main` via `.github/workflows/deploy-pages.yml`). For the full explorer (sidebar filters, policy vs outcomes, full column set), use the Streamlit app below.
+
 ## Evidence app (Streamlit)
 
 ```bash
@@ -62,6 +76,8 @@ Or use the **Marp for VS Code** extension for preview.
 
 | File | Role |
 |------|------|
+| `build_github_pages.py` | Builds static GitHub Pages site into `docs/` |
+| `.github/workflows/deploy-pages.yml` | Deploys Pages on push to `main` |
 | `governence_data - Sheet1.csv` | Editable source |
 | `governence_data_enriched_acs2022.csv` | Source + ACS columns |
 | `build_lead_state_burden_cache.py` | One-time/rebuild LEAD state burden cache (OpenEI downloads) |
