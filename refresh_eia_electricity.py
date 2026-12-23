@@ -5,7 +5,7 @@ State residential electricity prices from EIA Open Data API v2.
 Source: electricity/retail-sales, sector RES (residential), annual average ¢/kWh.
 Also writes % difference vs U.S. average for the same vintage.
 
-Override year with env `EIA_ELECTRICITY_YEAR` (default 2024).
+Override year with env `EIA_ELECTRICITY_YEAR` (default 2025).
 Optional API key: `EIA_API_KEY` in env or .env (falls back to DEMO_KEY).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from governance_sources import (
     EIA_ELECTRICITY_VS_US_COLUMN,
     EIA_ELECTRICITY_YEAR,
 )
-from refresh_utils import USER_AGENT, norm_state, read_csv_rows, write_csv_rows
+from refresh_utils import USER_AGENT, canonicalize_csv_headers, norm_state, read_csv_rows, write_csv_rows
 
 EIA_API_URL = "https://api.eia.gov/v2/electricity/retail-sales/data/"
 
@@ -164,6 +164,7 @@ def ensure_columns(fieldnames: list[str]) -> list[str]:
 
 def refresh_path(csv_path: Path, year: str | None = None) -> int:
     yr = year or EIA_ELECTRICITY_YEAR
+    canonicalize_csv_headers(csv_path)  # rename last year's column before filling it
     fieldnames, rows = read_csv_rows(csv_path)
     fieldnames = ensure_columns(fieldnames)
 

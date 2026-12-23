@@ -34,8 +34,8 @@ On each `enrich_governance_csv.py` run, these **existing** sheet columns are **o
 | `ACS vintage (suggested metrics)` | Label for the row’s ACS product | Literal from script, e.g. `2024 ACS 5-year` |
 | `Uninsured population ACS (count)` | People with no health insurance coverage | `B27001` — sum of all “No health insurance coverage” leaf estimates |
 | `Uninsured rate ACS (% of pop in B27001 universe)` | Uninsured ÷ `B27001_001E` total | Same table |
-| `Rent burden 30%+ ACS (% renter HH)` | Renter households paying ≥30% of income on gross rent | `B25070_007E`–`010E` ÷ `B25070_001E` |
-| `Rent burden 50%+ ACS (% renter HH)` | Renter households paying ≥50% of income on gross rent | `B25070_010E` ÷ `B25070_001E` |
+| `Rent burden 30%+ ACS (% renter HH)` | Renter households paying ≥30% of income on gross rent | `B25070_007E`–`010E` ÷ (`B25070_001E` − `011E`). Renters Census could not compute are left out, as in its published rate |
+| `Rent burden 50%+ ACS (% renter HH)` | Renter households paying ≥50% of income on gross rent | `B25070_010E` ÷ (`B25070_001E` − `011E`) |
 | `Child poverty rate ACS (% under 18)` | Under-18 in poverty ÷ under-18 population in poverty universe | `B17001` — sum below-poverty under-18 ÷ (below + at/above under-18) |
 | `SNAP household rate ACS (% HH)` | Households receiving SNAP ÷ all households | `B22001_002E` ÷ `B22001_001E` |
 | `Broadband household rate ACS (% HH)` | Households with any broadband subscription | `B28002_004E` ÷ `B28002_001E` |
@@ -55,18 +55,18 @@ Refreshed by **`refresh_violent_crime_ucr.py`** (also run automatically at the e
 
 | Column | Definition | Source |
 |--------|------------|--------|
-| `Incarcerated Total` | Latest-year `total_incarceration` from Vera | [Incarceration Trends — state CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv) ([repo](https://github.com/vera-institute/incarceration_trends), [site](https://trends.vera.org/)). |
-| `Incarceration Rate` | `total_incarceration` ÷ ACS **B01003** population × 100 (% of residents) | Same; compare with [BJS](https://bjs.ojp.gov/). |
+| `Incarcerated Total` | **2023** jail + prison population from Vera. AK, CT, DE, HI, RI and VT run one combined system, so their `total_prison_pop` already covers everyone and jail is not added again | [Incarceration Trends — state CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv) ([repo](https://github.com/vera-institute/incarceration_trends), [site](https://trends.vera.org/)). |
+| `Incarceration Rate` | `Incarcerated Total` ÷ ACS **B01003** population × 100 (% of residents) | Same; compare with [BJS](https://bjs.ojp.gov/). |
 
 Refreshed by **`refresh_vera_incarceration.py`** (chained after `enrich_governance_csv.py`).
 
-## Life expectancy (Wikipedia → CDC citations)
+## Life expectancy (CDC NCHS)
 
 | Column | Definition | Source |
 |--------|------------|--------|
-| `Life Expectancy 2019`, `… Male`, `… Female` | **2021** column (default) from Wikipedia [*life expectancy by state*](https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_life_expectancy) | Page cites **CDC NCHS**; verify with [CDC life expectancy](https://www.cdc.gov/nchs/life-expectancy.htm) and [IHME](https://www.healthdata.org/research-analysis/gbd). Headers remain “2019” for template compatibility. |
+| `Life Expectancy (2024)`, `… Male`, `… Female` | Life expectancy at birth, 2024 | [CDC NCHS, U.S. Life Expectancy by State and Sex](https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm) |
 
-Refreshed by **`refresh_life_expectancy.py`**. Keep **`LE_TABLE_YEAR`** in that script aligned with **`LE_DATA_YEAR`** in `app.py`.
+Refreshed by **`refresh_life_expectancy.py`** from `data/cdc_life_expectancy_2024.csv`. The year is `LE_YEAR` in `governance_sources.py`.
 
 ## State GDP (BEA)
 
@@ -90,7 +90,7 @@ Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise ski
 | `Sick Leave Required Paid Hours` | `refresh_sick_leave.py` | State-mandated annual paid hours employers must provide (highest tier; blank if no fixed minimum) |
 | `Sick Leave Required Paid Days (8hr)` | `refresh_sick_leave.py` | Required paid hours ÷ 8 |
 | `Sick Leave Paid Hours Detail` | `refresh_sick_leave.py` | Size tiers and local-law notes |
-| `Minimum Wage (2026 $/hr)` | `refresh_minimum_wage.py` | General state minimum cash wage; [DOL state pages](https://www.dol.gov/agencies/whd/minimum-wage/state) / [NCSL](https://www.ncsl.org/labor-and-employment/state-minimum-wages) |
+| `Minimum Wage (2026 $/hr)` | `refresh_minimum_wage.py` | General statewide minimum cash wage in effect on **December 31, 2026** (regional rates are in the note column); [DOL state pages](https://www.dol.gov/agencies/whd/minimum-wage/state) / [NCSL](https://www.ncsl.org/labor-and-employment/state-minimum-wages) |
 | `Population younger than 25 (ACS …)` | `refresh_education_per_capita.py` | ACS **B01003** total minus **S1501** population **25 years and over** (under 25 only) |
 | `Education funding per capita (… pop under 25)` | `refresh_education_per_capita.py` | NCES NPEFS **TR** (dollars) ÷ population **younger than 25** — **not** total population |
 | `Minimum Wage Note (2026)` | `refresh_minimum_wage.py` | Regional tiers, mid-year increases, federal-floor notes |

@@ -16,6 +16,20 @@ python3 build_github_pages.py
 
 That writes `docs/` (deployed automatically on push to `main` via `.github/workflows/deploy-pages.yml`). For the full explorer (sidebar filters, policy vs outcomes, full column set), use the Streamlit app below.
 
+## 2026 end-of-year report
+
+**https://goldsteinmarcmd.github.io/governance-dashboard/2026/**
+
+```bash
+python3 check_data.py          # range and consistency checks; also gates the deploy
+python3 build_year_report.py   # writes docs/2026/: page, 50 state links, share cards
+```
+
+- Each state has its own link with its own preview image, e.g. `…/2026/oh/`.
+- Share cards are written to `docs/2026/cards/`: six feed posts (1080×1350), one portrait and one wide card per state.
+- Ready-to-paste captions and alt text: `report/2026/POSTS.md`.
+- Every number in the prose is computed from the CSV at build time. The build stops if a headline claim stops being true.
+
 ## Evidence app (Streamlit)
 
 ```bash
@@ -77,7 +91,9 @@ Or use the **Marp for VS Code** extension for preview.
 | File | Role |
 |------|------|
 | `build_github_pages.py` | Builds static GitHub Pages site into `docs/` |
-| `.github/workflows/deploy-pages.yml` | Deploys Pages on push to `main` |
+| `.github/workflows/deploy-pages.yml` | Checks the data, builds both pages, deploys on push to `main` |
+| `check_data.py` | Data checks; a failure blocks the deploy |
+| `build_year_report.py`, `report_cards.py`, `report/2026/` | The 2026 report and its share cards |
 | `governence_data - Sheet1.csv` | Editable source |
 | `governence_data_enriched_acs2022.csv` | Source + ACS columns |
 | `build_lead_state_burden_cache.py` | One-time/rebuild LEAD state burden cache (OpenEI downloads) |

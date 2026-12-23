@@ -2,9 +2,11 @@
 """
 State minimum wage (general hourly rate employers must pay covered workers).
 
-Curated from U.S. DOL state minimum wage pages, NCSL, and published 2026 schedules
-(effective Jan. 1, 2026 unless noted). Employers must pay the higher of federal ($7.25)
-and applicable state/local rates.
+Curated from U.S. DOL state minimum wage pages, NCSL, and published 2026 schedules.
+Rates are those **in effect on Dec. 31, 2026** (mid-year increases in AK, OR and FL included).
+Where a state sets regional rates, this is the general statewide rate, not the metro tier
+(New York outside NYC/Long Island/Westchester; Oregon's standard rate). Employers must pay the
+higher of federal ($7.25) and applicable state/local rates.
 
 Sources: https://www.dol.gov/agencies/whd/minimum-wage/state
 https://www.ncsl.org/labor-and-employment/state-minimum-wages
@@ -32,12 +34,12 @@ def _w(rate: float, note: str = "") -> MinimumWageInfo:
     return MinimumWageInfo(rate=f"{rate:.2f}", note=note)
 
 
-# Effective rates for 2026 (Jan. 1 unless noted in note field).
+# Rates in effect Dec. 31, 2026.
 STATE_MINIMUM_WAGE: dict[str, MinimumWageInfo] = {
     "Alabama": _w(7.25, FEDERAL_NOTE),
     "Alaska": _w(
-        13.00,
-        "Increases to $14.00/hr effective July 1, 2026 (ballot measure schedule).",
+        14.00,
+        "Rose from $13.00 on July 1, 2026 (2024 ballot measure); $15.00 on July 1, 2027.",
     ),
     "Arizona": _w(15.15, "Indexed to CPI."),
     "Arkansas": _w(11.00),
@@ -45,7 +47,7 @@ STATE_MINIMUM_WAGE: dict[str, MinimumWageInfo] = {
     "Colorado": _w(15.16, "Indexed to CPI; local ordinances may be higher."),
     "Connecticut": _w(16.94),
     "Delaware": _w(15.00),
-    "Florida": _w(14.00, "Increases to $15.00/hr effective Sept. 30, 2026."),
+    "Florida": _w(15.00, "Rose from $14.00 on Sept. 30, 2026 (2020 ballot measure)."),
     "Georgia": _w(
         7.25,
         "State statutory $5.15 for some non-FLSA employers; FLSA-covered workers $7.25.",
@@ -75,16 +77,16 @@ STATE_MINIMUM_WAGE: dict[str, MinimumWageInfo] = {
     ),
     "New Mexico": _w(12.00, "Santa Fe and other locals may be higher."),
     "New York": _w(
-        17.00,
-        "NYC, Long Island & Westchester $17.00/hr; remainder of state $16.00/hr.",
+        16.00,
+        "General statewide rate; NYC, Long Island & Westchester $17.00/hr.",
     ),
     "North Carolina": _w(7.25, FEDERAL_NOTE),
     "North Dakota": _w(7.25, FEDERAL_NOTE),
     "Ohio": _w(11.00, "Indexed to CPI for employers with gross receipts over threshold."),
     "Oklahoma": _w(7.25, FEDERAL_NOTE),
     "Oregon": _w(
-        15.05,
-        "Standard rate; Portland metro $16.30/hr; non-urban counties $14.05/hr.",
+        15.55,
+        "Standard rate since July 1, 2026; Portland metro $16.80/hr; non-urban counties $14.55/hr.",
     ),
     "Pennsylvania": _w(7.25, FEDERAL_NOTE),
     "Rhode Island": _w(16.00),
@@ -94,7 +96,7 @@ STATE_MINIMUM_WAGE: dict[str, MinimumWageInfo] = {
     "Texas": _w(7.25, FEDERAL_NOTE),
     "Utah": _w(7.25, FEDERAL_NOTE),
     "Vermont": _w(14.42, "Indexed to CPI."),
-    "Virginia": _w(12.77, "Scheduled annual increases."),
+    "Virginia": _w(12.77, "Rises to $13.75 on Jan. 1, 2027 and $15.00 on Jan. 1, 2028 (signed April 2026)."),
     "Washington": _w(17.13, "Highest statewide rate; Seattle and other cities higher."),
     "West Virginia": _w(8.75, "Applies when employer has 6+ non-exempt employees."),
     "Wisconsin": _w(7.25, FEDERAL_NOTE),

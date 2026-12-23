@@ -85,7 +85,7 @@ METRIC_DEFINITIONS: dict[str, str] = {
     ),
     f"Life Expectancy ({LE_YEAR})": (
         f"Average expected lifespan at birth (years). Higher = longer life. "
-        f"Wikipedia state table ({LE_YEAR} column); verify with CDC NCHS."
+        f"CDC NCHS state life expectancy, {LE_YEAR}."
     ),
     f"Life Expectancy Male ({LE_YEAR})": f"Male life expectancy at birth (years). Source year {LE_YEAR}.",
     f"Life Expectancy Female ({LE_YEAR})": f"Female life expectancy at birth (years). Source year {LE_YEAR}.",
@@ -124,9 +124,10 @@ METRIC_DEFINITIONS: dict[str, str] = {
     VIOLENT_COUNT_COLUMN: (
         f"Estimated total violent crimes ({UCR_YEAR}), calculated as rate × population ÷ 100,000."
     ),
-    "Incarcerated Total": "Estimated number of people incarcerated in state/territory facilities (Vera Incarceration Trends).",
+    "Incarcerated Total": "People held in jails and state prisons, 2023 (Vera Incarceration Trends). Federal prisons are not included.",
     "Incarceration Rate": (
-        "Share of residents who are incarcerated (percent). Higher = more incarceration relative to population."
+        "People in jails and state prisons in 2023 as a percent of residents. "
+        "Higher = more incarceration relative to population."
     ),
     "Uninsured population ACS (count)": (
         f"Count of people without health insurance. From ACS B27001. {ACS_VINTAGE}"
@@ -136,11 +137,11 @@ METRIC_DEFINITIONS: dict[str, str] = {
     ),
     "Rent burden 30%+ ACS (% renter HH)": (
         "Percent of renter households paying 30% or more of income on rent (cost-burdened). "
-        f"From ACS B25070. {ACS_VINTAGE}"
+        f"From ACS B25070, leaving out renters whose share could not be computed. {ACS_VINTAGE}"
     ),
     "Rent burden 50%+ ACS (% renter HH)": (
         "Percent of renter households paying 50% or more of income on rent (severely burdened). "
-        f"From ACS B25070. {ACS_VINTAGE}"
+        f"From ACS B25070, leaving out renters whose share could not be computed. {ACS_VINTAGE}"
     ),
     "Child poverty rate ACS (% under 18)": (
         "Percent of children under 18 below the poverty line. "

@@ -458,10 +458,10 @@ STATE_SICK_LEAVE: dict[str, SickLeaveInfo] = {
     ),
     "Virginia": _info(
         mandate="N",
-        hours_detail="Statewide paid sick leave for most private employers passed 2026 (implementation pending); home health workers covered separately",
+        hours_detail="Statewide paid sick leave for most private employers signed 2026, effective July 1, 2027; home health workers covered separately",
         policy=(
             "No broad statewide paid sick leave mandate in effect for most workers yet. "
-            "Legislation passed in 2026 (~40 hours/year at regular pay, 1 hour per 30 hours worked) pending implementation. "
+            "Legislation passed in 2026 (~40 hours/year at regular pay, 1 hour per 30 hours worked) takes effect July 1, 2027. "
             "Paid sick leave required for home health workers."
         ),
     ),

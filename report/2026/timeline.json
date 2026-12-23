@@ -1,0 +1,74 @@
+[
+  {
+    "when": "Jan 1",
+    "kind": "up",
+    "title": "Nineteen states raised their minimum wage",
+    "text": "The Economic Policy Institute put the number of workers getting a raise at more than 8.3 million.",
+    "source": "Economic Policy Institute",
+    "url": "https://www.epi.org/blog/over-8-3-million-workers-will-benefit-from-minimum-wage-increases-on-january-1-nineteen-states-will-raise-their-minimum-wages-heres-where/"
+  },
+  {
+    "when": "Jan 1",
+    "kind": "up",
+    "title": "Delaware and Minnesota began paying family leave",
+    "text": "Both programs had been law for years. This is when the benefits started.",
+    "source": "HR Dive",
+    "url": "https://www.hrdive.com/news/state-paid-family-leave-benefit-changes-in-2026/809625/"
+  },
+  {
+    "when": "April",
+    "kind": "later",
+    "title": "Virginia passed three of these at once",
+    "text": "A $15 minimum wage by 2028, paid sick leave from July 2027, and paid family leave, paying from December 2028. None of it is in force yet, so Virginia still counts as two of four here.",
+    "source": "Virginia Mercury",
+    "url": "https://virginiamercury.com/2026/05/12/virginia-becomes-first-southern-state-to-mandate-paid-family"
+  },
+  {
+    "when": "May 1",
+    "kind": "up",
+    "title": "Maine began paying family and medical leave",
+    "text": "By June 30 the state had decided 6,492 claims and approved 73% of them.",
+    "source": "Maine Department of Labor",
+    "url": "https://www.maine.gov/paidleave/docs/2026/ClaimsAdministrationAnnualReport2026.pdf"
+  },
+  {
+    "when": "June 16",
+    "kind": "down",
+    "title": "Oklahoma voters rejected a $15 minimum wage",
+    "text": "State Question 832 failed, about 55% to 45%. The wage stays at $7.25.",
+    "source": "KGOU",
+    "url": "https://www.kgou.org/politics-and-government/2026-06-16/ballot-provision-to-raise-oklahomas-minimum-wage-fails"
+  },
+  {
+    "when": "July 1",
+    "kind": "up",
+    "title": "Alaska went to $14.00, Oregon to $15.55",
+    "text": "Alaska’s raise came from a 2024 ballot measure. Oregon’s follows inflation.",
+    "source": "Ogletree Deakins, midyear 2026 list",
+    "url": "https://ogletree.com/insights-resources/blog-posts/2026-midyear-state-and-local-minimum-wage-increases/"
+  },
+  {
+    "when": "Sept 30",
+    "kind": "up",
+    "title": "Florida reached $15.00",
+    "text": "This was the last scheduled step of a 2020 ballot measure.",
+    "source": "Ballotpedia",
+    "url": "https://ballotpedia.org/Minimum_wage_increases_in_2026"
+  },
+  {
+    "when": "Nov 3",
+    "kind": "up",
+    "title": "South Dakota voters kept Medicaid expansion protected",
+    "text": "They rejected Amendment I, which would have let the state drop expansion if federal funding fell below 90%.",
+    "source": "Dakota News Now",
+    "url": "https://www.dakotanewsnow.com/2026/11/04/south-dakota-voters-reject-medicaid-60-threshold-amendments-pass-voter-id-unclaimed-property/"
+  },
+  {
+    "when": "Next: Jan 1, 2027",
+    "kind": "later",
+    "title": "Sixteen states raise wages again",
+    "text": "More than 6.6 million workers are due a raise. Michigan’s is the largest, $1.27 an hour, to $15.00.",
+    "source": "Economic Policy Institute",
+    "url": "https://www.epi.org/blog/sixteen-states-will-raise-their-minimum-wages-on-january-1-lifting-pay-for-over-6-6-million-workers/"
+  }
+]

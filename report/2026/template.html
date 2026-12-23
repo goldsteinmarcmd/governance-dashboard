@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasonable Future report 2026</title>
+<meta name="description" content="Four basic protections, 50 states, end of 2026. {{ALL4_CAP}} states have all four. {{NONE_CAP}} have none. Check yours.">
+<link rel="canonical" href="{SITE_URL}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Where you live still decides what you can count on">
+<meta property="og:description" content="Four basic protections, 50 states, end of 2026. {{ALL4_CAP}} states have all four. {{NONE_CAP}} have none. Check yours.">
+<meta property="og:url" content="{SITE_URL}">
+<meta property="og:image" content="{SITE_URL}cards/cover-wide.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tile map of the 50 states, red for Republican, blue for Democrat and purple for mixed control. Dots on each tile show how many of four basic protections are in force at the end of 2026.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the report</a>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="brand">Reasonable Future report, 2026</p>
+      <h1>Where you live still decides what you can count on</h1>
+      <p class="dek">{{ALL4_CAP}} states have all four of these basic protections in force at the end of 2026. {{NONE_CAP}} have none of them.</p>
+      <ul class="four">
+        <li>Medicaid expansion</li>
+        <li>A paid sick leave law</li>
+        <li>Paid parental leave that is paying benefits now</li>
+        <li>A minimum wage above the federal $7.25</li>
+      </ul>
+      <p class="pick-label"><label for="state-hero">Find your state</label></p>
+      <select id="state-hero" class="state-select"></select>
+    </div>
+    <figure class="hero-map">
+      <div id="hero-map" role="group" aria-label="Tile map: number of the four protections in force in each state"></div>
+      <figcaption><div id="hero-key"></div><p class="party-fact">Of the {{ALL4}} states with all four, {{ALL4_PARTY}} in 2026. Of the {{NONE}} with none, {{NONE_PARTY}}.</p></figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="main">
+  <section class="figures" aria-label="Key figures">
+    <div class="wrap figures-row">
+      <p><strong>{{POV_M}}</strong> people live below the poverty line, about {{POV_IN}}.</p>
+      <p><strong>{{UNINS_M}}</strong> people have no health insurance, about {{UNINS_IN}}.</p>
+      <p><strong>{{U_RATIO}}</strong> is the gap in uninsured rates between {{U_HI}} ({{U_HI_V}}) and {{U_LO}} ({{U_LO_V}}).</p>
+      <p><strong>{{L_GAP}}</strong> between life expectancy in {{L_HI}} ({{L_HI_V}}) and {{L_LO}} ({{L_LO_V}}).</p>
+    </div>
+  </section>
+
+  <section id="your-state" class="yours">
+    <div class="wrap">
+      <div class="yours-head">
+        <div>
+          <h2 id="yours-title">Your state</h2>
+          <p class="control" id="yours-party"></p>
+        </div>
+        <div class="picker">
+          <label for="state-card">State</label>
+          <select id="state-card" class="state-select"></select>
+        </div>
+      </div>
+      <div class="yours-grid">
+        <div>
+          <p class="score" id="score"></p>
+          <ul class="checks" id="checks"></ul>
+          <div class="actions">
+            <button type="button" id="share">Copy link to this state</button>
+            <a class="btn" id="download" download>Download the card</a>
+          </div>
+          <p class="note" id="share-note" role="status"></p>
+        </div>
+        <div>
+          <p class="note strip-note">Each mark is a state, colored by party control. Further right is better on every row, and 1st is best.</p>
+          <div id="strips"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="changed">
+    <div class="wrap">
+      <h2>What changed in 2026</h2>
+      <p class="lead">Most of the movement came from ballots, inflation indexing and laws passed years ago that finally took effect.</p>
+      <ol class="timeline">
+<!--TIMELINE-->
+      </ol>
+    </div>
+  </section>
+
+  <section id="health" class="tint">
+    <div class="wrap">
+      <h2>{{HOLD_CAP}} states turned down Medicaid expansion. They have {{HOLD_POP}} of the people and {{HOLD_UNINS}} of the uninsured.</h2>
+      <p class="lead">The typical holdout state has {{HOLD_MED}} of people uninsured. The typical expansion state has {{EXP_MED}}. Expansion isn’t everything: Oklahoma expanded and is still at {{OK_V}}, while Wisconsin held out and sits at {{WI_V}}.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-health" class="chart"></div>
+        <figcaption>Share of people without health insurance, {{ACS}} average. Each dot is a state, colored by party control in 2026.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="wages">
+    <div class="wrap">
+      <h2>{{FLOOR_CAP}} states still allow $7.25 an hour. That is {{FLOOR_POP}} of the population.</h2>
+      <p class="lead">The federal minimum has not moved since 2009. Full time, all year, it comes to {{W_YEAR}} before tax. At the other end, {{FIFTEEN_N}} states with {{FIFTEEN_POP}} of the population are now at $15 or more, up to {{W_HI_V}} in {{W_HI}}.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-wage" class="chart"></div>
+        <figcaption>General statewide minimum wage in force on December 31, 2026. Some cities and regions set higher rates, including New York City and Portland.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="children" class="tint">
+    <div class="wrap">
+      <h2>In every single state, children are poorer than the population as a whole</h2>
+      <p class="lead">{{C_HI_IN}} children in {{C_HI}} live in poverty ({{C_HI_V}}). In {{C_LO}} it is about {{C_LO_IN}} ({{C_LO_V}}). In {{KIDS20_N}} states the rate is one in five or worse: {{KIDS20_LIST}}.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-child" class="chart"></div>
+        <figcaption>Share below the federal poverty line, {{ACS}} average, sorted by child poverty.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="energy">
+    <div class="wrap">
+      <h2>Cheap power doesn’t mean affordable power</h2>
+      <p class="lead">Louisiana has some of the cheapest electricity in the country at {{LA_P}} per kWh, yet its lower-income households spend {{LA_E}} of their income on energy. {{P_HI}} pays the most by far, {{P_HI_V}}, and its lower-income households spend {{P_HI_E}}. Income, climate and heating fuel all count, not just the price on the bill. The heaviest burdens are in {{E_TOP}} ({{E_TOP_V}}) and {{E_2}} ({{E_2_V}}).</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-energy" class="chart"></div>
+        <figcaption>Share of income spent on electricity, gas and other fuel by households under 80% of area median income (2022), against the average residential electricity price (2025).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="together" class="tint">
+    <div class="wrap">
+      <h2>States with all four protections do better on most things. Rent is the exception.</h2>
+      <p class="lead">Between states with none of the four protections and states with all four, the typical uninsured rate drops from {{G_U0}} to {{G_U4}}, child poverty from {{G_C0}} to {{G_C4}}, and life expectancy rises from {{G_L0}} to {{G_L4}}. But the share of renters who are stretched goes up, from {{RENT_0}} to {{RENT_4}}. In {{RENT_N}} states more than half of renters spend 30% or more of their income on rent. {{RENT_TOP}} is highest, at {{RENT_TOP_V}}.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-together" class="chart"></div>
+        <figcaption>Each dot is a state, grouped by how many of the four protections are in force. The bar marks the middle state in each group.</figcaption>
+      </figure>
+      <p class="caveat"><strong>This does not prove the laws, or the party in charge, caused the results.</strong> States with all four protections are also richer: their typical household income is {{INC_4}}, against {{INC_0}} in states with none. This data can’t separate the two.</p>
+    </div>
+  </section>
+
+  <section id="explore">
+    <div class="wrap">
+      <h2>All the numbers</h2>
+      <div class="map-controls">
+        <label for="metric">Show</label>
+        <select id="metric"></select>
+      </div>
+      <div class="explore-grid">
+        <figure>
+          <div class="key party-key"></div>
+        <div id="chart-map" class="chart"></div>
+          <figcaption id="map-key"></figcaption>
+        </figure>
+        <ol id="rank" class="rank"></ol>
+      </div>
+      <details>
+        <summary>See every state and measure as a table</summary>
+        <div class="scroll"><table id="table"></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="method" class="deep">
+    <div class="wrap">
+      <h2>How this was checked, and what is missing</h2>
+      <div class="method-grid">
+        <div>
+          <h3>Corrections made for this report</h3>
+          <ul>
+            <li><strong>Incarceration.</strong> Our dashboard was showing wrong rates. Partial 2024 jail counts made New Jersey look like the lowest in the country, and people in six states with combined jail and prison systems were counted twice. All states now use 2023, the last nearly complete year. Louisiana, not Alaska, has the highest rate.</li>
+            <li><strong>Minimum wage.</strong> Mid-year raises in Alaska, Oregon and Florida were missing. New York now shows its general statewide rate, $16.00, rather than the New York City rate.</li>
+            <li><strong>Rent.</strong> We were counting renters whose costs Census could not calculate, which made rent burden look lower than it is. We now leave them out, as Census does.</li>
+          </ul>
+          <h3>Read these numbers with care</h3>
+          <ul>
+            <li>Census figures are {{ACS}} averages, the most reliable option for small states. They move slowly and will not show a sudden change in 2026.</li>
+            <li>Not every measure is from the same year. The table of sources gives the period for each.</li>
+            <li>Colors show who held the governor’s office and both chambers of the legislature during 2026. Purple means neither party had all three. Nebraska’s single, officially nonpartisan chamber is counted by its members’ party. They don’t show who passed each law: some came from ballot measures or earlier governments. November’s elections <a href="https://www.multistate.us/resources/state-trifectas-2026-state-election-results">changed that in eleven states</a>, and most of the new officials start in January 2027.</li>
+            <li>“Paid sick leave law” includes Illinois, Maine and Nevada, whose laws cover paid leave for any reason, and states whose laws exempt some small employers.</li>
+            <li>Totals cover the 50 states, not Washington, D.C. or the territories.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What we don’t measure yet</h3>
+          <p>The Rules for a Reasonable Future also cover clean water, adequate clothing and transit. We have no state data good enough to publish on those three, so they are not scored here. Food is only covered indirectly, through poverty.</p>
+          <h3>Sources</h3>
+          <div class="scroll"><table class="sources"><thead><tr><th>Measure</th><th>Period</th><th>Source</th></tr></thead><tbody>
+<!--SOURCES-->
+<tr><td>Party control</td><td>2026</td><td><a href="https://en.wikipedia.org/wiki/List_of_United_States_state_legislatures">Wikipedia</a></td></tr>
+<tr><td>Medicaid expansion</td><td>2026</td><td><a href="https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/">KFF</a></td></tr>
+<tr><td>Paid sick leave</td><td>2026</td><td><a href="https://www.kff.org/womens-health-policy/paid-family-and-sick-leave-in-the-u-s/">KFF</a></td></tr>
+<tr><td>Paid parental leave</td><td>2026</td><td><a href="https://www.ncsl.org/labor-and-employment/state-family-and-medical-leave-laws">NCSL</a></td></tr>
+          </tbody></table></div>
+          <p class="links"><a href="state-data.csv" download>Download the data (CSV)</a> <a href="../">Open the full dashboard</a> <a href="https://github.com/goldsteinmarcmd/governance-dashboard/issues">Report an error</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p class="noscript">The charts need JavaScript. The data is also available as a <a href="state-data.csv">CSV file</a>.</p></noscript>
+<script id="data" type="application/json">/*DATA*/</script>
+<script src="report.js"></script>
+</body>
+</html>

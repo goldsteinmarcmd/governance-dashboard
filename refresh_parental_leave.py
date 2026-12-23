@@ -171,8 +171,8 @@ STATE_PARENTAL_LEAVE: dict[str, ParentalLeaveInfo] = {
         mandate="Partial",
         weeks=12,
         wage_pct="80",
-        detail="Enacted 2026; benefits expected 2028–2029.",
-        policy="Virginia paid family and medical leave: enacted 2026; 12 weeks planned when program starts (2028–2029).",
+        detail="Enacted April 2026; contributions start April 1, 2028; benefits start Dec. 1, 2028.",
+        policy="Virginia paid family and medical leave: enacted 2026; up to 12 weeks once benefits start on Dec. 1, 2028.",
     ),
     "New Hampshire": _info(
         mandate="Partial",

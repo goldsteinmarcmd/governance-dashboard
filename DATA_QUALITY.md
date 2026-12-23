@@ -5,6 +5,40 @@
 
 ---
 
+## Year-end review (2026-12-23)
+
+Done before publishing the 2026 report. `python3 check_data.py` now runs these range and consistency checks, and a failure blocks the deploy.
+
+### Fixed
+
+| Issue | Effect on the published dashboard | Action |
+|--------|----------|--------|
+| Incarceration used each state's latest Vera row, and Vera's 2024 jail counts are incomplete | Rates far too low in about half the states (New Jersey 0.14%, now 0.22%; Louisiana 0.63%, now 0.93%) | All states read from **2023** |
+| Jail and prison were added together in the six states with one combined system (AK, CT, DE, HI, RI, VT) | People counted twice (Alaska 1.05%, now 0.61%) | `total_prison_pop` alone for those six |
+| Minimum wage missed mid-year raises | Alaska, Florida and Oregon too low | Rates in effect on December 31, 2026: AK $14.00, FL $15.00, OR $15.55 |
+| New York showed the New York City rate | $17.00 | General statewide rate, $16.00; regional rate in the note column |
+| Dashboard table matched `New_York` against `New York` | The ten two-word states were missing from the table view | Names cleaned before matching |
+| Life expectancy was 2021, a pandemic year, by way of Wikipedia | Every state too low. The gap between highest and lowest was 9.0 years, now 7.3 | CDC figures for **2024** (published November 30, 2026), read from `data/cdc_life_expectancy_2024.csv` |
+| Rent burden counted renters whose rent-to-income share Census could not compute | 2.5 to 8.5 points below Census's own rate (Florida 56.3%, now 60.1%) | Those renters left out of the total, as Census does |
+| Electricity prices were 2024 | One year behind | EIA **2025** annual averages |
+| Virginia leave and wage dates | Missing the 2026 laws' start dates | Notes updated. None is in force yet |
+
+### Checked against an outside source
+
+- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10), and all 14 Census columns, recalculated from the published ACS 2020–2024 tables.
+- **Status of all 50 states:** Medicaid expansion (KFF).
+- **Counts only:** number of sick leave and paid family leave laws (CRS, KFF).
+
+### Not checked against the original source
+
+DOE LEAD energy burden, FBI crime, incarceration beyond the fixes above, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+
+### Out of date
+
+- **Governor, party and legislature columns** show who governed during 2026: 23 Republican, 16 Democrat, 11 mixed. The totals match Ballotpedia's April 2026 count. The report and dashboard say so beside the colors. November's elections change eleven states in January 2027. Re-run `refresh_politics_wiki.py` once new terms start in January.
+- **Violent crime** is 2024. FBI 2025 figures exist.
+- **Physicians** are 2018.
+
 ## Fixes applied (2026-05-22)
 
 | Issue | Location | Action |

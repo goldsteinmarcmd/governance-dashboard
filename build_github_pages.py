@@ -18,7 +18,7 @@ from app import (
     sick_leave_ordinal,
     to_float_series,
 )
-from governance_sources import LEGACY_COLUMN_RENAMES
+from governance_sources import EIA_ELECTRICITY_PRICE_COLUMN, LE_COLUMNS, LEGACY_COLUMN_RENAMES, PARTY_COLORS
 
 HERE = Path(__file__).resolve().parent
 CSV_PATH = HERE / "governence_data_enriched_acs2022.csv"
@@ -43,26 +43,16 @@ GOOD_HIGHER = {
     "_parental_paid_days",
 }
 
-PARTY_COLORS = {
-    "Democrat": "#4f8fbf",
-    "Democrats": "#4f8fbf",
-    "Republican": "#c46b6b",
-    "Republicans": "#c46b6b",
-    "Mixed": "#8a7a5c",
-    "Independent": "#7a7f87",
-    "Tied": "#9a9068",
-}
-
 TABLE_COLUMNS = [
     "State",
     "Party Control",
     "Median Income (ACS 2024 5-year)",
     "Poverty Rate (%) (ACS 2024 5-year)",
     "Uninsured rate ACS (2024 5-year, % of pop in B27001 universe)",
-    "Life Expectancy (2021)",
+    LE_COLUMNS[0],
     "Medicaid expansion adopted (Y/N)",
     "Minimum Wage (2026 $/hr)",
-    "Residential electricity price (EIA 2024, ¢/kWh)",
+    EIA_ELECTRICITY_PRICE_COLUMN,
     "LMI energy burden (LEAD 2022, % income, AMI <80%)",
     "Rent burden 30%+ ACS (2024 5-year, % renter HH)",
     "Child poverty rate ACS (2024 5-year, % under 18)",
@@ -134,6 +124,7 @@ def panel_payload(df: pd.DataFrame) -> dict:
 
     table_cols = [c for c in TABLE_COLUMNS if c in df.columns]
     table = df[table_cols].copy()
+    table["State"] = df["state_name"]  # app.js matches rows on this name, so "New_York" would be dropped
     for c in table.columns:
         if c == "State":
             continue
@@ -212,7 +203,8 @@ INDEX_HTML = """<!DOCTYPE html>
       <p class="lede">Same yardstick across all 50 states — policy, poverty, health, housing, energy, and more.</p>
     </div>
     <div class="header-actions">
-      <a class="btn primary" id="repo-link" href="https://github.com/goldsteinmarcmd/governance-dashboard">GitHub repo</a>
+      <a class="btn primary" href="2026/">Read the 2026 report</a>
+      <a class="btn ghost" id="repo-link" href="https://github.com/goldsteinmarcmd/governance-dashboard">GitHub repo</a>
       <a class="btn ghost" href="https://github.com/goldsteinmarcmd/governance-dashboard#evidence-app-streamlit">Full Streamlit app</a>
     </div>
   </header>
@@ -249,6 +241,7 @@ INDEX_HTML = """<!DOCTYPE html>
     </section>
     <section id="panel-rank" class="panel" role="tabpanel" hidden>
       <h2>State ranking</h2>
+      <p class="party-key"></p>
       <div id="chart-rank" class="chart tall"></div>
     </section>
     <section id="panel-compare" class="panel" role="tabpanel" hidden>
@@ -262,6 +255,7 @@ INDEX_HTML = """<!DOCTYPE html>
           <select id="y-metric"></select>
         </label>
       </div>
+      <p class="party-key"></p>
       <div id="chart-compare" class="chart"></div>
     </section>
     <section id="panel-corr" class="panel" role="tabpanel" hidden>
@@ -468,6 +462,9 @@ select {
   font-size: 1.35rem;
   font-weight: 600;
 }
+.party-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0 0 0.6rem; color: var(--muted); font-size: 0.95rem; }
+.party-key span { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink); }
+.party-key i { width: 0.85rem; height: 0.85rem; border-radius: 3px; }
 .chart { width: 100%; min-height: 460px; }
 .chart.tall { min-height: 720px; }
 .chart.square { min-height: 560px; }
@@ -552,6 +549,11 @@ APP_JS = """async function boot() {
   xSelect.addEventListener("change", render);
   ySelect.addEventListener("change", render);
 
+  document.querySelectorAll(".party-key").forEach((el) => {
+    el.innerHTML = "Party control in 2026: " + ["Republican", "Mixed", "Democrat"]
+      .map((p) => `<span><i style="background:${data.party_colors[p]}"></i>${p}</span>`).join("");
+  });
+
   function filteredStates() {
     const party = partyFilter.value;
     return data.states.filter((s) => party === "all" || s.party === party);
@@ -572,7 +574,7 @@ APP_JS = """async function boot() {
       z: vals,
       text: states.map((s) => s.state),
       customdata: states.map((s) => [s.party, s.medicaid]),
-      colorscale: meta.higher_is_better ? "Viridis" : "RdYlGn_r",
+      colorscale: [[0, "#e3f0ea"], [0.25, "#a9d3c2"], [0.5, "#62ac90"], [0.75, "#2b8064"], [1, "#0a3c2d"]],
       colorbar: { title: { text: meta.label, side: "right" }, thickness: 14 },
       hovertemplate:
         "<b>%{text}</b><br>%{z}<br>Party control: %{customdata[0]}<br>Medicaid: %{customdata[1]}<extra></extra>",
@@ -614,7 +616,7 @@ APP_JS = """async function boot() {
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
         xaxis: { title: meta.label, gridcolor: "rgba(28,36,32,0.08)" },
-        yaxis: { autorange: "reversed" },
+        yaxis: { autorange: "reversed", dtick: 1, tickfont: { size: 10 } },
         font: { family: "Source Sans 3, sans-serif", color: "#1c2420" },
       },
       { responsive: true, displayModeBar: false }
