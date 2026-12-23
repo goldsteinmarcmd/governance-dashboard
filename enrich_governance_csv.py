@@ -336,7 +336,7 @@ def main() -> None:
     for mod_name, label in (
         ("refresh_violent_crime_ucr", "Violent crime (UCR)"),
         ("refresh_vera_incarceration", "Vera incarceration"),
-        ("refresh_life_expectancy", "Life expectancy (Wikipedia)"),
+        ("refresh_life_expectancy", "Life expectancy (CDC NCHS)"),
         ("refresh_bea_gdp", "BEA GDP"),
         ("refresh_sick_leave", "Sick leave"),
         ("refresh_parental_leave", "Parental leave"),

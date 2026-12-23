@@ -12,9 +12,9 @@ from statistics import median
 from PIL import Image, ImageDraw, ImageFont
 
 FONTS = Path(__file__).resolve().parent / "report" / "2026" / "fonts"
-DEEP, INK, WHITE, GOLD, MARK, SOFT = "#2b1250", "#21123a", "#ffffff", "#ffd23f", "#7150b5", "#b9a4e3"
-MUTED, LINE, GREY, DIM = "#635a72", "#ddd6e8", "#a59db3", "#8d78b3"
-LIT = (None, "#8f6d1c", "#b38a22", "#d9aa2a", "#ffd23f")
+DEEP, INK, WHITE, GOLD, MARK, SOFT = "#0d3a2f", "#14251f", "#ffffff", "#ffd23f", "#1f7a5f", "#86bfa8"
+MUTED, LINE, GREY, DIM = "#52625b", "#d5dfda", "#9aa6a1", "#7fa898"
+LIT = (None, "#94752a", "#b8902a", "#dbad31", "#ffd23f")
 SITE = "goldsteinmarcmd.github.io/governance-dashboard/2026"
 UP = 2  # draw at twice the size, then shrink, for smooth circles and corners
 
@@ -103,7 +103,7 @@ def tile_key(c: Card, data, x, y, size=26):
 
 def foot(c: Card, dark: bool, note: str = "") -> None:
     if note:
-        c.para(64, c.h - 132, note, 24, c.w - 128, "#d8cdea" if dark else MUTED, lead=1.25)
+        c.para(64, c.h - 132, note, 24, c.w - 128, "#cfe3da" if dark else MUTED, lead=1.25)
     c.box(0, c.h - 74, c.w, 74, GOLD)
     c.text(64, c.h - 28, SITE, 28, INK, 700)
 
@@ -142,7 +142,7 @@ def medicaid(data, v) -> Card:
     y = top(c, f"{v['HOLD_CAP']} states turned down Medicaid expansion", 74, INK, 170)
     y += 26
     for share, name in ((v["HOLD_POP"], "of the population"), (v["HOLD_UNINS"], "of the uninsured")):
-        c.box(64, y, 952, 92, "#ece5f8", 8)
+        c.box(64, y, 952, 92, "#e1efe9", 8)
         c.box(64, y, 952 * int(share[:-1]) / 100, 92, MARK, 8)
         c.text(84, y + 64, share, 54, WHITE, 800, True)
         c.text(64 + 952 * int(share[:-1]) / 100 + 20, y + 58, name, 36, INK, 600)
@@ -242,7 +242,7 @@ def energy(data, v) -> Card:
         if s["id"] in put:
             dx, dy, an = put[s["id"]]
             c.text(px + dx, py + dy, s["name"], 29, INK, 700, anchor=an)
-    foot(c, False, "Households under 80% of area median income, DOE LEAD 2022. Residential prices, EIA 2024.")
+    foot(c, False, "Households under 80% of area median income, DOE LEAD 2022. Residential prices, EIA 2025.")
     return c
 
 
@@ -259,7 +259,7 @@ def rent(data, v) -> Card:
         ("Renters paying 30% or more of income", v["RENT_0"], v["RENT_4"]),
     ):
         worse = name.startswith("Renters")
-        c.box(64, y, 952, 138, GOLD if worse else "#3b2067", 10)
+        c.box(64, y, 952, 138, GOLD if worse else "#175043", 10)
         ink = INK if worse else WHITE
         two = c.width(name, 34, 600) > 470
         c.para(90, y + (62 if two else 80), name, 34, 470, ink, 600, lead=1.2)
@@ -306,7 +306,7 @@ def checks(c: Card, data, s, x, y, size, step) -> None:
     for p in data["protections"]:
         yes = s["p"][p["key"]]
         c.mark(x, y - size * 0.82, yes, size)
-        c.text(x + size * 1.5, y, p["label"], size, WHITE if yes else "#b9abd3", 600 if yes else 400)
+        c.text(x + size * 1.5, y, p["label"], size, WHITE if yes else "#a9c8bc", 600 if yes else 400)
         y += step
 
 

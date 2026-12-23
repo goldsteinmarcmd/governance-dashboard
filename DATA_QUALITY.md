@@ -18,20 +18,23 @@ Done before publishing the 2026 report. `python3 check_data.py` now runs these r
 | Minimum wage missed mid-year raises | Alaska, Florida and Oregon too low | Rates in effect on December 31, 2026: AK $14.00, FL $15.00, OR $15.55 |
 | New York showed the New York City rate | $17.00 | General statewide rate, $16.00; regional rate in the note column |
 | Dashboard table matched `New_York` against `New York` | The ten two-word states were missing from the table view | Names cleaned before matching |
+| Life expectancy was 2021, a pandemic year, by way of Wikipedia | Every state too low. The gap between highest and lowest was 9.0 years, now 7.3 | CDC figures for **2024** (published November 30, 2026), read from `data/cdc_life_expectancy_2024.csv` |
+| Electricity prices were 2024 | One year behind | EIA **2025** annual averages |
 | Virginia leave and wage dates | Missing the 2026 laws' start dates | Notes updated. None is in force yet |
 
 ### Checked against an outside source
 
-Medicaid expansion (KFF), the 20 states at $7.25 (Ballotpedia), the wage changes above, median income in Mississippi and Massachusetts (Census QuickFacts), counts of sick leave and paid family leave laws (CRS, KFF).
+- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10).
+- **Status of all 50 states:** Medicaid expansion (KFF).
+- **Spot checks:** median income in Mississippi and Massachusetts (Census QuickFacts); number of sick leave and paid family leave laws (CRS, KFF).
 
 ### Not checked against the original source
 
-The other ACS columns, EIA electricity prices, LEAD energy burden, CDC life expectancy, DOL's own minimum wage table (raises were confirmed from Ballotpedia and employment-law summaries), FBI crime, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+@@ACS@@LEAD energy burden, FBI crime, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
 
 ### Out of date
 
 - **Governor, party and legislature columns** are from mid-2026 and do not reflect the November 2026 elections. The report does not use them; the dashboard does. Re-run `refresh_politics_wiki.py` once new terms start in January.
-- **Life expectancy** is 2021. CDC published 2022 state tables on December 4, 2025.
 - **Violent crime** is 2024. FBI 2025 figures exist.
 - **Physicians** are 2018.
 

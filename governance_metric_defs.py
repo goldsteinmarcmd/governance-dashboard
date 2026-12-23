@@ -85,7 +85,7 @@ METRIC_DEFINITIONS: dict[str, str] = {
     ),
     f"Life Expectancy ({LE_YEAR})": (
         f"Average expected lifespan at birth (years). Higher = longer life. "
-        f"Wikipedia state table ({LE_YEAR} column); verify with CDC NCHS."
+        f"CDC NCHS state life expectancy, {LE_YEAR}."
     ),
     f"Life Expectancy Male ({LE_YEAR})": f"Male life expectancy at birth (years). Source year {LE_YEAR}.",
     f"Life Expectancy Female ({LE_YEAR})": f"Female life expectancy at birth (years). Source year {LE_YEAR}.",

@@ -62,7 +62,7 @@ Alt text: Child poverty compared with overall poverty for the eight highest and 
 >
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 11.7 cents per kilowatt-hour and spends 8.5%. Hawaii pays 42.9 cents and spends 5.1%. Maine has the heaviest burden at 9.8%.
+Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 12.5 cents per kilowatt-hour and spends 8.5%. Hawaii pays 40.4 cents and spends 5.1%. Maine has the heaviest burden at 9.8%.
 
 ## 6. The exception: `post-6-rent.png`
 
@@ -74,7 +74,7 @@ Alt text: Scatter plot of electricity price against the share of income that low
 >
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 74.3 and 78.5 years. Renters paying 30% or more of income: 43.6% and 49.1%.
+Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Renters paying 30% or more of income: 43.6% and 49.1%.
 
 ---
 
@@ -94,10 +94,10 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 >
 > - The ten states that didn't expand Medicaid have 28% of the population and 42% of the uninsured.
 > - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
-> - Cheap electricity doesn't mean a light energy burden. Louisiana pays 11.7¢ per kWh and lower-income households there spend 8.5% of income on energy. Hawaii pays 42.9¢ and spends 5.1%.
+> - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.5% of income on energy. Hawaii pays 40.4¢ and spends 5.1%.
 > - Rent goes the other way. States with all four protections have more renters paying 30% or more of their income.
 >
-> Limits: this shows a pattern, not cause and effect, and states with all four are also richer. Census figures are 2020–2024 averages. Life expectancy is from 2021, a pandemic year.
+> Limits: this shows a pattern, not cause and effect, and states with all four are also richer. Census figures are 2020–2024 averages. The other measures run from 2022 to 2026; the page lists the period for each.
 >
 > Look up your state, see the sources, or download the data: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 >

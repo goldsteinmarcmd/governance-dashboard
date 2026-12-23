@@ -289,7 +289,7 @@ Hover **Pearson r** or **R²** cells to see **p** in the tooltip. Turn on **High
 # --- Canonical portals (use in citations; keep refresh scripts aligned where noted) ---
 LINK_CDC_NCHS_LE = "[CDC NCHS — life expectancy (FastStats)](https://www.cdc.gov/nchs/fastats/life-expectancy.htm)"
 LINK_IHME = "[IHME — US health / GBD](https://www.healthdata.org/research-analysis/gbd)"
-LINK_LE_WIKI = "[Wikipedia — life expectancy by state](https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_life_expectancy)"
+LINK_LE_CDC = "[CDC NCHS — life expectancy by state, 2024](https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm)"
 LE_DATA_YEAR = str(LE_YEAR)
 LINK_HRSA_AHRF = "[HRSA — Area Health Resources Files](https://data.hrsa.gov/topics/health-workforce/ahrf)"
 LINK_AAMC_STATE = "[AAMC — Physician Workforce Data Dashboard](https://www.aamc.org/data-reports/report/us-physician-workforce-data-dashboard)"
@@ -354,9 +354,8 @@ SPREADSHEET_BASE = (
     "Mixed vintages across columns — see **`DATA_QUALITY.md`** before citing externally."
 )
 LIFE_EXPECT_CITATION = (
-    "**Life expectancy at birth** (" + LE_DATA_YEAR + " column) from " + LINK_LE_WIKI + " "
-    "(page cites **CDC NCHS** and related official series). Verify with " + LINK_CDC_NCHS_LE + " or "
-    + LINK_IHME + ". **CSV headers still say 2019** for template compatibility."
+    "**Life expectancy at birth** (" + LE_DATA_YEAR + ") from " + LINK_LE_CDC + ". Compare with "
+    + LINK_IHME + "."
 )
 PHYSICIANS_CITATION = (
     "**Physicians per 100k** — refreshed by `refresh_physicians_cdc.py` from CDC/NCHS "
@@ -1965,7 +1964,7 @@ def render_full_table_tab(df: pd.DataFrame, csv_mtime: float) -> None:
 | ACS metrics | `enrich_governance_csv.py` | Census API |
 | Violent crime | `refresh_violent_crime_ucr.py` | Wikipedia / FBI UCR |
 | Incarceration | `refresh_vera_incarceration.py` | Vera CSV |
-| Life expectancy | `refresh_life_expectancy.py` | Wikipedia |
+| Life expectancy | `refresh_life_expectancy.py` | CDC NCHS |
 | State GDP & GDP per capita | `refresh_bea_gdp.py` | BEA API (`BEA_API_KEY`) + ACS population |
 | Governor & legislature | `refresh_politics_wiki.py` | Wikipedia |
 | Physicians / 100k | `refresh_physicians_cdc.py` | CDC NCHS (2018 table) |
@@ -2072,7 +2071,7 @@ def main() -> None:
                 "- **Medicaid flag:** " + KFF_MEDICAID_CITATION + "\n"
                 "- **Violent crime (UCR):** " + UCR_VIOLENT_CITATION + "\n"
                 "- **Incarceration:** Vera — `refresh_vera_incarceration.py` (" + LINK_VERA_IT + ").\n"
-                "- **Life expectancy:** " + LINK_LE_WIKI + " (**" + LE_DATA_YEAR + "** column) — `refresh_life_expectancy.py`.\n"
+                "- **Life expectancy:** " + LINK_LE_CDC + " — `refresh_life_expectancy.py`.\n"
                 "- **State GDP & per capita:** BEA **" + GDP_YEAR + "** — `refresh_bea_gdp.py` (`BEA_API_KEY`) — " + LINK_BEA_API_SIGNUP + ".\n"
                 "- **Governor & legislature:** Wikipedia — `refresh_politics_wiki.py`.\n"
                 "- **Physicians / 100k:** CDC NCHS **2018** — `refresh_physicians_cdc.py`.\n"
@@ -2403,7 +2402,7 @@ def main() -> None:
 | `DATA_DICTIONARY_governance_enrichment.md` | Column definitions for ACS merge |
 | `refresh_violent_crime_ucr.py` | FBI **UCR** violent-crime rates (Wikipedia CIUS table) + estimated counts |
 | `refresh_vera_incarceration.py` | Vera **Incarceration Trends** state totals + rate, **2023** (% of residents) |
-| `refresh_life_expectancy.py` | Wikipedia life-expectancy table (**2021** column → legacy `Life Expectancy 2019*` headers) |
+| `refresh_life_expectancy.py` | CDC NCHS life expectancy by state, **2024** (from `data/cdc_life_expectancy_2024.csv`) |
 | `refresh_bea_gdp.py` | **BEA** state GDP (needs `BEA_API_KEY`) |
 | `refresh_epa_aqi.py` | EPA AQI — placeholder / documentation (no keyless feed) |
 | `us_national_timeseries.csv` | Optional national median time series (not shown in a tab) |
@@ -2418,7 +2417,7 @@ def main() -> None:
 
 **Incarceration** — [Vera Institute of Justice — Incarceration Trends](https://trends.vera.org/) state file ([CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv)); compare with [BJS](https://bjs.ojp.gov/).
 
-**Life expectancy** — Wikipedia [*List of U.S. states and territories by life expectancy*](https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_life_expectancy) (**2021** column in this build); verify with [CDC NCHS](https://www.cdc.gov/nchs/life-expectancy.htm) and [IHME](https://www.healthdata.org/research-analysis/gbd).
+**Life expectancy** — CDC NCHS, [*life expectancy by state, 2024*](https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm); compare with [IHME](https://www.healthdata.org/research-analysis/gbd).
 
 **State GDP** — [BEA GDP by state](https://www.bea.gov/data/gdp/gdp-state); refresh script needs a free [BEA API User ID](https://apps.bea.gov/API/signup/index.cfm) (`BEA_API_KEY`).
 

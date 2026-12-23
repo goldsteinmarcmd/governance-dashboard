@@ -60,13 +60,13 @@ Refreshed by **`refresh_violent_crime_ucr.py`** (also run automatically at the e
 
 Refreshed by **`refresh_vera_incarceration.py`** (chained after `enrich_governance_csv.py`).
 
-## Life expectancy (Wikipedia → CDC citations)
+## Life expectancy (CDC NCHS)
 
 | Column | Definition | Source |
 |--------|------------|--------|
-| `Life Expectancy 2019`, `… Male`, `… Female` | **2021** column (default) from Wikipedia [*life expectancy by state*](https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_life_expectancy) | Page cites **CDC NCHS**; verify with [CDC life expectancy](https://www.cdc.gov/nchs/life-expectancy.htm) and [IHME](https://www.healthdata.org/research-analysis/gbd). Headers remain “2019” for template compatibility. |
+| `Life Expectancy (2024)`, `… Male`, `… Female` | Life expectancy at birth, 2024 | [CDC NCHS, U.S. Life Expectancy by State and Sex](https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm) |
 
-Refreshed by **`refresh_life_expectancy.py`**. Keep **`LE_TABLE_YEAR`** in that script aligned with **`LE_DATA_YEAR`** in `app.py`.
+Refreshed by **`refresh_life_expectancy.py`** from `data/cdc_life_expectancy_2024.csv`. The year is `LE_YEAR` in `governance_sources.py`.
 
 ## State GDP (BEA)
 

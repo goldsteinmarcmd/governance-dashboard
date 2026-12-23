@@ -7,8 +7,8 @@
   const $ = (id) => document.getElementById(id);
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const C = { deep: css("--deep"), ink: css("--ink"), muted: css("--muted"), line: css("--line"), mark: css("--mark"), soft: css("--soft"), gold: css("--gold"), grey: css("--grey") };
-  const LIT = ["none", "#8f6d1c", "#b38a22", "#d9aa2a", "#ffd23f"]; // protections in force, on purple
-  const RAMP = ["#e4daf6", "#b9a4e3", "#9479cf", "#7150b5", "#4f2d93"]; // light to dark, five equal-count groups
+  const LIT = ["none", "#94752a", "#b8902a", "#dbad31", "#ffd23f"]; // protections in force, on dark green
+  const RAMP = ["#dcede5", "#86bfa8", "#62ac90", "#2b8064", "#0f5a43"]; // light to dark, five equal-count groups
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
   const FMT = {
@@ -111,7 +111,7 @@
       const g = el("g", { class: "tile", tabindex: -1, role: "button", "aria-label": `${s.name}: ${lines(s).join(", ")}` }, svg);
       const fill = face(s);
       el("rect", { class: "face", x: x + 1, y: y + 1, width: size - 2, height: size - 2, rx: Math.min(6, size * 0.12),
-        fill: fill === "none" ? "transparent" : fill, stroke: on ? (id === "hero-map" ? "#fff" : C.ink) : fill === "none" ? "#8d78b3" : "none", "stroke-width": on ? 4 : 2 }, g);
+        fill: fill === "none" ? "transparent" : fill, stroke: on ? (id === "hero-map" ? "#fff" : C.ink) : fill === "none" ? "#7fa898" : "none", "stroke-width": on ? 4 : 2 }, g);
       label(g, x + size / 2, y + size * (extra ? 0.5 : 0.62), s.id, { size: Math.max(11, size * 0.33), weight: 700, fill: ink(s) });
       if (extra) extra(g, s, x, y, size);
       const enter = () => { const b = g.getBoundingClientRect(); showTip(b.left + b.width / 2, b.top, s.name, lines(s)); };
@@ -154,7 +154,7 @@
     key.append("Protections in force:");
     [["None", 0], ["1", 1], ["2", 2], ["3", 3], ["All 4", 4]].forEach(([t, n]) => {
       const e = h("span"), i = h("i");
-      if (n) i.style.background = LIT[n]; else i.style.border = "2px solid #8d78b3";
+      if (n) i.style.background = LIT[n]; else i.style.border = "2px solid #7fa898";
       e.append(i, `${t} (${S.filter((s) => s.n === n).length})`); key.append(e);
     });
     $("hero-key").replaceChildren(key);
@@ -222,16 +222,16 @@
     }
     [["Did not expand Medicaid", false, C.mark, 92], ["Expanded Medicaid", true, C.grey, 232]].forEach(([name, yes, fill, y]) => {
       const group = S.filter((s) => s.p.med === yes);
-      label(svg, L, y - 66, `${name}: ${group.length} states`, { anchor: "start", weight: 700, size: 16, halo: "#f5f1fb" });
+      label(svg, L, y - 66, `${name}: ${group.length} states`, { anchor: "start", weight: 700, size: 16, halo: "#eff5f2" });
       const mid = middle(group.map((s) => s.v.unins));
       el("line", { x1: X(mid), x2: X(mid), y1: y - 50, y2: y + 48, stroke: C.ink, "stroke-width": 2 }, svg);
       const items = swarm(group.map((s) => ({ s, x: X(s.v.unins) })), r);
       items.forEach((p) => { p.y = y + p.dy; pts.push(p); });
       items.filter((p) => p.s.id !== current).forEach((p) => dot(svg, p.x, p.y, r, fill));
       items.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, r, fill, true));
-      label(svg, X(mid) + 7, y + 46, `middle state ${mid.toFixed(1)}%`, { anchor: "start", halo: "#f5f1fb" });
+      label(svg, X(mid) + 7, y + 46, `middle state ${mid.toFixed(1)}%`, { anchor: "start", halo: "#eff5f2" });
       const names = small ? (yes ? ["MA", "OK"] : ["TX"]) : yes ? ["MA", "OK"] : ["TX", "WI", "KS"];
-      items.filter((p) => names.includes(p.s.id)).forEach((p) => label(svg, p.x, p.y - r - 8, p.s.name, { halo: "#f5f1fb" }));
+      items.filter((p) => names.includes(p.s.id)).forEach((p) => label(svg, p.x, p.y - r - 8, p.s.name, { halo: "#eff5f2" }));
     });
     nearest(svg, pts, (p) => [show("unins", p.s.v.unins) + " uninsured", p.s.p.med ? "Expanded Medicaid" : "Did not expand"]);
   };
@@ -323,7 +323,7 @@
     const box = $("chart-together"), full = box.clientWidth, cols = full < 640 ? 1 : full < 1000 ? 2 : 4, gap = 30;
     const grid = h("div"); grid.style.cssText = `display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:26px ${gap}px`;
     box.replaceChildren(grid);
-    [["unins", 0, 18, 6, "lower is better"], ["child", 5, 27, 5, "lower is better"], ["life", 70, 81, 5, "higher is better"], ["rent", 34, 58, 10, "lower is better"]].forEach(([key, lo, hi, tick, way]) => {
+    [["unins", 0, 18, 6, "lower is better"], ["child", 5, 27, 5, "lower is better"], ["life", 72, 82, 5, "higher is better"], ["rent", 34, 58, 10, "lower is better"]].forEach(([key, lo, hi, tick, way]) => {
       const cell = h("div"), H = 270, w = (full - gap * (cols - 1)) / cols;
       cell.append(h("h3", "", M[key].label), h("p", "note", way)); grid.append(cell);
       const svg = el("svg", { viewBox: `0 0 ${w} ${H}`, height: H, role: "img", "aria-label": `${M[key].label} by number of protections. See the table below for values.` }, cell);
@@ -389,7 +389,11 @@
   const asked = (new URLSearchParams(location.search).get("state") || "").toUpperCase();
   current = byId[asked] ? asked : "TX"; // Texas: the most people of any state with none of the four
   document.querySelectorAll(".state-select").forEach((x) => { x.value = current; });
-  let width = 0;
-  const watch = new ResizeObserver(() => { const w = document.documentElement.clientWidth; if (w !== width) { width = w; drawAll(); } });
+  let drawn = "";
+  const watch = new ResizeObserver(() => { // redraw when the layout width changes, never before there is one
+    const box = $("hero-map").clientWidth, size = `${document.documentElement.clientWidth} ${box}`;
+    if (box && size !== drawn) { drawn = size; drawAll(); }
+  });
   watch.observe(document.documentElement);
+  watch.observe($("hero-map"));
 }

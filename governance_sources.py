@@ -11,10 +11,10 @@ ACS_YEAR = "2024"
 ACS_PERIOD = "2020–2024"
 GDP_YEAR = "2025"
 UCR_YEAR = "2024"
-LE_YEAR = "2021"
+LE_YEAR = "2024"
 NCES_FISCAL_YEAR = os.environ.get("NCES_FISCAL_YEAR", "2022")
 EPA_AQI_YEAR = os.environ.get("EPA_AQI_YEAR", "2024")
-EIA_ELECTRICITY_YEAR = os.environ.get("EIA_ELECTRICITY_YEAR", "2024")
+EIA_ELECTRICITY_YEAR = os.environ.get("EIA_ELECTRICITY_YEAR", "2025")
 PHYSICIANS_YEAR = "2018"
 MIN_WAGE_YEAR = os.environ.get("MIN_WAGE_YEAR", "2026")
 
@@ -135,6 +135,12 @@ def _build_legacy_column_renames() -> dict[str, str]:
             EDUCATION_FUNDING_PER_CAPITA_COLUMN
         ),
     }
+    for old in ("Life Expectancy (2021)", "Life Expectancy (2022)"):
+        for new, sex in zip(LE_COLUMNS, ("", "Male ", "Female ")):
+            out[old.replace("(", sex + "(")] = new
+    out["Residential electricity price (EIA 2024, ¢/kWh)"] = EIA_ELECTRICITY_PRICE_COLUMN
+    out["Residential electricity vs US avg (EIA 2024, % diff)"] = EIA_ELECTRICITY_VS_US_COLUMN
+    out = {old: new for old, new in out.items() if old != new}
     for base in AQI_BASE_NAMES:
         out[base] = epa_aqi_column(base)
         out[epa_aqi_column(base, "2023")] = epa_aqi_column(base)
@@ -205,10 +211,7 @@ URL_BEA_GDP_TABLE = (
 URL_KFF_MEDICAID = "https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/"
 URL_UCR_WIKI = "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_violent_crime_rate"
 URL_FBI_CDE = "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home"
-URL_LE_WIKI = (
-    "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_life_expectancy"
-    f"#States_and_territories_({LE_YEAR})"
-)
+URL_LE_CDC = "https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm"
 URL_CDC_FASTSTATS_LE = "https://www.cdc.gov/nchs/fastats/life-expectancy.htm"
 URL_VERA_CSV = (
     "https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv"
@@ -361,13 +364,13 @@ def source_url_for_column(col: str) -> str:
     ):
         urls[col] = URL_EPA_AIRNOW
     for le_col in LE_COLUMNS:
-        urls[le_col] = URL_LE_WIKI
+        urls[le_col] = URL_LE_CDC
     for legacy_le, new_le in zip(
         ("Life Expectancy 2019", "Life Expectancy 2019 Male", "Life Expectancy 2019 Female"),
         LE_COLUMNS,
     ):
-        urls[legacy_le] = URL_LE_WIKI
-        urls[new_le] = URL_LE_WIKI
+        urls[legacy_le] = URL_LE_CDC
+        urls[new_le] = URL_LE_CDC
     if c in urls:
         return urls[c]
     if c.startswith("_"):
@@ -376,8 +379,8 @@ def source_url_for_column(col: str) -> str:
 
 
 def source_link_label(url: str) -> str:
-    if url == URL_LE_WIKI or url.startswith(URL_LE_WIKI.split("#")[0]):
-        return f"Wikipedia — life expectancy ({LE_YEAR} column)"
+    if url == URL_LE_CDC:
+        return f"CDC NCHS — life expectancy by state, {LE_YEAR}"
     if "censusreporter.org/tables/" in url:
         tid = url.rstrip("/").rsplit("/", 1)[-1]
         return f"Census Reporter — subject table {tid}"
