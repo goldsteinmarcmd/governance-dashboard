@@ -1,0 +1,104 @@
+# Posts for the 2026 report
+
+Link: **https://goldsteinmarcmd.github.io/governance-dashboard/2026/**
+
+The images are built into `docs/2026/cards/` and are live at `…/2026/cards/<name>.png`.
+Don't post until the page is live, or the link and its preview image will be broken.
+
+To send someone to their own state, use `…/2026/tx/` (any two-letter code). That link shows that
+state's own preview image when it's shared.
+
+---
+
+## 1. Launch: `post-1-cover.png`
+
+> Four things your state can do for people who work: expand Medicaid, require paid sick leave, run paid parental leave, and set a minimum wage above $7.25.
+>
+> Eleven states do all four. Nine do none.
+>
+> Look up yours: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Tile map of the 50 states shaded by how many of four protections are in force at the end of 2026. Eleven states have all four: California, Colorado, Connecticut, Maine, Massachusetts, Minnesota, New Jersey, New York, Oregon, Rhode Island and Washington. Nine have none: Alabama, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin and Wyoming.
+
+## 2. Health insurance: `post-2-medicaid.png`
+
+> Ten states never expanded Medicaid. They have 28% of the population and 42% of the uninsured.
+>
+> In Texas, 17.1% of people have no health insurance. In Massachusetts, 2.6%.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Dot plot of uninsured rates. The middle state among the ten that did not expand Medicaid is at 10.5%, against 6.5% among the 40 that did. Texas is highest at 17.1%, Massachusetts lowest at 2.6%.
+
+If someone replies "what about Wisconsin?": they have a point. Wisconsin didn't expand, but covers adults up to the poverty line, and its uninsured rate is 5.2%. Oklahoma did expand and is still at 12.9%.
+
+## 3. Wages: `post-3-wages.png`
+
+> Twenty states still allow a $7.25 minimum wage. That's $15,080 a year, full time, before tax.
+>
+> 38% of the population lives in those states.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: The 50 states grouped by minimum wage on December 31, 2026. Twenty are at $7.25. Eighteen are at $15 or more. Washington is highest at $17.13.
+
+## 4. Children: `post-4-children.png`
+
+> In every one of the 50 states, children are more likely to be poor than the population as a whole.
+>
+> Mississippi: 1 in 4. New Hampshire: 1 in 13.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Child poverty compared with overall poverty for the eight highest and four lowest states. Mississippi is highest at 26%, New Hampshire lowest at 8%. The child rate is higher than the overall rate in every state.
+
+## 5. Energy: `post-5-energy.png`
+
+> Louisiana has some of the cheapest electricity in the country. Its lower-income households spend 8.5% of their income on energy.
+>
+> Hawaii has the most expensive by far. There it's 5.1%.
+>
+> The price on the bill isn't the whole story.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 11.7 cents per kilowatt-hour and spends 8.5%. Hawaii pays 42.9 cents and spends 5.1%. Maine has the heaviest burden at 9.8%.
+
+## 6. The exception: `post-6-rent.png`
+
+> States with all four protections have fewer uninsured people, fewer poor children and longer lives.
+>
+> They also have worse rent. 49% of renters there spend 30% or more of their income on it, against 44% in states with none.
+>
+> These states are richer too, so this doesn't prove the laws did it.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 74.3 and 78.5 years. Renters paying 30% or more of income: 43.6% and 49.1%.
+
+---
+
+## One state
+
+> [Texas] has [0] of 4 basic protections. Check your state: https://goldsteinmarcmd.github.io/governance-dashboard/2026/tx/
+
+Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbers are on the card.
+
+## Reddit
+
+**Title:** I compared all 50 states on four basic protections. Eleven have all of them, nine have none.
+
+> The four are Medicaid expansion, a paid sick leave law, paid parental leave that is paying out now, and a minimum wage above the federal $7.25.
+>
+> What stood out:
+>
+> - The ten states that didn't expand Medicaid have 28% of the population and 42% of the uninsured.
+> - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
+> - Cheap electricity doesn't mean a light energy burden. Louisiana pays 11.7¢ per kWh and lower-income households there spend 8.5% of income on energy. Hawaii pays 42.9¢ and spends 5.1%.
+> - Rent goes the other way. States with all four protections have more renters paying 30% or more of their income.
+>
+> Limits: this shows a pattern, not cause and effect, and states with all four are also richer. Census figures are 2020–2024 averages. Life expectancy is from 2021, a pandemic year.
+>
+> Look up your state, see the sources, or download the data: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+>
+> If you find a mistake, tell me and I'll fix it.

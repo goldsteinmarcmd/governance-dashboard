@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Build the 2026 end-of-year report into docs/2026/ (served by GitHub Pages).
+
+    python3 build_year_report.py            # docs/2026/ with pages, data and share cards
+    python3 build_year_report.py --no-cards # skip the PNG cards (faster while editing)
+    python3 build_year_report.py --preview report-preview.html   # one self-contained file
+
+Every number in the prose is computed here from the panel CSV and dropped into
+report/2026/template.html, so the words cannot drift from the data.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import csv
+import html
+import json
+import os
+import re
+import shutil
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from statistics import median
+
+from check_data import CSV_PATH, check, num
+from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE / "report" / "2026"
+OUT = HERE / "docs" / "2026"
+SITE_URL = os.environ.get(
+    "REPORT_URL", "https://goldsteinmarcmd.github.io/governance-dashboard/2026/"
+).rstrip("/") + "/"
+FEDERAL_MIN_WAGE = 7.25
+
+STATES = dict(
+    line.split(":")
+    for line in """Alabama:AL Alaska:AK Arizona:AZ Arkansas:AR California:CA Colorado:CO Connecticut:CT
+Delaware:DE Florida:FL Georgia:GA Hawaii:HI Idaho:ID Illinois:IL Indiana:IN Iowa:IA Kansas:KS Kentucky:KY
+Louisiana:LA Maine:ME Maryland:MD Massachusetts:MA Michigan:MI Minnesota:MN Mississippi:MS Missouri:MO
+Montana:MT Nebraska:NE Nevada:NV New_Hampshire:NH New_Jersey:NJ New_Mexico:NM New_York:NY North_Carolina:NC
+North_Dakota:ND Ohio:OH Oklahoma:OK Oregon:OR Pennsylvania:PA Rhode_Island:RI South_Carolina:SC
+South_Dakota:SD Tennessee:TN Texas:TX Utah:UT Vermont:VT Virginia:VA Washington:WA West_Virginia:WV
+Wisconsin:WI Wyoming:WY""".split()
+)
+
+# Equal-size tile map: row, column. Every state gets the same area, so small states stay readable.
+TILES = {
+    code: (r, c)
+    for r, line in enumerate(
+        (
+            "AK . . . . . . . . . ME",
+            ". . . . . WI . . . VT NH",
+            "WA ID MT ND MN IL MI . NY MA .",
+            "OR NV WY SD IA IN OH PA NJ CT RI",
+            "CA UT CO NE MO KY WV VA MD DE .",
+            ". AZ NM KS AR TN NC SC . . .",
+            ". . . OK LA MS AL GA . . .",
+            "HI . . TX . . . . FL . .",
+        )
+    )
+    for c, code in enumerate(line.split())
+    if code != "."
+}
+
+# key, CSV column prefix, label, kind, which direction is better, vintage, source, url
+METRICS = (
+    ("unins", "Uninsured rate", "No health insurance", "pct", "low", ACS_PERIOD, "Census ACS B27001",
+     "https://data.census.gov/table/ACSDT5Y2024.B27001"),
+    ("child", "Child poverty rate", "Children in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
+     "https://data.census.gov/table/ACSDT5Y2024.B17001"),
+    ("pov", "Poverty Rate", "People in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
+     "https://data.census.gov/table/ACSDT5Y2024.B17001"),
+    ("rent", "Rent burden 30", "Renters paying 30%+ of income", "pct", "low", ACS_PERIOD, "Census ACS B25070",
+     "https://data.census.gov/table/ACSDT5Y2024.B25070"),
+    ("energy", "LMI energy burden (LEAD", "Income spent on energy, lower-income homes", "pct1", "low",
+     LEAD_ENERGY_BURDEN_YEAR, "DOE LEAD Tool", "https://www.energy.gov/scep/slsc/lead-tool"),
+    ("noint", "No internet access", "Homes with no internet", "pct", "low", ACS_PERIOD, "Census ACS B28002",
+     "https://data.census.gov/table/ACSDT5Y2024.B28002"),
+    ("life", "Life Expectancy (", "Life expectancy", "yrs", "high", LE_YEAR, "CDC NCHS state life tables",
+     "https://www.cdc.gov/nchs/life-expectancy.htm"),
+    ("wage", "Minimum Wage (", "Minimum wage", "usd", "high", "Dec. 31, 2026", "U.S. Department of Labor",
+     "https://www.dol.gov/agencies/whd/minimum-wage/state"),
+    ("income", "Median Income", "Median household income", "usd0", "high", ACS_PERIOD, "Census ACS B19013",
+     "https://data.census.gov/table/ACSDT5Y2024.B19013"),
+    ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
+     "EIA Form 861", "https://www.eia.gov/electricity/state/"),
+)
+CARD_METRICS = ("unins", "child", "rent", "energy", "noint", "life", "wage", "income")
+
+PROTECTIONS = (
+    ("med", "Medicaid expansion"),
+    ("sick", "Paid sick leave law"),
+    ("parent", "Paid parental leave, paying now"),
+    ("wage", "Minimum wage above $7.25"),
+)
+
+
+def fixed(v: float, places: int) -> str:
+    """Round exact halves up, like JavaScript's toFixed, so cards and page never disagree."""
+    return f"{Decimal(v).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP):,}"
+
+
+def fmt(kind: str, v: float) -> str:
+    return {
+        "pct": f"{fixed(v, 1)}%",
+        "pct1": f"{fixed(v, 1)}%",
+        "yrs": f"{fixed(v, 1)} years",
+        "usd": f"${fixed(v, 2)}",
+        "usd0": f"${fixed(v, 0)}",
+        "cents": f"{fixed(v, 1)}¢/kWh",
+    }[kind]
+
+
+def load() -> dict:
+    with CSV_PATH.open(newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    errors = check(rows)
+    if errors:
+        raise SystemExit("Data checks failed; run check_data.py:\n" + "\n".join(errors))
+
+    def col(prefix: str) -> str:
+        return next(c for c in rows[0] if c.startswith(prefix))
+
+    states = []
+    for r in rows:
+        code = STATES[r["State"]]
+        v = {k: num(r[col(p)]) for k, p, *_ in METRICS}
+        sick = r["Sick Leave Mandate (paid)"]
+        p = {
+            "med": r[col("Medicaid expansion")] == "Y",
+            "sick": sick in ("Y", "Partial"),
+            "parent": r["Parental Leave Mandate (paid)"] == "Y",
+            "wage": v["wage"] > FEDERAL_MIN_WAGE,
+        }
+        states.append(
+            {
+                "id": code,
+                "name": r["State"].replace("_", " "),
+                "tile": TILES[code],
+                "pop": int(num(r[col("Population (ACS")])),
+                "uninsN": int(num(r[col("Uninsured population")])),
+                "povN": int(num(r[col("Number in Poverty")])),
+                "sickPartial": sick == "Partial",
+                "v": v,
+                "p": p,
+                "n": sum(p.values()),
+            }
+        )
+    metrics = []
+    for key, _, label, kind, better, vintage, source, url in METRICS:
+        vals = [s["v"][key] for s in states]
+        metrics.append(
+            {
+                "key": key, "label": label, "kind": kind, "better": better, "vintage": vintage,
+                "source": source, "url": url, "median": round(median(vals), 2), "card": key in CARD_METRICS,
+            }
+        )
+        # Competition ranking, 1 = best. Ties share the better rank and are flagged as ties.
+        for s in states:
+            x = s["v"][key]
+            s.setdefault("rank", {})[key] = 1 + sum((y < x) if better == "low" else (y > x) for y in vals)
+            s.setdefault("tie", {})[key] = vals.count(x) > 1
+    return {
+        "states": states,
+        "metrics": metrics,
+        "protections": [{"key": k, "label": lab} for k, lab in PROTECTIONS],
+        "url": SITE_URL,
+    }
+
+
+def words(n: int) -> str:
+    small = "zero one two three four five six seven eight nine ten eleven twelve".split()
+    return small[n] if n < len(small) else str(n)
+
+
+def listing(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def facts(data: dict) -> dict[str, str]:
+    st = data["states"]
+    pop = sum(s["pop"] for s in st)
+    by = {s["id"]: s for s in st}
+
+    def ends(key: str) -> tuple[dict, dict]:
+        o = sorted(st, key=lambda s: s["v"][key])
+        return o[0], o[-1]
+
+    def med(key: str, group: list[dict]) -> float:
+        return median(s["v"][key] for s in group)
+
+    hold = [s for s in st if not s["p"]["med"]]
+    floor = [s for s in st if s["v"]["wage"] == FEDERAL_MIN_WAGE]
+    fifteen = [s for s in st if s["v"]["wage"] >= 15]
+    all4, none = [s for s in st if s["n"] == 4], [s for s in st if s["n"] == 0]
+    renters = sorted((s for s in st if s["v"]["rent"] > 50), key=lambda s: -s["v"]["rent"])
+    kids20 = [s for s in st if s["v"]["child"] >= 20]
+    u_lo, u_hi = ends("unins")
+    c_lo, c_hi = ends("child")
+    l_lo, l_hi = ends("life")
+    w_hi = ends("wage")[1]
+    p_hi = ends("power")[1]
+    e_order = sorted(st, key=lambda s: -s["v"]["energy"])
+    p_order = sorted(st, key=lambda s: s["v"]["power"])
+    la = by["LA"]
+    if not all(s["v"]["child"] > s["v"]["pov"] for s in st):
+        raise SystemExit("The 'in every state' child poverty headline is no longer true; rewrite it.")
+    if not med("rent", all4) > med("rent", none):
+        raise SystemExit("The 'except rent' finding is no longer true; rewrite that section.")
+    if any(s["p"]["med"] for s in none):
+        raise SystemExit("Inconsistent protections count.")
+
+    return {
+        "ALL4": words(len(all4)), "ALL4_CAP": words(len(all4)).capitalize(),
+        "NONE": words(len(none)), "NONE_CAP": words(len(none)).capitalize(),
+        "ALL4_LIST": listing([s["name"] for s in all4]), "NONE_LIST": listing([s["name"] for s in none]),
+        "POV_M": f"{sum(s['povN'] for s in st) / 1e6:.1f} million",
+        "POV_IN": f"1\u00a0in\u00a0{round(pop / sum(s['povN'] for s in st))}",
+        "UNINS_M": f"{sum(s['uninsN'] for s in st) / 1e6:.1f} million",
+        "UNINS_IN": f"1\u00a0in\u00a0{round(pop / sum(s['uninsN'] for s in st))}",
+        "U_HI": u_hi["name"], "U_HI_V": fmt("pct", u_hi["v"]["unins"]),
+        "U_LO": u_lo["name"], "U_LO_V": fmt("pct", u_lo["v"]["unins"]),
+        "U_RATIO": f"{u_hi['v']['unins'] / u_lo['v']['unins']:.1f}×",
+        "L_HI": l_hi["name"], "L_HI_V": f"{l_hi['v']['life']:.1f}", "L_LO": l_lo["name"],
+        "L_LO_V": f"{l_lo['v']['life']:.1f}", "L_GAP": f"{l_hi['v']['life'] - l_lo['v']['life']:.1f} years",
+        "L_YEAR": LE_YEAR,
+        "L_NOTE": ", a pandemic year. CDC has since published 2022, which we have not loaded yet."
+        if LE_YEAR == "2021" else ".",
+        "HOLD_N": words(len(hold)), "HOLD_CAP": words(len(hold)).capitalize(),
+        "HOLD_POP": f"{100 * sum(s['pop'] for s in hold) / pop:.0f}%",
+        "HOLD_UNINS": f"{100 * sum(s['uninsN'] for s in hold) / sum(s['uninsN'] for s in st):.0f}%",
+        "HOLD_MED": fmt("pct", med("unins", hold)),
+        "EXP_MED": fmt("pct", med("unins", [s for s in st if s["p"]["med"]])),
+        "OK_V": fmt("pct", by["OK"]["v"]["unins"]), "WI_V": fmt("pct", by["WI"]["v"]["unins"]),
+        "FLOOR_N": str(len(floor)), "FLOOR_CAP": "Twenty" if len(floor) == 20 else str(len(floor)),
+        "FLOOR_POP": f"{100 * sum(s['pop'] for s in floor) / pop:.0f}%",
+        "FIFTEEN_N": str(len(fifteen)), "FIFTEEN_POP": f"{100 * sum(s['pop'] for s in fifteen) / pop:.0f}%",
+        "W_HI": w_hi["name"], "W_HI_V": fmt("usd", w_hi["v"]["wage"]),
+        "W_YEAR": f"${FEDERAL_MIN_WAGE * 2080:,.0f}",
+        "C_HI": c_hi["name"], "C_HI_V": fmt("pct", c_hi["v"]["child"]), "C_HI_IN": f"1 in {round(100 / c_hi['v']['child'])}",
+        "C_LO": c_lo["name"], "C_LO_V": fmt("pct", c_lo["v"]["child"]), "C_LO_IN": f"1 in {round(100 / c_lo['v']['child'])}",
+        "KIDS20_N": words(len(kids20)), "KIDS20_LIST": listing([s["name"] for s in kids20]),
+        "P_HI": p_hi["name"], "P_HI_V": f"{p_hi['v']['power']:.1f}¢", "P_HI_E": fmt("pct1", p_hi["v"]["energy"]),
+        "LA_P": f"{la['v']['power']:.1f}¢", "LA_P_RANK": str(1 + p_order.index(la)),
+        "LA_E": fmt("pct1", la["v"]["energy"]), "LA_E_RANK": str(1 + e_order.index(la)),
+        "E_TOP": e_order[0]["name"], "E_TOP_V": fmt("pct1", e_order[0]["v"]["energy"]),
+        "E_2": e_order[1]["name"], "E_2_V": fmt("pct1", e_order[1]["v"]["energy"]),
+        "RENT_N": words(len(renters)), "RENT_LIST": listing([s["name"] for s in renters]),
+        "RENT_0": fmt("pct", med("rent", none)), "RENT_4": fmt("pct", med("rent", all4)),
+        "INC_0": f"${med('income', none):,.0f}", "INC_4": f"${med('income', all4):,.0f}",
+        "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),
+        "G_C0": fmt("pct", med("child", none)), "G_C4": fmt("pct", med("child", all4)),
+        "G_L0": f"{med('life', none):.1f}", "G_L4": f"{med('life', all4):.1f}",
+        "ACS": ACS_PERIOD,
+    }
+
+
+def fill(text: str, values: dict[str, str]) -> str:
+    def sub(m: re.Match) -> str:
+        return html.escape(values[m.group(1)], quote=False)
+
+    return re.sub(r"\{\{([A-Z0-9_]+)\}\}", sub, text)
+
+
+def timeline_html() -> str:
+    events = json.loads((SRC / "timeline.json").read_text(encoding="utf-8"))
+    return "\n".join(
+        f'<li class="{html.escape(e["kind"])}"><time>{html.escape(e["when"])}</time><div>'
+        f'<h3>{html.escape(e["title"])}</h3><p>{html.escape(e["text"])} '
+        f'<a href="{html.escape(e["url"])}">{html.escape(e["source"])}</a></p></div></li>'
+        for e in events
+    )
+
+
+def sources_html(data: dict) -> str:
+    return "\n".join(
+        f'<tr><td>{html.escape(m["label"])}</td><td>{html.escape(m["vintage"])}</td>'
+        f'<td><a href="{html.escape(m["url"])}">{html.escape(m["source"])}</a></td></tr>'
+        for m in data["metrics"]
+    )
+
+
+def render(data: dict, values: dict[str, str]) -> str:
+    page = (SRC / "template.html").read_text(encoding="utf-8")
+    page = page.replace("<!--TIMELINE-->", timeline_html()).replace("<!--SOURCES-->", sources_html(data))
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return fill(page, values).replace("/*DATA*/", payload)
+
+
+STATE_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name}, end of 2026</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}{code}/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{name}: {n} of 4 basic protections, end of 2026">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}{code}/">
+<meta property="og:image" content="{url}cards/{code}-wide.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{desc}">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace("../?state={CODE}#your-state")</script>
+</head>
+<body><p><a href="../?state={CODE}#your-state">See {name} in the 2026 report</a></p></body>
+</html>
+"""
+
+
+def write_state_pages(data: dict) -> None:
+    for s in data["states"]:
+        v = s["v"]
+        desc = (
+            f"{s['name']}: {fmt('pct', v['unins'])} have no health insurance, {fmt('pct', v['child'])} of children "
+            f"are in poverty, minimum wage {fmt('usd', v['wage'])}."
+        )
+        d = OUT / s["id"].lower()
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(
+            STATE_PAGE.format(
+                name=s["name"], n=s["n"], desc=desc, url=SITE_URL, code=s["id"].lower(), CODE=s["id"]
+            ),
+            encoding="utf-8",
+        )
+
+
+def inline(page: str) -> str:
+    """One self-contained file, for previewing without a server."""
+    css = (SRC / "report.css").read_text(encoding="utf-8")
+    for font in ("Archivo", "SourceSans3"):
+        b64 = base64.b64encode((SRC / "fonts" / f"{font}.woff2").read_bytes()).decode()
+        css = css.replace(f"fonts/{font}.woff2", f"data:font/woff2;base64,{b64}")
+    js = (SRC / "report.js").read_text(encoding="utf-8")
+    page = page.replace('<link rel="stylesheet" href="report.css">', f"<style>{css}</style>")
+    return page.replace('<script src="report.js"></script>', f"<script>{js}</script>")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--no-cards", action="store_true")
+    ap.add_argument("--preview", type=Path, help="also write a single self-contained HTML file")
+    args = ap.parse_args()
+
+    data = load()
+    values = facts(data)
+    page = render(data, values)
+    left = re.findall(r"\{\{[^}]*\}\}|/\*DATA\*/|<!--(?:TIMELINE|SOURCES)-->", page)
+    if left:
+        raise SystemExit(f"Unfilled placeholders: {left}")
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / "fonts").mkdir(parents=True)
+    (OUT / "index.html").write_text(page.replace("{SITE_URL}", SITE_URL), encoding="utf-8")
+    for name in ("report.css", "report.js"):
+        shutil.copy(SRC / name, OUT / name)
+    for f in (SRC / "fonts").iterdir():
+        if f.suffix in (".woff2", ".txt"):
+            shutil.copy(f, OUT / "fonts" / f.name)
+    shutil.copy(CSV_PATH, OUT / "state-data.csv")
+    write_state_pages(data)
+    if not args.no_cards:
+        from report_cards import write_cards
+
+        write_cards(data, values, OUT / "cards")
+    if args.preview:
+        args.preview.write_text(inline(page.replace("{SITE_URL}", SITE_URL)), encoding="utf-8")
+    print(f"Wrote {OUT} ({len(data['states'])} states)")
+
+
+if __name__ == "__main__":
+    main()

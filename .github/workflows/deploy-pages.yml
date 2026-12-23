@@ -31,8 +31,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dashboard.txt
 
+      - name: Check the data
+        run: python check_data.py
+
       - name: Build static dashboard
         run: python build_github_pages.py
+
+      - name: Build 2026 report
+        run: python build_year_report.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -134,6 +134,7 @@ def panel_payload(df: pd.DataFrame) -> dict:
 
     table_cols = [c for c in TABLE_COLUMNS if c in df.columns]
     table = df[table_cols].copy()
+    table["State"] = df["state_name"]  # app.js matches rows on this name, so "New_York" would be dropped
     for c in table.columns:
         if c == "State":
             continue
@@ -212,7 +213,8 @@ INDEX_HTML = """<!DOCTYPE html>
       <p class="lede">Same yardstick across all 50 states — policy, poverty, health, housing, energy, and more.</p>
     </div>
     <div class="header-actions">
-      <a class="btn primary" id="repo-link" href="https://github.com/goldsteinmarcmd/governance-dashboard">GitHub repo</a>
+      <a class="btn primary" href="2026/">Read the 2026 report</a>
+      <a class="btn ghost" id="repo-link" href="https://github.com/goldsteinmarcmd/governance-dashboard">GitHub repo</a>
       <a class="btn ghost" href="https://github.com/goldsteinmarcmd/governance-dashboard#evidence-app-streamlit">Full Streamlit app</a>
     </div>
   </header>
