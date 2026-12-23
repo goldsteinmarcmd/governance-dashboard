@@ -323,7 +323,7 @@
     const box = $("chart-together"), full = box.clientWidth, cols = full < 640 ? 1 : full < 1000 ? 2 : 4, gap = 30;
     const grid = h("div"); grid.style.cssText = `display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:26px ${gap}px`;
     box.replaceChildren(grid);
-    [["unins", 0, 18, 6, "lower is better"], ["child", 5, 27, 5, "lower is better"], ["life", 72, 82, 5, "higher is better"], ["rent", 34, 58, 10, "lower is better"]].forEach(([key, lo, hi, tick, way]) => {
+    [["unins", 0, 18, 6, "lower is better"], ["child", 5, 27, 5, "lower is better"], ["life", 72, 82, 5, "higher is better"], ["rent", 38, 62, 10, "lower is better"]].forEach(([key, lo, hi, tick, way]) => {
       const cell = h("div"), H = 270, w = (full - gap * (cols - 1)) / cols;
       cell.append(h("h3", "", M[key].label), h("p", "note", way)); grid.append(cell);
       const svg = el("svg", { viewBox: `0 0 ${w} ${H}`, height: H, role: "img", "aria-label": `${M[key].label} by number of protections. See the table below for values.` }, cell);

@@ -68,13 +68,13 @@ Alt text: Scatter plot of electricity price against the share of income that low
 
 > States with all four protections have fewer uninsured people, fewer poor children and longer lives.
 >
-> They also have worse rent. 49% of renters there spend 30% or more of their income on it, against 44% in states with none.
+> Rent is the exception. In the typical state with all four, 52% of renters spend 30% or more of their income on it, against 49% in states with none.
 >
 > These states are richer too, so this doesn't prove the laws did it.
 >
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Renters paying 30% or more of income: 43.6% and 49.1%.
+Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Renters paying 30% or more of income: 48.8% and 51.8%.
 
 ---
 
@@ -95,7 +95,7 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 > - The ten states that didn't expand Medicaid have 28% of the population and 42% of the uninsured.
 > - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
 > - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.5% of income on energy. Hawaii pays 40.4¢ and spends 5.1%.
-> - Rent goes the other way. States with all four protections have more renters paying 30% or more of their income.
+> - Rent goes the other way. In 19 states more than half of renters spend 30% or more of their income on it, and the states with all four protections are slightly worse than those with none.
 >
 > Limits: this shows a pattern, not cause and effect, and states with all four are also richer. Census figures are 2020–2024 averages. The other measures run from 2022 to 2026; the page lists the period for each.
 >

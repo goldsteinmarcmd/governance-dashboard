@@ -244,7 +244,7 @@ def facts(data: dict) -> dict[str, str]:
         "LA_E": fmt("pct1", la["v"]["energy"]), "LA_E_RANK": str(1 + e_order.index(la)),
         "E_TOP": e_order[0]["name"], "E_TOP_V": fmt("pct1", e_order[0]["v"]["energy"]),
         "E_2": e_order[1]["name"], "E_2_V": fmt("pct1", e_order[1]["v"]["energy"]),
-        "RENT_N": words(len(renters)), "RENT_LIST": listing([s["name"] for s in renters]),
+        "RENT_N": words(len(renters)), "RENT_TOP": renters[0]["name"], "RENT_TOP_V": fmt("pct", renters[0]["v"]["rent"]),
         "RENT_0": fmt("pct", med("rent", none)), "RENT_4": fmt("pct", med("rent", all4)),
         "INC_0": f"${med('income', none):,.0f}", "INC_4": f"${med('income', all4):,.0f}",
         "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),

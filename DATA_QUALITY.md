@@ -19,18 +19,19 @@ Done before publishing the 2026 report. `python3 check_data.py` now runs these r
 | New York showed the New York City rate | $17.00 | General statewide rate, $16.00; regional rate in the note column |
 | Dashboard table matched `New_York` against `New York` | The ten two-word states were missing from the table view | Names cleaned before matching |
 | Life expectancy was 2021, a pandemic year, by way of Wikipedia | Every state too low. The gap between highest and lowest was 9.0 years, now 7.3 | CDC figures for **2024** (published November 30, 2026), read from `data/cdc_life_expectancy_2024.csv` |
+| Rent burden counted renters whose rent-to-income share Census could not compute | 2.5 to 8.5 points below Census's own rate (Florida 56.3%, now 60.1%) | Those renters left out of the total, as Census does |
 | Electricity prices were 2024 | One year behind | EIA **2025** annual averages |
 | Virginia leave and wage dates | Missing the 2026 laws' start dates | Notes updated. None is in force yet |
 
 ### Checked against an outside source
 
-- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10).
+- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10), and all 14 Census columns, recalculated from the published ACS 2020–2024 tables.
 - **Status of all 50 states:** Medicaid expansion (KFF).
-- **Spot checks:** median income in Mississippi and Massachusetts (Census QuickFacts); number of sick leave and paid family leave laws (CRS, KFF).
+- **Counts only:** number of sick leave and paid family leave laws (CRS, KFF).
 
 ### Not checked against the original source
 
-@@ACS@@LEAD energy burden, FBI crime, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+DOE LEAD energy burden, FBI crime, incarceration beyond the fixes above, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
 
 ### Out of date
 

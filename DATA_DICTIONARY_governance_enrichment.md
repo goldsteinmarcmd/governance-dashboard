@@ -34,8 +34,8 @@ On each `enrich_governance_csv.py` run, these **existing** sheet columns are **o
 | `ACS vintage (suggested metrics)` | Label for the row’s ACS product | Literal from script, e.g. `2024 ACS 5-year` |
 | `Uninsured population ACS (count)` | People with no health insurance coverage | `B27001` — sum of all “No health insurance coverage” leaf estimates |
 | `Uninsured rate ACS (% of pop in B27001 universe)` | Uninsured ÷ `B27001_001E` total | Same table |
-| `Rent burden 30%+ ACS (% renter HH)` | Renter households paying ≥30% of income on gross rent | `B25070_007E`–`010E` ÷ `B25070_001E` |
-| `Rent burden 50%+ ACS (% renter HH)` | Renter households paying ≥50% of income on gross rent | `B25070_010E` ÷ `B25070_001E` |
+| `Rent burden 30%+ ACS (% renter HH)` | Renter households paying ≥30% of income on gross rent | `B25070_007E`–`010E` ÷ (`B25070_001E` − `011E`). Renters Census could not compute are left out, as in its published rate |
+| `Rent burden 50%+ ACS (% renter HH)` | Renter households paying ≥50% of income on gross rent | `B25070_010E` ÷ (`B25070_001E` − `011E`) |
 | `Child poverty rate ACS (% under 18)` | Under-18 in poverty ÷ under-18 population in poverty universe | `B17001` — sum below-poverty under-18 ÷ (below + at/above under-18) |
 | `SNAP household rate ACS (% HH)` | Households receiving SNAP ÷ all households | `B22001_002E` ÷ `B22001_001E` |
 | `Broadband household rate ACS (% HH)` | Households with any broadband subscription | `B28002_004E` ÷ `B28002_001E` |

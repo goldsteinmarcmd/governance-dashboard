@@ -159,6 +159,7 @@ def main() -> None:
             "B25070_008E",
             "B25070_009E",
             "B25070_010E",
+            "B25070_011E",
             "B22001_001E",
             "B22001_002E",
             "B28002_001E",
@@ -193,7 +194,8 @@ def main() -> None:
         r3 = d3.get(name, {})
         ed = d_ed.get(name, {})
 
-        rent_tot = float(r2.get("B25070_001E", 0))
+        # Leave out renters whose rent-to-income share Census could not compute, as its own published rate does.
+        rent_tot = float(r2.get("B25070_001E", 0)) - float(r2.get("B25070_011E", 0))
         rent_burden_30p = sum(float(r2.get(k, 0)) for k in ("B25070_007E", "B25070_008E", "B25070_009E", "B25070_010E"))
         rent_severe_50p = float(r2.get("B25070_010E", 0))
 

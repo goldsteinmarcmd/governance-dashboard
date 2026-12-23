@@ -137,11 +137,11 @@ METRIC_DEFINITIONS: dict[str, str] = {
     ),
     "Rent burden 30%+ ACS (% renter HH)": (
         "Percent of renter households paying 30% or more of income on rent (cost-burdened). "
-        f"From ACS B25070. {ACS_VINTAGE}"
+        f"From ACS B25070, leaving out renters whose share could not be computed. {ACS_VINTAGE}"
     ),
     "Rent burden 50%+ ACS (% renter HH)": (
         "Percent of renter households paying 50% or more of income on rent (severely burdened). "
-        f"From ACS B25070. {ACS_VINTAGE}"
+        f"From ACS B25070, leaving out renters whose share could not be computed. {ACS_VINTAGE}"
     ),
     "Child poverty rate ACS (% under 18)": (
         "Percent of children under 18 below the poverty line. "
