@@ -5,6 +5,15 @@ Link: **https://goldsteinmarcmd.github.io/governance-dashboard/2026/**
 The images are built into `docs/2026/cards/` and are live at `…/2026/cards/<name>.png`.
 Don't post until the page is live, or the link and its preview image will be broken.
 
+**Colors:** red is Republican, blue is Democrat, purple is mixed. They show who held the governor's
+office and both chambers during 2026. November's elections changed eleven states, and people will
+point that out. The answer: these laws were in force under the 2026 governments, and most of the
+winners don't take office until January 2027.
+
+If someone says "so it's just a party map": of the eleven states with all four, ten were under
+Democratic control and one was mixed. Of the nine with none, seven were under Republican control and
+two were mixed. But Nebraska is Republican and has three, and the colors don't show who passed each law.
+
 To send someone to their own state, use `…/2026/tx/` (any two-letter code). That link shows that
 state's own preview image when it's shared.
 
@@ -18,7 +27,7 @@ state's own preview image when it's shared.
 >
 > Look up yours: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Tile map of the 50 states shaded by how many of four protections are in force at the end of 2026. Eleven states have all four: California, Colorado, Connecticut, Maine, Massachusetts, Minnesota, New Jersey, New York, Oregon, Rhode Island and Washington. Nine have none: Alabama, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin and Wyoming.
+Alt text: Tile map of the 50 states, red for Republican, blue for Democrat and purple for mixed control in 2026. Dots show how many of four protections are in force. Eleven states have all four: California, Colorado, Connecticut, Maine, Massachusetts, Minnesota, New Jersey, New York, Oregon, Rhode Island and Washington. Nine have none: Alabama, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin and Wyoming.
 
 ## 2. Health insurance: `post-2-medicaid.png`
 

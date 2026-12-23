@@ -18,6 +18,18 @@ EIA_ELECTRICITY_YEAR = os.environ.get("EIA_ELECTRICITY_YEAR", "2025")
 PHYSICIANS_YEAR = "2018"
 MIN_WAGE_YEAR = os.environ.get("MIN_WAGE_YEAR", "2026")
 
+# Red, blue and purple mean party everywhere on this site; nothing else may use them for states.
+# Purple is kept light so it stays distinct from blue for colour-blind readers.
+PARTY_COLORS = {
+    "Democrat": "#1f5fae",
+    "Democrats": "#1f5fae",
+    "Republican": "#c62f2f",
+    "Republicans": "#c62f2f",
+    "Mixed": "#a77fd6",
+    "Independent": "#7a7f87",
+    "Tied": "#9a9068",
+}
+
 AQI_BASE_NAMES: tuple[str, ...] = (
     "Max AQI",
     "90th Percentile AQI",

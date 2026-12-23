@@ -7,8 +7,13 @@
   const $ = (id) => document.getElementById(id);
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const C = { deep: css("--deep"), ink: css("--ink"), muted: css("--muted"), line: css("--line"), mark: css("--mark"), soft: css("--soft"), gold: css("--gold"), grey: css("--grey") };
-  const LIT = ["none", "#94752a", "#b8902a", "#dbad31", "#ffd23f"]; // protections in force, on dark green
-  const RAMP = ["#dcede5", "#86bfa8", "#62ac90", "#2b8064", "#0f5a43"]; // light to dark, five equal-count groups
+  // Color is always party. On the big map, a deeper shade means a higher value; the lightest still reads as red, blue or purple.
+  const NEUTRAL = "#4a4e58", RAMP = [0.3, 0.47, 0.64, 0.82, 1];
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const tint = (hex, t) => "#" + rgb(hex).map((c) => Math.round(255 - (255 - c) * t).toString(16).padStart(2, "0")).join("");
+  const light = (hex) => { const [r, g, b] = rgb(hex).map((c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const inkOn = (hex) => (1.05 / (light(hex) + 0.05) >= (light(hex) + 0.05) / (light("#1a1c20") + 0.05) ? "#ffffff" : "#1a1c20");
+  const hue = (s) => D.party[s.party].color;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
   const FMT = {
@@ -82,7 +87,7 @@
   };
 
   const dot = (svg, x, y, r, fill, on) => {
-    if (on) el("circle", { cx: x, cy: y, r: r + 3, fill: C.gold, stroke: C.ink, "stroke-width": 2.5 }, svg);
+    if (on) { el("circle", { cx: x, cy: y, r: r + 7, fill: C.gold }, svg); el("circle", { cx: x, cy: y, r: r + 2.5, fill, stroke: C.ink, "stroke-width": 2.5 }, svg); }
     else el("circle", { cx: x, cy: y, r, fill, stroke: "#fff", "stroke-width": 1.5 }, svg);
   };
   const label = (svg, x, y, text, o = {}) =>
@@ -102,7 +107,7 @@
   };
 
   // ---- tile map ----
-  const tileMap = (id, face, ink, lines, extra) => {
+  const tileMap = (id, face, lines, extra) => {
     const box = $(id), w = box.clientWidth, gap = w < 480 ? 3 : 5, size = (w - gap * 10) / 11;
     const svg = el("svg", { viewBox: `0 0 ${w} ${size * 8 + gap * 7}`, height: size * 8 + gap * 7 });
     box.replaceChildren(svg);
@@ -111,8 +116,8 @@
       const g = el("g", { class: "tile", tabindex: -1, role: "button", "aria-label": `${s.name}: ${lines(s).join(", ")}` }, svg);
       const fill = face(s);
       el("rect", { class: "face", x: x + 1, y: y + 1, width: size - 2, height: size - 2, rx: Math.min(6, size * 0.12),
-        fill: fill === "none" ? "transparent" : fill, stroke: on ? (id === "hero-map" ? "#fff" : C.ink) : fill === "none" ? "#7fa898" : "none", "stroke-width": on ? 4 : 2 }, g);
-      label(g, x + size / 2, y + size * (extra ? 0.5 : 0.62), s.id, { size: Math.max(11, size * 0.33), weight: 700, fill: ink(s) });
+        fill, stroke: on ? C.ink : hue(s), "stroke-width": on ? 4 : 1.5 }, g);
+      label(g, x + size / 2, y + size * (extra ? 0.5 : 0.62), s.id, { size: Math.max(11, size * 0.33), weight: 700, fill: inkOn(fill) });
       if (extra) extra(g, s, x, y, size);
       const enter = () => { const b = g.getBoundingClientRect(); showTip(b.left + b.width / 2, b.top, s.name, lines(s)); };
       g.addEventListener("pointerenter", enter); g.addEventListener("focus", enter);
@@ -141,23 +146,29 @@
     });
   };
 
+  const partyKey = (box) => {
+    box.replaceChildren(h("b", "", "Party control in 2026"), ...Object.keys(D.party).map((p) => {
+      const e = h("span"), i = h("i"); i.style.background = D.party[p].color;
+      e.append(i, `${p} (${S.filter((s) => s.party === p).length})`); return e;
+    }));
+  };
+  document.querySelectorAll(".party-key").forEach(partyKey);
+
   const inForce = (s) => D.protections.filter((p) => s.p[p.key]).map((p) => p.label);
   const heroMap = () => {
-    tileMap("hero-map", (s) => LIT[s.n], (s) => (s.n >= 2 ? C.deep : "#fff"),
-      (s) => [`${s.n} of 4 protections`, ...inForce(s)],
+    tileMap("hero-map", hue,
+      (s) => [`${s.n} of 4 protections`, D.party[s.party].control, ...inForce(s)],
       (g, s, x, y, z) => {
-        const r = z * 0.055, step = z * 0.17;
+        const r = z * 0.066, step = z * 0.19, ink = inkOn(hue(s));
         for (let i = 0; i < 4; i++)
-          el("circle", { cx: x + z / 2 + (i - 1.5) * step, cy: y + z * 0.73, r, fill: i < s.n ? (s.n >= 2 ? C.deep : "#fff") : "none", stroke: s.n >= 2 ? C.deep : "#fff", "stroke-width": 1, "stroke-opacity": i < s.n ? 1 : 0.55 }, g);
+          el("circle", { cx: x + z / 2 + (i - 1.5) * step, cy: y + z * 0.73, r, fill: i < s.n ? ink : "none", stroke: ink, "stroke-width": 1.2 }, g);
       });
-    const key = h("div", "key");
-    key.append("Protections in force:");
-    [["None", 0], ["1", 1], ["2", 2], ["3", 3], ["All 4", 4]].forEach(([t, n]) => {
-      const e = h("span"), i = h("i");
-      if (n) i.style.background = LIT[n]; else i.style.border = "2px solid #7fa898";
-      e.append(i, `${t} (${S.filter((s) => s.n === n).length})`); key.append(e);
-    });
-    $("hero-key").replaceChildren(key);
+    const key = h("div", "key"), dots = h("span"), v = el("svg", { viewBox: "0 0 58 14", "aria-hidden": "true" });
+    v.style.width = "58px";
+    for (let i = 0; i < 4; i++) el("circle", { cx: 7 + i * 14.5, cy: 7, r: 5, fill: i < 3 ? C.ink : "none", stroke: C.ink, "stroke-width": 1.5 }, v);
+    dots.append(v, "Filled dots are protections in force. This one has 3 of 4."); key.append(dots);
+    const who = h("div", "key"); partyKey(who);
+    $("hero-key").replaceChildren(who, key);
   };
 
   // ---- your state ----
@@ -165,6 +176,8 @@
   const yourState = () => {
     const s = byId[current];
     $("yours-title").textContent = s.name;
+    const chip = h("i"); chip.style.background = hue(s);
+    $("yours-party").replaceChildren(chip, `${D.party[s.party].control} in 2026`);
     const score = $("score");
     score.replaceChildren(h("strong", "", `${s.n} of 4`), "basic protections are in force");
     $("checks").replaceChildren(...D.protections.map((p) => {
@@ -187,8 +200,8 @@
       const X = m.better === "high" ? scale(lo, hi, 10, w - 10) : scale(hi, lo, 10, w - 10);
       const svg = el("svg", { viewBox: `0 0 ${w} ${H}`, height: H, role: "img", "aria-label": `${m.label}: ${s.name} ${show(m.key, s.v[m.key])}, middle state ${show(m.key, m.median)}` });
       bar.append(svg);
-      for (const x of S) if (x !== s) el("line", { x1: X(x.v[m.key]), x2: X(x.v[m.key]), y1: 8, y2: 22, stroke: C.soft, "stroke-width": 2 }, svg);
-      el("circle", { cx: X(s.v[m.key]), cy: 15, r: 9, fill: C.gold, stroke: C.ink, "stroke-width": 2.5 }, svg);
+      for (const x of S) if (x !== s) el("line", { x1: X(x.v[m.key]), x2: X(x.v[m.key]), y1: 8, y2: 22, stroke: hue(x), "stroke-width": 2, "stroke-opacity": 0.7 }, svg);
+      dot(svg, X(s.v[m.key]), 15, 6, hue(s), true);
       const pts = S.map((x) => ({ x: X(x.v[m.key]), y: 15, s: x }));
       nearest(svg, pts, (p) => [show(m.key, p.s.v[m.key]), place(p.s, m.key)]);
     });
@@ -220,18 +233,18 @@
       el("line", { x1: X(v), x2: X(v), y1: 6, y2: H - 28, stroke: C.line }, svg);
       label(svg, X(v), H - 8, v + "%", { fill: C.muted });
     }
-    [["Did not expand Medicaid", false, C.mark, 92], ["Expanded Medicaid", true, C.grey, 232]].forEach(([name, yes, fill, y]) => {
+    [["Did not expand Medicaid", false, 92], ["Expanded Medicaid", true, 232]].forEach(([name, yes, y]) => {
       const group = S.filter((s) => s.p.med === yes);
-      label(svg, L, y - 66, `${name}: ${group.length} states`, { anchor: "start", weight: 700, size: 16, halo: "#eff5f2" });
+      label(svg, L, y - 66, `${name}: ${group.length} states`, { anchor: "start", weight: 700, size: 16, halo: "#f3f4f6" });
       const mid = middle(group.map((s) => s.v.unins));
       el("line", { x1: X(mid), x2: X(mid), y1: y - 50, y2: y + 48, stroke: C.ink, "stroke-width": 2 }, svg);
       const items = swarm(group.map((s) => ({ s, x: X(s.v.unins) })), r);
       items.forEach((p) => { p.y = y + p.dy; pts.push(p); });
-      items.filter((p) => p.s.id !== current).forEach((p) => dot(svg, p.x, p.y, r, fill));
-      items.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, r, fill, true));
-      label(svg, X(mid) + 7, y + 46, `middle state ${mid.toFixed(1)}%`, { anchor: "start", halo: "#eff5f2" });
+      items.filter((p) => p.s.id !== current).forEach((p) => dot(svg, p.x, p.y, r, hue(p.s)));
+      items.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, r, hue(p.s), true));
+      label(svg, X(mid) + 7, y + 46, `middle state ${mid.toFixed(1)}%`, { anchor: "start", halo: "#f3f4f6" });
       const names = small ? (yes ? ["MA", "OK"] : ["TX"]) : yes ? ["MA", "OK"] : ["TX", "WI", "KS"];
-      items.filter((p) => names.includes(p.s.id)).forEach((p) => label(svg, p.x, p.y - r - 8, p.s.name, { halo: "#eff5f2" }));
+      items.filter((p) => names.includes(p.s.id)).forEach((p) => label(svg, p.x, p.y - r - 8, p.s.name, { halo: "#f3f4f6" }));
     });
     nearest(svg, pts, (p) => [show("unins", p.s.v.unins) + " uninsured", p.s.p.med ? "Expanded Medicaid" : "Did not expand"]);
   };
@@ -244,8 +257,8 @@
     const pts = [], text = "Number of states at each minimum wage. See the table below for values.";
     const cell = (svg, s, x, y, z) => {
       const on = s.id === current;
-      el("rect", { x: x + 1, y: y + 1, width: z - 2, height: z - 2, rx: 4, fill: on ? C.gold : s.v.wage > 7.25 ? C.soft : C.deep, stroke: on ? C.ink : "none", "stroke-width": 2.5 }, svg);
-      label(svg, x + z / 2, y + z / 2 + 4.5, s.id, { size: Math.min(14, z * 0.46), weight: 700, fill: on || s.v.wage > 7.25 ? C.ink : "#fff" });
+      el("rect", { x: x + 1, y: y + 1, width: z - 2, height: z - 2, rx: 4, fill: hue(s), stroke: on ? C.ink : "none", "stroke-width": 3 }, svg);
+      label(svg, x + z / 2, y + z / 2 + 4.5, s.id, { size: Math.min(14, z * 0.46), weight: 700, fill: inkOn(hue(s)) });
       pts.push({ s, x: x + z / 2, y: y + z / 2 });
     };
     if (across) {
@@ -279,7 +292,9 @@
     const box = $("chart-child"), w0 = box.clientWidth, tall = w0 < 760;
     const order = [...S].sort((a, b) => b.v.child - a.v.child), pts = [], text = "Child poverty and overall poverty in each state. See the table below for values.";
     const legend = h("div", "key");
-    [[C.mark, "Children"], [C.grey, "Everyone"]].forEach(([c, t]) => { const e = h("span"), i = h("i", "dot"); i.style.background = c; e.append(i, t); legend.append(e); });
+    const who = h("span"), all = h("span"), grey = h("i", "dot"); grey.style.background = C.grey;
+    Object.values(D.party).forEach((p) => { const i = h("i", "dot"); i.style.background = p.color; who.append(i); });
+    who.append("Children, in the party color"); all.append(grey, "Everyone"); legend.append(who, all);
     const step = tall ? 17 : 0, H = tall ? 50 * step + 34 : 400;
     const [svg, w] = stage("chart-child", H, text);
     box.prepend(legend);
@@ -293,7 +308,7 @@
       const on = s.id === current, a = tall ? 34 + i * step : 44 + colW * (i + 0.5), c = V(s.v.child), p = V(s.v.pov);
       el("line", tall ? { x1: p, x2: c, y1: a, y2: a, stroke: C.soft, "stroke-width": 3 } : { x1: a, x2: a, y1: p, y2: c, stroke: C.soft, "stroke-width": 3 }, svg);
       dot(svg, tall ? p : a, tall ? a : p, 4.5, C.grey);
-      dot(svg, tall ? c : a, tall ? a : c, 5.5, C.mark, on);
+      dot(svg, tall ? c : a, tall ? a : c, 5.5, hue(s), on);
       if (tall) label(svg, 28, a + 4.5, s.id, { anchor: "end", size: 13, weight: on ? 800 : 400 });
       else label(svg, a, H - 18 + (i % 2) * 14, s.id, { size: 13, weight: on ? 800 : 400 });
       pts.push(tall ? { s, x: c, y: a } : { s, x: a, y: c }, tall ? { s, x: p, y: a } : { s, x: a, y: p });
@@ -311,8 +326,8 @@
     label(svg, L, 12, "Share of income spent on energy", { anchor: "start", fill: C.muted });
     label(svg, w - 4, H - 6, "Electricity price per kWh", { anchor: "end", fill: C.muted });
     const pts = S.map((s) => ({ s, x: X(s.v.power), y: Y(s.v.energy) }));
-    pts.filter((p) => p.s.id !== current).forEach((p) => dot(svg, p.x, p.y, 6.5, C.mark));
-    pts.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, 6.5, C.mark, true));
+    pts.filter((p) => p.s.id !== current).forEach((p) => dot(svg, p.x, p.y, 6.5, hue(p.s)));
+    pts.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, 6.5, hue(p.s), true));
     const put = { HI: [0, -14, "end"], LA: [22, -13, "end"], ME: [12, 5, "start"], CA: [0, 24, "middle"], WA: [0, 24, "middle"], ...(small ? {} : { VT: [-12, 5, "end"], MA: [12, -8, "start"] }) };
     pts.forEach((p) => { const o = put[p.s.id]; if (o) label(svg, p.x + o[0], p.y + o[1], p.s.name, { anchor: o[2], weight: 600, halo: "#fff" }); });
     nearest(svg, pts, (p) => [show("energy", p.s.v.energy) + " of income on energy", show("power", p.s.v.power)]);
@@ -338,8 +353,8 @@
         el("line", { x1: X(n) - 18, x2: X(n) + 18, y1: Y(mid), y2: Y(mid), stroke: C.ink, "stroke-width": 4, "stroke-linecap": "round" }, svg);
         label(svg, X(n), H - 18, n === 0 ? "None" : n === 4 ? "All 4" : n, { weight: 600 });
       }
-      pts.filter((p) => p.s.id !== current).forEach((p) => el("circle", { cx: p.x, cy: p.y, r: 4.5, fill: C.mark, "fill-opacity": 0.55 }, svg));
-      pts.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, 5, C.mark, true));
+      pts.filter((p) => p.s.id !== current).forEach((p) => el("circle", { cx: p.x, cy: p.y, r: 4.5, fill: hue(p.s), "fill-opacity": 0.75 }, svg));
+      pts.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, 5, hue(p.s), true));
       label(svg, X(2), H - 1, "protections in force", { fill: C.muted, size: 13 });
       nearest(svg, pts, (p) => [show(key, p.s.v[key]), `${p.s.n} of 4 protections`]);
     });
@@ -347,25 +362,26 @@
 
   // ---- explore ----
   const groups = (key) => {
-    // Five equal-count groups; equal values always share a colour.
+    // Five equal-count groups; equal values always share a shade.
     const v = S.map((s) => s.v[key]).sort((a, b) => a - b), cut = [10, 20, 30, 40].map((i) => v[i]);
     return { of: (x) => cut.filter((c) => x >= c).length, cut, lo: v[0], hi: v[49] };
   };
   const explore = () => {
     const key = $("metric").value, m = M[key], g = groups(key);
-    tileMap("chart-map", (s) => RAMP[g.of(s.v[key])], (s) => (g.of(s.v[key]) >= 3 ? "#fff" : C.ink), (s) => [show(key, s.v[key]), place(s, key)]);
+    tileMap("chart-map", (s) => tint(hue(s), RAMP[g.of(s.v[key])]), (s) => [show(key, s.v[key]), place(s, key), D.party[s.party].control]);
     const k = h("div", "key"), edges = [g.lo, ...g.cut];
-    edges.forEach((e, i) => { if (i && g.of(e) === g.of(edges[i - 1])) return; const x = h("span"), c = h("i"); c.style.background = RAMP[g.of(e)]; x.append(c, show(key, e) + (i === edges.length - 1 ? ` to ${show(key, g.hi)}` : " and up")); k.append(x); });
+    edges.forEach((e, i) => { if (i && g.of(e) === g.of(edges[i - 1])) return; const x = h("span"), c = h("i"); c.style.background = tint(NEUTRAL, RAMP[g.of(e)]); x.append(c, show(key, e) + (i === edges.length - 1 ? ` to ${show(key, g.hi)}` : " and up")); k.append(x); });
     const src = h("p", "", `${m.label}, ${m.vintage}. ${m.source}. ${m.better === "high" ? "Higher" : "Lower"} is better.`); src.style.marginTop = "8px";
     $("map-key").replaceChildren(k, src);
     const order = [...S].sort((a, b) => a.rank[key] - b.rank[key] || (a.name < b.name ? -1 : 1));
-    $("rank").replaceChildren(...order.map((s) => { const li = h("li", s.id === current ? "on" : ""); li.append(h("span", "", s.name), h("span", "", show(key, s.v[key]).replace(" years", "").replace("/kWh", ""))); return li; }));
+    $("rank").replaceChildren(...order.map((s) => { const li = h("li", s.id === current ? "on" : ""); const name = h("span"), i = h("i"); i.style.background = hue(s); name.append(i, s.name);
+      li.append(name, h("span", "", show(key, s.v[key]).replace(" years", "").replace("/kWh", ""))); return li; }));
   };
   const table = () => {
     const t = $("table"), head = h("tr"), body = h("tbody"), thead = h("thead");
     const th = (x) => { const n = h("th", "", x); n.scope = "col"; return n; };
-    head.append(th("State"), th("Protections (of 4)"), ...D.metrics.map((m) => th(m.label)));
-    S.forEach((s) => { const r = h("tr", s.id === current ? "on" : ""); r.append(h("td", "", s.name), h("td", "", s.n), ...D.metrics.map((m) => h("td", "", show(m.key, s.v[m.key])))); body.append(r); });
+    head.append(th("State"), th("Party control, 2026"), th("Protections (of 4)"), ...D.metrics.map((m) => th(m.label)));
+    S.forEach((s) => { const r = h("tr", s.id === current ? "on" : ""); r.append(h("td", "", s.name), h("td", "", s.party), h("td", "", s.n), ...D.metrics.map((m) => h("td", "", show(m.key, s.v[m.key])))); body.append(r); });
     thead.append(head); t.replaceChildren(thead, body);
   };
 

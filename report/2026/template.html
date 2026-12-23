@@ -13,7 +13,7 @@
 <meta property="og:image" content="{SITE_URL}cards/cover-wide.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tile map of the 50 states shaded by how many of four basic protections each has in force at the end of 2026.">
+<meta property="og:image:alt" content="Tile map of the 50 states, red for Republican, blue for Democrat and purple for mixed control. Dots on each tile show how many of four basic protections are in force at the end of 2026.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="report.css">
 </head>
@@ -37,7 +37,7 @@
     </div>
     <figure class="hero-map">
       <div id="hero-map" role="group" aria-label="Tile map: number of the four protections in force in each state"></div>
-      <figcaption id="hero-key"></figcaption>
+      <figcaption><div id="hero-key"></div><p class="party-fact">Of the {{ALL4}} states with all four, {{ALL4_PARTY}} in 2026. Of the {{NONE}} with none, {{NONE_PARTY}}.</p></figcaption>
     </figure>
   </div>
 </header>
@@ -55,7 +55,10 @@
   <section id="your-state" class="yours">
     <div class="wrap">
       <div class="yours-head">
-        <h2 id="yours-title">Your state</h2>
+        <div>
+          <h2 id="yours-title">Your state</h2>
+          <p class="control" id="yours-party"></p>
+        </div>
         <div class="picker">
           <label for="state-card">State</label>
           <select id="state-card" class="state-select"></select>
@@ -72,7 +75,7 @@
           <p class="note" id="share-note" role="status"></p>
         </div>
         <div>
-          <p class="note strip-note">Each mark is a state. Further right is better on every row, and 1st is best.</p>
+          <p class="note strip-note">Each mark is a state, colored by party control. Further right is better on every row, and 1st is best.</p>
           <div id="strips"></div>
         </div>
       </div>
@@ -94,8 +97,9 @@
       <h2>{{HOLD_CAP}} states turned down Medicaid expansion. They have {{HOLD_POP}} of the people and {{HOLD_UNINS}} of the uninsured.</h2>
       <p class="lead">The typical holdout state has {{HOLD_MED}} of people uninsured. The typical expansion state has {{EXP_MED}}. Expansion isn’t everything: Oklahoma expanded and is still at {{OK_V}}, while Wisconsin held out and sits at {{WI_V}}.</p>
       <figure>
+        <div class="key party-key"></div>
         <div id="chart-health" class="chart"></div>
-        <figcaption>Share of people without health insurance, {{ACS}} average. Each dot is a state.</figcaption>
+        <figcaption>Share of people without health insurance, {{ACS}} average. Each dot is a state, colored by party control in 2026.</figcaption>
       </figure>
     </div>
   </section>
@@ -105,6 +109,7 @@
       <h2>{{FLOOR_CAP}} states still allow $7.25 an hour. That is {{FLOOR_POP}} of the population.</h2>
       <p class="lead">The federal minimum has not moved since 2009. Full time, all year, it comes to {{W_YEAR}} before tax. At the other end, {{FIFTEEN_N}} states with {{FIFTEEN_POP}} of the population are now at $15 or more, up to {{W_HI_V}} in {{W_HI}}.</p>
       <figure>
+        <div class="key party-key"></div>
         <div id="chart-wage" class="chart"></div>
         <figcaption>General statewide minimum wage in force on December 31, 2026. Some cities and regions set higher rates, including New York City and Portland.</figcaption>
       </figure>
@@ -116,6 +121,7 @@
       <h2>In every single state, children are poorer than the population as a whole</h2>
       <p class="lead">{{C_HI_IN}} children in {{C_HI}} live in poverty ({{C_HI_V}}). In {{C_LO}} it is about {{C_LO_IN}} ({{C_LO_V}}). In {{KIDS20_N}} states the rate is one in five or worse: {{KIDS20_LIST}}.</p>
       <figure>
+        <div class="key party-key"></div>
         <div id="chart-child" class="chart"></div>
         <figcaption>Share below the federal poverty line, {{ACS}} average, sorted by child poverty.</figcaption>
       </figure>
@@ -127,6 +133,7 @@
       <h2>Cheap power doesn’t mean affordable power</h2>
       <p class="lead">Louisiana has some of the cheapest electricity in the country at {{LA_P}} per kWh, yet its lower-income households spend {{LA_E}} of their income on energy. {{P_HI}} pays the most by far, {{P_HI_V}}, and its lower-income households spend {{P_HI_E}}. Income, climate and heating fuel all count, not just the price on the bill. The heaviest burdens are in {{E_TOP}} ({{E_TOP_V}}) and {{E_2}} ({{E_2_V}}).</p>
       <figure>
+        <div class="key party-key"></div>
         <div id="chart-energy" class="chart"></div>
         <figcaption>Share of income spent on electricity, gas and other fuel by households under 80% of area median income (2022), against the average residential electricity price (2025).</figcaption>
       </figure>
@@ -138,10 +145,11 @@
       <h2>States with all four protections do better on most things. Rent is the exception.</h2>
       <p class="lead">Between states with none of the four protections and states with all four, the typical uninsured rate drops from {{G_U0}} to {{G_U4}}, child poverty from {{G_C0}} to {{G_C4}}, and life expectancy rises from {{G_L0}} to {{G_L4}}. But the share of renters who are stretched goes up, from {{RENT_0}} to {{RENT_4}}. In {{RENT_N}} states more than half of renters spend 30% or more of their income on rent. {{RENT_TOP}} is highest, at {{RENT_TOP_V}}.</p>
       <figure>
+        <div class="key party-key"></div>
         <div id="chart-together" class="chart"></div>
         <figcaption>Each dot is a state, grouped by how many of the four protections are in force. The bar marks the middle state in each group.</figcaption>
       </figure>
-      <p class="caveat"><strong>This does not prove the laws caused the results.</strong> States with all four protections are also richer: their typical household income is {{INC_4}}, against {{INC_0}} in states with none. This data can’t separate the two.</p>
+      <p class="caveat"><strong>This does not prove the laws, or the party in charge, caused the results.</strong> States with all four protections are also richer: their typical household income is {{INC_4}}, against {{INC_0}} in states with none. This data can’t separate the two.</p>
     </div>
   </section>
 
@@ -154,7 +162,8 @@
       </div>
       <div class="explore-grid">
         <figure>
-          <div id="chart-map" class="chart"></div>
+          <div class="key party-key"></div>
+        <div id="chart-map" class="chart"></div>
           <figcaption id="map-key"></figcaption>
         </figure>
         <ol id="rank" class="rank"></ol>
@@ -181,6 +190,7 @@
           <ul>
             <li>Census figures are {{ACS}} averages, the most reliable option for small states. They move slowly and will not show a sudden change in 2026.</li>
             <li>Not every measure is from the same year. The table of sources gives the period for each.</li>
+            <li>Colors show who held the governor’s office and both chambers of the legislature during 2026. Purple means neither party had all three. Nebraska’s single, officially nonpartisan chamber is counted by its members’ party. They don’t show who passed each law: some came from ballot measures or earlier governments. November’s elections <a href="https://www.multistate.us/resources/state-trifectas-2026-state-election-results">changed that in eleven states</a>, and most of the new officials start in January 2027.</li>
             <li>“Paid sick leave law” includes Illinois, Maine and Nevada, whose laws cover paid leave for any reason, and states whose laws exempt some small employers.</li>
             <li>Totals cover the 50 states, not Washington, D.C. or the territories.</li>
           </ul>
@@ -191,6 +201,7 @@
           <h3>Sources</h3>
           <div class="scroll"><table class="sources"><thead><tr><th>Measure</th><th>Period</th><th>Source</th></tr></thead><tbody>
 <!--SOURCES-->
+<tr><td>Party control</td><td>2026</td><td><a href="https://en.wikipedia.org/wiki/List_of_United_States_state_legislatures">Wikipedia</a></td></tr>
 <tr><td>Medicaid expansion</td><td>2026</td><td><a href="https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/">KFF</a></td></tr>
 <tr><td>Paid sick leave</td><td>2026</td><td><a href="https://www.kff.org/womens-health-policy/paid-family-and-sick-leave-in-the-u-s/">KFF</a></td></tr>
 <tr><td>Paid parental leave</td><td>2026</td><td><a href="https://www.ncsl.org/labor-and-employment/state-family-and-medical-leave-laws">NCSL</a></td></tr>

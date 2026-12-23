@@ -35,7 +35,7 @@ DOE LEAD energy burden, FBI crime, incarceration beyond the fixes above, EPA air
 
 ### Out of date
 
-- **Governor, party and legislature columns** are from mid-2026 and do not reflect the November 2026 elections. The report does not use them; the dashboard does. Re-run `refresh_politics_wiki.py` once new terms start in January.
+- **Governor, party and legislature columns** show who governed during 2026: 23 Republican, 16 Democrat, 11 mixed. The totals match Ballotpedia's April 2026 count. The report and dashboard say so beside the colors. November's elections change eleven states in January 2027. Re-run `refresh_politics_wiki.py` once new terms start in January.
 - **Violent crime** is 2024. FBI 2025 figures exist.
 - **Physicians** are 2018.
 

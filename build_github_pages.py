@@ -18,7 +18,7 @@ from app import (
     sick_leave_ordinal,
     to_float_series,
 )
-from governance_sources import EIA_ELECTRICITY_PRICE_COLUMN, LE_COLUMNS, LEGACY_COLUMN_RENAMES
+from governance_sources import EIA_ELECTRICITY_PRICE_COLUMN, LE_COLUMNS, LEGACY_COLUMN_RENAMES, PARTY_COLORS
 
 HERE = Path(__file__).resolve().parent
 CSV_PATH = HERE / "governence_data_enriched_acs2022.csv"
@@ -41,18 +41,6 @@ GOOD_HIGHER = {
     "_md_per_100k",
     "_parental_mandate_n",
     "_parental_paid_days",
-}
-
-# Red, blue and purple mean party everywhere on this site; nothing else may use them for states.
-# Purple is kept light so it stays distinct from blue for colour-blind readers.
-PARTY_COLORS = {
-    "Democrat": "#1f5fae",
-    "Democrats": "#1f5fae",
-    "Republican": "#c62f2f",
-    "Republicans": "#c62f2f",
-    "Mixed": "#a77fd6",
-    "Independent": "#7a7f87",
-    "Tied": "#9a9068",
 }
 
 TABLE_COLUMNS = [
@@ -562,7 +550,7 @@ APP_JS = """async function boot() {
   ySelect.addEventListener("change", render);
 
   document.querySelectorAll(".party-key").forEach((el) => {
-    el.innerHTML = "Party control: " + ["Republican", "Mixed", "Democrat"]
+    el.innerHTML = "Party control in 2026: " + ["Republican", "Mixed", "Democrat"]
       .map((p) => `<span><i style="background:${data.party_colors[p]}"></i>${p}</span>`).join("");
   });
 

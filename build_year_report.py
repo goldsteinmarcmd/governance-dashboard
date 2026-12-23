@@ -23,7 +23,7 @@ from pathlib import Path
 from statistics import median
 
 from check_data import CSV_PATH, check, num
-from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR
+from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR, PARTY_COLORS
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "report" / "2026"
@@ -86,6 +86,12 @@ METRICS = (
     ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
      "EIA Form 861", "https://www.eia.gov/electricity/state/"),
 )
+# Same colors as the dashboard. Nothing else in the report may be red, blue or purple.
+PARTY = {
+    "Republican": {"color": PARTY_COLORS["Republican"], "control": "Republican control"},
+    "Mixed": {"color": PARTY_COLORS["Mixed"], "control": "Mixed control"},
+    "Democrat": {"color": PARTY_COLORS["Democrat"], "control": "Democratic control"},
+}
 CARD_METRICS = ("unins", "child", "rent", "energy", "noint", "life", "wage", "income")
 
 PROTECTIONS = (
@@ -138,6 +144,7 @@ def load() -> dict:
                 "id": code,
                 "name": r["State"].replace("_", " "),
                 "tile": TILES[code],
+                "party": r["Party Control"],
                 "pop": int(num(r[col("Population (ACS")])),
                 "uninsN": int(num(r[col("Uninsured population")])),
                 "povN": int(num(r[col("Number in Poverty")])),
@@ -165,6 +172,7 @@ def load() -> dict:
         "states": states,
         "metrics": metrics,
         "protections": [{"key": k, "label": lab} for k, lab in PROTECTIONS],
+        "party": PARTY,
         "url": SITE_URL,
     }
 
@@ -176,6 +184,20 @@ def words(n: int) -> str:
 
 def listing(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def party_split(group: list[dict]) -> str:
+    """'ten had Democratic control and one was mixed', leaving out parties with no states."""
+    parts = []
+    for party, one, many in (
+        ("Democrat", "was under Democratic control", "were under Democratic control"),
+        ("Republican", "was under Republican control", "were under Republican control"),
+        ("Mixed", "was mixed", "were mixed"),
+    ):
+        n = sum(s["party"] == party for s in group)
+        if n:
+            parts.append(f"{words(n)} {one if n == 1 else many}")
+    return listing(parts)
 
 
 def facts(data: dict) -> dict[str, str]:
@@ -214,6 +236,7 @@ def facts(data: dict) -> dict[str, str]:
     return {
         "ALL4": words(len(all4)), "ALL4_CAP": words(len(all4)).capitalize(),
         "NONE": words(len(none)), "NONE_CAP": words(len(none)).capitalize(),
+        "ALL4_PARTY": party_split(all4), "NONE_PARTY": party_split(none),
         "ALL4_LIST": listing([s["name"] for s in all4]), "NONE_LIST": listing([s["name"] for s in none]),
         "POV_M": f"{sum(s['povN'] for s in st) / 1e6:.1f} million",
         "POV_IN": f"1\u00a0in\u00a0{round(pop / sum(s['povN'] for s in st))}",
