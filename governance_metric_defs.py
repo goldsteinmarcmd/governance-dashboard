@@ -124,9 +124,10 @@ METRIC_DEFINITIONS: dict[str, str] = {
     VIOLENT_COUNT_COLUMN: (
         f"Estimated total violent crimes ({UCR_YEAR}), calculated as rate × population ÷ 100,000."
     ),
-    "Incarcerated Total": "Estimated number of people incarcerated in state/territory facilities (Vera Incarceration Trends).",
+    "Incarcerated Total": "People held in jails and state prisons, 2023 (Vera Incarceration Trends). Federal prisons are not included.",
     "Incarceration Rate": (
-        "Share of residents who are incarcerated (percent). Higher = more incarceration relative to population."
+        "People in jails and state prisons in 2023 as a percent of residents. "
+        "Higher = more incarceration relative to population."
     ),
     "Uninsured population ACS (count)": (
         f"Count of people without health insurance. From ACS B27001. {ACS_VINTAGE}"

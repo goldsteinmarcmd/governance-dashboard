@@ -298,7 +298,8 @@ LINK_VERA_IT = "[Vera — Incarceration Trends](https://github.com/vera-institut
 LINK_VERA_STATE_CSV = "[Vera — state-year CSV (raw)](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv)"
 VERA_INCARCERATION_CITATION = (
     "**Incarceration totals and rates** from Vera Institute [*Incarceration Trends*](https://trends.vera.org/) "
-    "state file (" + LINK_VERA_STATE_CSV + "), latest `year` row per state. **Rate** = incarcerated ÷ ACS "
+    "state file (" + LINK_VERA_STATE_CSV + "), **2023** for every state (2024 jail counts are incomplete). "
+    "AK, CT, DE, HI, RI and VT run one combined system, so their prison count is the total. **Rate** = incarcerated ÷ ACS "
     "**B01003** population × 100 (same as prior sheet semantics). Cross-check with " + LINK_BJS + "."
 )
 LINK_EPA_AQS = "[EPA — Air Quality System (AQS)](https://www.epa.gov/aqs)"
@@ -1705,7 +1706,7 @@ def metric_defs(df: pd.DataFrame) -> list[tuple[str, str]]:
         ("_le_f", f"Life expectancy female ({LE_YEAR})"),
         ("_md_per_100k", "MD per 100k People"),
         ("_violent_per_100k", f"Violent crime per 100k (UCR {UCR_VIOLENT_YEAR})"),
-        ("_incarceration_pct", "Incarceration rate (%)"),
+        ("_incarceration_pct", "Incarceration rate (2023, %)"),
         ("_median_aqi", "Median AQI"),
         ("_elec_price_cents", f"Residential electricity (EIA {EIA_ELECTRICITY_YEAR}, ¢/kWh)"),
         ("_elec_vs_us_pct", f"Electricity vs US avg (EIA {EIA_ELECTRICITY_YEAR}, %)"),
@@ -2401,7 +2402,7 @@ def main() -> None:
 | `DATA_QUALITY.md` | Known fixes and validation backlog |
 | `DATA_DICTIONARY_governance_enrichment.md` | Column definitions for ACS merge |
 | `refresh_violent_crime_ucr.py` | FBI **UCR** violent-crime rates (Wikipedia CIUS table) + estimated counts |
-| `refresh_vera_incarceration.py` | Vera **Incarceration Trends** state totals + rate (% of residents) |
+| `refresh_vera_incarceration.py` | Vera **Incarceration Trends** state totals + rate, **2023** (% of residents) |
 | `refresh_life_expectancy.py` | Wikipedia life-expectancy table (**2021** column → legacy `Life Expectancy 2019*` headers) |
 | `refresh_bea_gdp.py` | **BEA** state GDP (needs `BEA_API_KEY`) |
 | `refresh_epa_aqi.py` | EPA AQI — placeholder / documentation (no keyless feed) |

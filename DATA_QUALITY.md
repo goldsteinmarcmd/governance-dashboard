@@ -5,6 +5,36 @@
 
 ---
 
+## Year-end review (2026-12-23)
+
+Done before publishing the 2026 report. `python3 check_data.py` now runs these range and consistency checks, and a failure blocks the deploy.
+
+### Fixed
+
+| Issue | Effect on the published dashboard | Action |
+|--------|----------|--------|
+| Incarceration used each state's latest Vera row, and Vera's 2024 jail counts are incomplete | Rates far too low in about half the states (New Jersey 0.14%, now 0.22%; Louisiana 0.63%, now 0.93%) | All states read from **2023** |
+| Jail and prison were added together in the six states with one combined system (AK, CT, DE, HI, RI, VT) | People counted twice (Alaska 1.05%, now 0.61%) | `total_prison_pop` alone for those six |
+| Minimum wage missed mid-year raises | Alaska, Florida and Oregon too low | Rates in effect on December 31, 2026: AK $14.00, FL $15.00, OR $15.55 |
+| New York showed the New York City rate | $17.00 | General statewide rate, $16.00; regional rate in the note column |
+| Dashboard table matched `New_York` against `New York` | The ten two-word states were missing from the table view | Names cleaned before matching |
+| Virginia leave and wage dates | Missing the 2026 laws' start dates | Notes updated. None is in force yet |
+
+### Checked against an outside source
+
+Medicaid expansion (KFF), the 20 states at $7.25 (Ballotpedia), the wage changes above, median income in Mississippi and Massachusetts (Census QuickFacts), counts of sick leave and paid family leave laws (CRS, KFF).
+
+### Not checked against the original source
+
+The other ACS columns, EIA electricity prices, LEAD energy burden, CDC life expectancy, DOL's own minimum wage table (raises were confirmed from Ballotpedia and employment-law summaries), FBI crime, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+
+### Out of date
+
+- **Governor, party and legislature columns** are from mid-2026 and do not reflect the November 2026 elections. The report does not use them; the dashboard does. Re-run `refresh_politics_wiki.py` once new terms start in January.
+- **Life expectancy** is 2021. CDC published 2022 state tables on December 4, 2025.
+- **Violent crime** is 2024. FBI 2025 figures exist.
+- **Physicians** are 2018.
+
 ## Fixes applied (2026-05-22)
 
 | Issue | Location | Action |

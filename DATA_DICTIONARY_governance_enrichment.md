@@ -55,8 +55,8 @@ Refreshed by **`refresh_violent_crime_ucr.py`** (also run automatically at the e
 
 | Column | Definition | Source |
 |--------|------------|--------|
-| `Incarcerated Total` | Latest-year `total_incarceration` from Vera | [Incarceration Trends — state CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv) ([repo](https://github.com/vera-institute/incarceration_trends), [site](https://trends.vera.org/)). |
-| `Incarceration Rate` | `total_incarceration` ÷ ACS **B01003** population × 100 (% of residents) | Same; compare with [BJS](https://bjs.ojp.gov/). |
+| `Incarcerated Total` | **2023** jail + prison population from Vera. AK, CT, DE, HI, RI and VT run one combined system, so their `total_prison_pop` already covers everyone and jail is not added again | [Incarceration Trends — state CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv) ([repo](https://github.com/vera-institute/incarceration_trends), [site](https://trends.vera.org/)). |
+| `Incarceration Rate` | `Incarcerated Total` ÷ ACS **B01003** population × 100 (% of residents) | Same; compare with [BJS](https://bjs.ojp.gov/). |
 
 Refreshed by **`refresh_vera_incarceration.py`** (chained after `enrich_governance_csv.py`).
 
@@ -90,7 +90,7 @@ Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise ski
 | `Sick Leave Required Paid Hours` | `refresh_sick_leave.py` | State-mandated annual paid hours employers must provide (highest tier; blank if no fixed minimum) |
 | `Sick Leave Required Paid Days (8hr)` | `refresh_sick_leave.py` | Required paid hours ÷ 8 |
 | `Sick Leave Paid Hours Detail` | `refresh_sick_leave.py` | Size tiers and local-law notes |
-| `Minimum Wage (2026 $/hr)` | `refresh_minimum_wage.py` | General state minimum cash wage; [DOL state pages](https://www.dol.gov/agencies/whd/minimum-wage/state) / [NCSL](https://www.ncsl.org/labor-and-employment/state-minimum-wages) |
+| `Minimum Wage (2026 $/hr)` | `refresh_minimum_wage.py` | General statewide minimum cash wage in effect on **December 31, 2026** (regional rates are in the note column); [DOL state pages](https://www.dol.gov/agencies/whd/minimum-wage/state) / [NCSL](https://www.ncsl.org/labor-and-employment/state-minimum-wages) |
 | `Population younger than 25 (ACS …)` | `refresh_education_per_capita.py` | ACS **B01003** total minus **S1501** population **25 years and over** (under 25 only) |
 | `Education funding per capita (… pop under 25)` | `refresh_education_per_capita.py` | NCES NPEFS **TR** (dollars) ÷ population **younger than 25** — **not** total population |
 | `Minimum Wage Note (2026)` | `refresh_minimum_wage.py` | Regional tiers, mid-year increases, federal-floor notes |

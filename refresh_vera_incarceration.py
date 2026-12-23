@@ -7,6 +7,16 @@ in [vera-institute/incarceration_trends](https://github.com/vera-institute/incar
 
 Updates `Incarcerated Total` and `Incarceration Rate` (% of total resident population, matching prior
 sheet semantics: incarcerated ÷ ACS population × 100).
+
+Two traps in the source file, both of which produced wrong published numbers before 2026-12:
+
+1. **Do not take the latest row per state.** Vera's 2024+ rows only contain the county jails collected
+   so far (New Jersey's jail count falls from 7,757 in 2023 to 864 in 2024; Louisiana's from 18,991 to
+   819), yet `total_incarceration` is still filled in. Every state is read from `VERA_YEAR`, the last
+   year with near-complete jail reporting.
+2. **Do not add jail + prison in unified states.** AK, CT, DE, HI, RI and VT run one state system, and
+   `total_prison_pop` there already includes pretrial and short-sentence people. Vera's *approximated*
+   jail count is a subset of it, so `total_incarceration` counts those people twice.
 """
 from __future__ import annotations
 
@@ -22,26 +32,38 @@ VERA_CSV = (
     "incarceration_trends_state.csv"
 )
 
+# Last year with near-complete county jail reporting. Before raising this, compare each state's
+# `total_jail_pop` with the prior year: a large drop across many states means partial collection.
+VERA_YEAR = 2023
+
+UNIFIED_STATES = frozenset(
+    {"Alaska", "Connecticut", "Delaware", "Hawaii", "Rhode Island", "Vermont"}
+)
+
 
 def _norm_state(s: str) -> str:
     return re.sub(r"\s+", " ", str(s).replace("_", " ").strip())
 
 
-def _latest_rows_by_state(rows: list[dict[str, str]]) -> dict[str, dict[str, str]]:
-    """Pick the chronologically latest `year` row per `state_name` with a usable total."""
-    best: dict[str, tuple[int, dict[str, str]]] = {}
+def _num(value: object) -> float:
+    try:
+        return float(str(value).strip() or 0)
+    except ValueError:
+        return 0.0
+
+
+def incarcerated_by_state(rows: list[dict[str, str]], year: int = VERA_YEAR) -> dict[str, float]:
+    """People incarcerated per state in `year`, without double-counting unified systems."""
+    out: dict[str, float] = {}
     for row in rows:
         st = row.get("state_name", "").strip()
-        if not st or not str(row.get("total_incarceration", "")).strip():
+        if not st or int(_num(row.get("year"))) != year:
             continue
-        try:
-            y = int(float(row.get("year", "0")))
-        except ValueError:
-            continue
-        cur = best.get(st)
-        if cur is None or y > cur[0]:
-            best[st] = (y, row)
-    return {st: pair[1] for st, pair in best.items()}
+        col = "total_prison_pop" if st in UNIFIED_STATES else "total_incarceration"
+        total = _num(row.get(col))
+        if total > 0:
+            out[st] = total
+    return out
 
 
 def refresh_path(
@@ -54,7 +76,7 @@ def refresh_path(
         text = resp.read().decode()
 
     vera_rows = list(csv.DictReader(StringIO(text)))
-    vera_by_state = _latest_rows_by_state(vera_rows)
+    vera_by_state = incarcerated_by_state(vera_rows)
 
     with csv_path.open(newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -82,14 +104,8 @@ def refresh_path(
     n = 0
     for row in rows:
         st = _norm_state(row.get("State", ""))
-        vr = vera_by_state.get(st)
-        if not vr:
-            continue
-        try:
-            ti = float(vr.get("total_incarceration") or 0)
-        except ValueError:
-            continue
-        if ti <= 0:
+        ti = vera_by_state.get(st)
+        if not ti:
             continue
         pop_raw = re.sub(r"[,$]", "", str(row.get(pop_col, "")).strip())
         try:
