@@ -318,9 +318,9 @@ def energy(data, v) -> Card:
     return c
 
 
-def rent(data, v) -> Card:
+def protections(data, v) -> Card:
     c = Card(1080, 1350, DEEP)
-    y = top(c, "States with all four protections do better, except on rent", 72, WHITE, 168)
+    y = top(c, "States with all four protections do better than states with none", 72, WHITE, 168)
     c.text(700, y + 34, "None", 32, WHITE, 700, anchor="ms")
     c.text(920, y + 34, "All four", 32, GOLD, 700, anchor="ms")
     y += 62
@@ -328,15 +328,13 @@ def rent(data, v) -> Card:
         ("No health insurance", v["G_U0"], v["G_U4"]),
         ("Children in poverty", v["G_C0"], v["G_C4"]),
         ("Life expectancy, years", v["G_L0"], v["G_L4"]),
-        ("Renters paying 30% or more of income", v["RENT_0"], v["RENT_4"]),
+        ("Violent crimes per 100,000 people", v["G_V0"], v["G_V4"]),
     ):
-        worse = name.startswith("Renters")
-        c.box(64, y, 952, 138, GOLD if worse else "#2c2f37", 10)
-        ink = INK if worse else WHITE
+        c.box(64, y, 952, 138, "#2c2f37", 10)
         two = c.width(name, 34, 600) > 470
-        c.para(90, y + (62 if two else 80), name, 34, 470, ink, 600, lead=1.2)
-        c.text(700, y + 88, a, 50, ink, 700, True, "ms")
-        c.text(920, y + 88, b, 50, INK if worse else GOLD, 800, True, "ms")
+        c.para(90, y + (62 if two else 80), name, 34, 470, WHITE, 600, lead=1.2)
+        c.text(700, y + 88, a, 50, WHITE, 700, True, "ms")
+        c.text(920, y + 88, b, 50, GOLD, 800, True, "ms")
         y += 152
     y = c.para(64, y + 40, f"This doesn’t prove the laws did it. States with all four are also richer: "
                f"{v['INC_4']} typical household income, against {v['INC_0']}.", 32, 952, WHITE)
@@ -497,7 +495,7 @@ def _save_state(job) -> None:
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     cover_wide(data, values).save(out / "cover-wide.png")
-    for i, draw in enumerate((cover, medicaid, wages, children, energy, rent, education, crime, prison, poverty, funding), start=1):
+    for i, draw in enumerate((cover, medicaid, wages, children, energy, protections, education, crime, prison, poverty, funding), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
         list(pool.map(_save_state, [(data, s, out) for s in data["states"]], chunksize=5))
