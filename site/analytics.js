@@ -8,6 +8,39 @@
   const PRIVACY_URL = document.currentScript?.dataset.privacy || "privacy.html";
   const BANNER = document.currentScript?.dataset.banner !== "off";
   const SESSION_MS = 30 * 60 * 1000;
+
+  // Where a click landed, as the nearest id plus child positions ("#health/0/2"), so the same
+  // spot can be found again at any screen width. Charts are redrawn, so they count as one element.
+  const pathTo = (el) => {
+    const steps = [];
+    let n = el;
+    while (n !== document.body && !n.id && n.parentElement) {
+      steps.unshift([...n.parentElement.children].indexOf(n));
+      n = n.parentElement;
+    }
+    return [n.id ? `#${n.id}` : "body", ...steps].join("/");
+  };
+  const elementAt = (path) => {
+    const [root, ...steps] = String(path).split("/");
+    return steps.reduce((n, i) => n?.children[i], root === "body" ? document.body : document.getElementById(root.slice(1)));
+  };
+
+  // TerryTime's heatmap shows this page in a frame. There, only say where elements sit:
+  // no banner, nothing counted.
+  const DASHBOARD = new URL(COLLECT_URL).origin;
+  if (window.top !== window && document.referrer.startsWith(`${DASHBOARD}/`)) {
+    addEventListener("message", async (e) => {
+      if (e.origin !== DASHBOARD || e.data?.type !== "terrytime-layout") return;
+      await document.fonts?.ready;
+      const boxes = e.data.paths.map((path) => {
+        const r = elementAt(path)?.getBoundingClientRect();
+        return r && r.width && r.height ? [r.left + scrollX, r.top + scrollY, r.width, r.height] : null;
+      });
+      e.source.postMessage({ type: "terrytime-layout", height: document.documentElement.scrollHeight, boxes }, e.origin);
+    });
+    return;
+  }
+
   const key = (name) => `analytics_${SITE_ID}_${name}`;
   const store = {
     get: (name) => { try { return localStorage.getItem(key(name)); } catch { return null; } },
@@ -24,7 +57,8 @@
   let referrer = document.referrer;
   try { referrer = sessionStorage.getItem("entry_referrer") ?? referrer; sessionStorage.removeItem("entry_referrer"); } catch { /* storage blocked */ }
   const entered = Date.now();
-  let visibleSince = entered, engaged = false, banner = null;
+  // null while the tab is in the background, so hidden time is never counted as reading time.
+  let visibleSince = document.visibilityState === "hidden" ? null : entered, engaged = false, banner = null;
 
   const send = (name, params, client, session) => {
     const body = JSON.stringify({
@@ -51,11 +85,12 @@
   };
 
   const flush = () => {
+    if (visibleSince === null) return;
     const ms = Date.now() - visibleSince;
+    visibleSince = null;
     if (ms < 1000) return;
     if (ms >= 10000) engaged = true;
     track("user_engagement", { engagement_ms: Math.round(ms) });
-    visibleSince = Date.now();
   };
 
   const setConsent = (value) => {
@@ -91,19 +126,46 @@
     document.body.append(banner);
   };
 
-  document.addEventListener("click", (e) => {
-    const el = e.target instanceof Element && e.target.closest("a, button, input, select, summary, [role='button']");
-    if (!el || el.closest("#consent-banner")) return;
+  // Names come from the page's own labels, never from what a visitor types.
+  const nameOf = (el) =>
+    el.dataset?.analyticsLabel || el.id || el.getAttribute("aria-label")?.split(":")[0] ||
+    (el.matches("a, button, summary, [role='button']") && el.textContent.trim().replace(/\s+/g, " ")) ||
+    [el.tagName.toLowerCase(), ...el.classList].slice(0, 3).join(".");
+  let lastClick = -Infinity;
+  const onClick = (e) => {
+    // Consent buttons are never counted, so declining sends nothing. One press can raise two click
+    // events (a label and its menu, or a Plotly chart); only the first counts.
+    if (!(e.target instanceof Element) || e.target.closest("#consent-banner, [data-consent]") || e.timeStamp - lastClick < 50) return;
+    lastClick = e.timeStamp;
+    let box = e.target;
+    while (box.ownerSVGElement) box = box.ownerSVGElement;
+    const control = e.target.closest("a, button, input, select, summary, label, [role='button']");
+    const section = e.target.closest("section, header, footer, nav");
     let host = "";
-    if (el.href) try { const u = new URL(el.href, location.href); if (u.origin !== location.origin) host = u.hostname; } catch { /* bad link */ }
-    const target = el.dataset?.analyticsLabel || el.id || [el.tagName.toLowerCase(), ...el.classList].slice(0, 3).join(".");
-    track("click", { target: target.slice(0, 120), outbound_host: host });
-  });
+    if (control?.href) try { const u = new URL(control.href, location.href); if (u.origin !== location.origin) host = u.hostname; } catch { /* bad link */ }
+    const words = [...box.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim());
+    const params = {
+      target: (control ? nameOf(control.control || control) : box.matches("svg, canvas, img") ? "(chart or image)" : words ? "(text)" : "(blank space)").slice(0, 120),
+      outbound_host: host,
+      section: section ? (section.id || section.getAttribute("aria-label") || section.tagName.toLowerCase()).slice(0, 120) : "",
+    };
+    const r = box.getBoundingClientRect();
+    // Pressing Enter on a link or button raises a click with no position.
+    if ((e.clientX || e.clientY) && r.width && r.height) {
+      const part = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+      Object.assign(params, { at: pathTo(box), x: part((e.clientX - r.left) / r.width), y: part((e.clientY - r.top) / r.height), vw: innerWidth });
+    }
+    track("click", params);
+  };
+  // Capture: a chart redraws itself when clicked, and by then the clicked element is gone.
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("auxclick", (e) => { if (e.button === 1) onClick(e); }, true);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();
     else visibleSince = Date.now();
   });
   addEventListener("pagehide", flush);
+  addEventListener("pageshow", (e) => { if (e.persisted) visibleSince = Date.now(); });
 
   if (store.get("consent") === "granted") track("page_view");
   else if (BANNER && store.get("consent") !== "denied") ask();
