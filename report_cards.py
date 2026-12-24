@@ -379,9 +379,13 @@ def outcomes_wide(data, v) -> Card:
     c, side = Card(1200, 630, WHITE), 80
     c.para(side, 66, MORE_IS_BETTER, 50, 960, INK, 800, True, 1.08)
     party_key(c, data, side, 172, 24)
+    c.text(1200 - side, 172, "Each dot is a state.", 22, MUTED, anchor="rs")
     for i, spec in enumerate(OUTCOMES):
         outcome(c, data, side + i * 266, 226, 242, 318, spec, 19, WHITE, axis="")
-    c.text(600, 552, "Number of protections in force. Each dot is a state.", 22, MUTED, anchor="ms")
+    lead, four = "Protections counted: ", "Medicaid expansion, paid sick leave, paid parental leave, minimum wage above $7.25"
+    x = 600 - (c.width(lead, 22, 700) + c.width(four, 22)) / 2
+    c.text(x, 552, lead, 22, INK, 700)
+    c.text(x + c.width(lead, 22, 700), 552, four, 22)
     c.box(0, 570, 1200, 60, GOLD)
     c.text(side, 609, "Check your state", 27, INK, 800, True)
     c.text(1200 - side, 609, SITE, 25, INK, 700, anchor="rs")
