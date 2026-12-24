@@ -246,12 +246,12 @@ def facts(data: dict) -> dict[str, str]:
     la = by["LA"]
     if not all(s["v"]["child"] > s["v"]["pov"] for s in st):
         raise SystemExit("The 'in every state' child poverty headline is no longer true; rewrite it.")
+    if med("prison", all4) * 2 >= med("prison", none):
+        raise SystemExit("The protections text says incarceration is less than half the rate; it no longer is.")
     for key, best in (("unins", min), ("child", min), ("life", max), ("prison", min)):
         by_n = [med(key, [s for s in st if s["n"] == n]) for n in range(5)]
         if best(by_n) != by_n[4] or (max if best is min else min)(by_n) != by_n[0]:
             raise SystemExit(f"'The more protections, the better the outcomes' no longer fits {key}; rewrite that headline.")
-    if not med("rent", all4) > med("rent", none):
-        raise SystemExit("The 'except rent' finding is no longer true; rewrite that section.")
     if any(s["p"]["med"] for s in none):
         raise SystemExit("Inconsistent protections count.")
 
@@ -314,7 +314,6 @@ def facts(data: dict) -> dict[str, str]:
         "E_TOP": e_order[0]["name"], "E_TOP_V": fmt("pct1", e_order[0]["v"]["energy"]),
         "E_2": e_order[1]["name"], "E_2_V": fmt("pct1", e_order[1]["v"]["energy"]),
         "G_P0": fmt("n0", med("prison", none)), "G_P4": fmt("n0", med("prison", all4)),
-        "RENT_0": fmt("pct", med("rent", none)), "RENT_4": fmt("pct", med("rent", all4)),
         "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),
         "G_C0": fmt("pct", med("child", none)), "G_C4": fmt("pct", med("child", all4)),
         "G_L0": f"{med('life', none):.1f}", "G_L4": f"{med('life', all4):.1f}",

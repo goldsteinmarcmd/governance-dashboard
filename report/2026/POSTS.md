@@ -79,7 +79,7 @@ Alt text: Scatter plot of electricity price against the share of income that low
 >
 > States with all four have fewer uninsured people, fewer poor children, longer lives and far fewer people in prison or jail than states with none.
 >
-> Rent is the exception. In the typical state with all four, 52% of renters spend 30% or more of their income on it, against 49% in states with none.
+> The four: Medicaid expansion, paid sick leave, paid parental leave and a minimum wage above $7.25.
 >
 > https://reasonablefuture.org/2026/
 
