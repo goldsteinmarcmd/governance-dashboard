@@ -1684,7 +1684,7 @@ def metric_defs(df: pd.DataFrame) -> list[tuple[str, str]]:
     opts = [
         ("_median_income", "Median household income ($)"),
         ("_poverty_pct", "Poverty rate (%)"),
-        ("_uninsured_pct", "Uninsured rate (ACS %)"),
+        ("_uninsured_pct", "People with no health insurance (ACS %)"),
         ("_child_pov_pct", "Child poverty (ACS %)"),
         ("_rent30", "Rent burden 30%+ (ACS %)"),
         ("_rent50", "Rent burden 50%+ (ACS %)"),

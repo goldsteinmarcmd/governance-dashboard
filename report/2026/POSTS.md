@@ -83,7 +83,7 @@ Alt text: Scatter plot of electricity price against the share of income that low
 >
 > https://reasonablefuture.org/2026/
 
-Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. In prison or jail per 100,000 people: 634 and 248.
+Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. People with no health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. In prison or jail per 100,000 people: 634 and 248.
 
 ## 7. Education: `post-7-education.png`
 
@@ -135,7 +135,7 @@ Alt text: Scatter plot of child poverty against violent crimes per 100,000 peopl
 
 > New Jersey puts $14,718 into public schools for every person under 25. Idaho puts in $5,817.
 >
-> States with more school funding tend to have less poverty, but not always. New York is close behind New Jersey on funding and has more poverty than most states. Idaho has the least funding and less poverty than most.
+> States with more school funding tend to have less poverty. New York is close behind New Jersey on funding and has more poverty than most states. Idaho has the least funding and less poverty than most.
 >
 > https://reasonablefuture.org/2026/
 
@@ -153,7 +153,7 @@ This is the loosest link in the report, so don't oversell it. It's funding for e
 >
 > Find yours: https://reasonablefuture.org/2026/
 
-Alt text: Four charts of the 50 states, grouped by how many of four protections they have, from none to all four. The middle state with all four beats the middle state with none on each: no health insurance, 5.9% against 10.0%; children in poverty, 13.0% against 18.7%; life expectancy, 80.3 years against 77.4; in prison or jail per 100,000 people, 248 against 634.
+Alt text: Four charts of the 50 states, grouped by how many of four protections they have, from none to all four. The middle state with all four beats the middle state with none on each: people with no health insurance, 5.9% against 10.0%; children in poverty, 13.0% against 18.7%; life expectancy, 80.3 years against 77.4; in prison or jail per 100,000 people, 248 against 634.
 
 The same chart, in a wide format (`report-preview.png`), is the preview image when someone shares the report or the bare address, reasonablefuture.org.
 

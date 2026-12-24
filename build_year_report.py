@@ -64,7 +64,7 @@ TILES = {
 
 # key, CSV column prefix, label, kind, which direction is better, vintage, source, url
 METRICS = (
-    ("unins", "Uninsured rate", "No health insurance", "pct", "low", ACS_PERIOD, "Census ACS B27001",
+    ("unins", "Uninsured rate", "People with no health insurance", "pct", "low", ACS_PERIOD, "Census ACS B27001",
      "https://data.census.gov/table/ACSDT5Y2024.B27001"),
     ("child", "Child poverty rate", "Children in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
      "https://data.census.gov/table/ACSDT5Y2024.B17001"),

@@ -311,7 +311,7 @@ def protections(data, v) -> Card:
     c.text(920, y + 34, "All four", 32, GOLD, 700, anchor="ms")
     y += 62
     for name, a, b in (
-        ("No health insurance", v["G_U0"], v["G_U4"]),
+        ("People with no health insurance", v["G_U0"], v["G_U4"]),
         ("Children in poverty", v["G_C0"], v["G_C4"]),
         ("Life expectancy, years", v["G_L0"], v["G_L4"]),
         ("In prison or jail per 100,000 people", v["G_P0"], v["G_P4"]),
@@ -333,7 +333,7 @@ MORE_IS_BETTER = "The more protections a state gives, the better the outcomes ar
 BY_PARTY = "States run by Democrats protect people more, and get better results"  # only where the charts show party
 # Same measures, ranges and grid lines as the chart on the page (together() in report.js).
 OUTCOMES = (
-    ("unins", "No health insurance", "lower is better", 0, 18, 6, "%"),
+    ("unins", "People with no health insurance", "lower is better", 0, 18, 6, "%"),
     ("child", "Children in poverty", "lower is better", 5, 27, 5, "%"),
     ("life", "Life expectancy", "higher is better", 72, 82, 5, ""),
     ("prison", "In prison or jail", "per 100,000, lower is better", 0, 1000, 250, ""),
@@ -345,7 +345,10 @@ def outcome(c: Card, data, x, y, w, h, spec, size, ground, preview=False, counts
 
     The link preview spreads the dots out, thins the grid lines, and labels the counts only where asked."""
     key, title, way, lo, hi, tick, unit = spec
-    c.text(x, y, title, round(size * 1.25), INK, 800, True)
+    big = round(size * 1.25)
+    while any(c.width(o[1], big, 800, True) > w + size / 2 for o in OUTCOMES):  # one size that fits every title
+        big -= 1
+    c.text(x, y, title, big, INK, 800, True)
     c.text(x, y + size * 1.25, way, size, MUTED)
     y0, y1, left = y + size * 2.2, y + h - size * 2.7, x + size * 2.4
     Y = lambda q: y1 - (q - lo) / (hi - lo) * (y1 - y0)  # noqa: E731
@@ -399,7 +402,6 @@ def outcomes_wide(data, v) -> Card:
     left, gap = 434, 32
     w = (right - left - gap) / 2
     for i, spec in enumerate(OUTCOMES):
-        spec = (spec[0], spec[1].replace("No health", "People with no health"), *spec[2:])
         outcome(c, data, left + i % 2 * (w + gap), 40 + i // 2 * 285, w, 296, spec, 17, WHITE, preview=True, counts=i > 1)
     c.text((left + right) / 2 + 20, 620, "Number of protections", 17, MUTED, anchor="ms")
     return c
@@ -455,7 +457,7 @@ def poverty(data, v) -> Card:
 
 def funding(data, v) -> Card:
     c = Card(1080, 1350, WHITE)
-    y = top(c, "States with more school funding tend to have less poverty, but not always", 66, INK, 160)
+    y = top(c, "States with more school funding tend to have less poverty", 66, INK, 160)
     y = c.para(64, y + 2, f"School funding for each person under 25: {v['F_LO_V']} in {v['F_LO']}, {v['F_HI_V']} in {v['F_HI']}.", 34, 952)
     party_key(c, data, 64, y + 18, 27)
     scatter(c, data, y + 112, ("fund", 5000, 15200, (6000, 8000, 10000, 12000, 14000), "${:,}", "School funding per person under 25"),
