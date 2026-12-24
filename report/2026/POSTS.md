@@ -155,7 +155,7 @@ This is the loosest link in the report, so don't oversell it. It's funding for e
 
 Alt text: Four charts of the 50 states, grouped by how many of four protections they have, from none to all four. The middle state with all four beats the middle state with none on each: no health insurance, 5.9% against 10.0%; children in poverty, 13.0% against 18.7%; life expectancy, 80.3 years against 77.4; in prison or jail per 100,000 people, 248 against 634.
 
-The same chart, in a wide format (`protections-dots-wide.png`), is the preview image when someone shares the report or the bare address, reasonablefuture.org.
+The same chart, in a wide format (`protections-preview.png`), is the preview image when someone shares the report or the bare address, reasonablefuture.org.
 
 ## One state
 

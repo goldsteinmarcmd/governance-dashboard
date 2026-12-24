@@ -339,8 +339,10 @@ OUTCOMES = (
 )
 
 
-def outcome(c: Card, data, x, y, w, h, spec, size, ground) -> None:
-    """One small chart: every state as a dot, grouped by how many protections it has. The bar marks the middle state."""
+def outcome(c: Card, data, x, y, w, h, spec, size, ground, preview=False, counts=True) -> None:
+    """One small chart: every state as a dot, grouped by how many protections it has. The bar marks the middle state.
+
+    The link preview spreads the dots out, thins the grid lines, and labels the counts only where asked."""
     key, title, way, lo, hi, tick, unit = spec
     c.text(x, y, title, round(size * 1.25), INK, 800, True)
     c.text(x, y + size * 1.25, way, size, MUTED)
@@ -348,17 +350,19 @@ def outcome(c: Card, data, x, y, w, h, spec, size, ground) -> None:
     Y = lambda q: y1 - (q - lo) / (hi - lo) * (y1 - y0)  # noqa: E731
     X = lambda n: left + (x + w - left) / 5 * (n + 0.5)  # noqa: E731
     for q in range(-(-lo // tick) * tick, hi + 1, tick):
-        c.rule(left, Y(q), x + w, Y(q), LINE)
+        c.rule(left, Y(q), x + w, Y(q), LINE, 1 if preview else 2)
         c.text(left - size * 0.35, Y(q) + size * 0.34, f"{q:,}{unit}", round(size * 0.92), MUTED, anchor="rs")
-    r = size * 0.31
+    r, spread = size * 0.31, size * (1.3 if preview else 1)
     for n in range(5):
         group = sorted((s for s in data["states"] if s["n"] == n), key=lambda s: s["v"][key])
         mid = Y(median(s["v"][key] for s in group))
-        c.box(X(n) - size * 1.05, mid - size * 0.12, size * 2.1, size * 0.24, INK, size * 0.12)
+        c.box(X(n) - spread * 1.05, mid - size * 0.12, spread * 2.1, size * 0.24, INK, size * 0.12)
         for i, s in enumerate(group):
-            c.dot(X(n) + (i % 3 - 1) * size * 0.5, Y(s["v"][key]), r, hue(data, s), ground, 1.2)
-        c.text(X(n), y1 + size * 1.35, {0: "None", 4: "All 4"}.get(n, str(n)), size, INK, 700, anchor="ms")
-    c.text(X(2), y1 + size * 2.45, "protections in force", round(size * 0.92), MUTED, anchor="ms")
+            c.dot(X(n) + (i % 3 - 1) * spread * 0.5, Y(s["v"][key]), r, hue(data, s), ground, 1.2)
+        if counts:
+            c.text(X(n), y1 + size * 1.35, {0: "None", 4: "All 4"}.get(n, str(n)), size, INK, 700, anchor="ms")
+    if not preview:
+        c.text(X(2), y1 + size * 2.45, "protections in force", round(size * 0.92), MUTED, anchor="ms")
 
 
 def outcomes(data, v) -> Card:
@@ -374,17 +378,29 @@ def outcomes(data, v) -> Card:
 
 
 def outcomes_wide(data, v) -> Card:
-    """Link preview. Reddit trims about 40 pixels from each side, so nothing sits near the edges."""
-    c, side = Card(1200, 630, WHITE), 80
-    c.para(side, 66, MORE_IS_BETTER, 50, 960, INK, 800, True, 1.08)
-    dots = "Each dot is a state."
-    c.text(side, 172, dots, 26, INK, 700)
-    party_key(c, data, side + c.width(dots, 26, 700) + 36, 172, 24)
+    """Link preview: words on the left, charts on the right. Reddit trims about 40 pixels from each side."""
+    c, side, panel, right = Card(1200, 630, WHITE), 76, 400, 1120
+    c.box(0, 0, panel, 630, GOLD)
+    c.para(side, 62, MORE_IS_BETTER, 40, panel - side - 20, INK, 800, True, 1.08)
+    c.text(side, 286, "Protections counted", 21, INK, 700)
+    for i, line in enumerate(("Medicaid expansion", "Paid sick leave", "Paid parental leave", "Minimum wage above $7.25")):
+        c.text(side, 313 + i * 27, line, 21)
+    c.text(side, 436, "Each dot is a state", 21, INK, 700)
+    c.text(side, 463, "Party control in 2026", 21)
+    x = side
+    for name, party in data["party"].items():
+        c.dot(x + 8, 485, 8, party["color"], WHITE, 1.5)
+        c.text(x + 22, 491, name, 18, INK, 600)
+        x += 34 + c.width(name, 18, 600)
+    c.box(0, 526, panel, 104, INK)
+    c.text(side, 571, "Check your state", 25, GOLD, 800, True)
+    c.text(side, 601, SITE, 22, WHITE, 600)
+    left, gap = 434, 32
+    w = (right - left - gap) / 2
     for i, spec in enumerate(OUTCOMES):
-        outcome(c, data, side + i * 266, 226, 242, 336, spec, 19, WHITE)
-    c.box(0, 570, 1200, 60, GOLD)
-    c.text(side, 609, "Check your state", 27, INK, 800, True)
-    c.text(1200 - side, 609, SITE, 25, INK, 700, anchor="rs")
+        spec = (spec[0], spec[1].replace("No health", "People with no health"), *spec[2:])
+        outcome(c, data, left + i % 2 * (w + gap), 40 + i // 2 * 285, w, 296, spec, 17, WHITE, preview=True, counts=i > 1)
+    c.text((left + right) / 2 + 20, 620, "Number of protections", 17, MUTED, anchor="ms")
     return c
 
 
@@ -539,7 +555,7 @@ def _save_state(job) -> None:
 
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    outcomes_wide(data, values).save(out / "protections-dots-wide.png")
+    outcomes_wide(data, values).save(out / "protections-preview.png")
     for i, draw in enumerate((cover, medicaid, wages, children, energy, protections, education, crime, prison, poverty, funding, outcomes), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
