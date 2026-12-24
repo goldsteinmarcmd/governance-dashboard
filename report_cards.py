@@ -166,20 +166,6 @@ def cover(data, v) -> Card:
     return c
 
 
-def cover_wide(data, v) -> Card:
-    c = Card(1200, 630, WHITE)
-    c.text(48, 70, "Reasonable Future report, 2026", 24, MUTED, 700, True)
-    y = c.para(48, 144, "Where you live still decides what you can count on", 60, 480, INK, 800, True, 1.05)
-    c.para(48, y + 4, f"{v['ALL4_CAP']} states have all four basic protections. {v['NONE_CAP']} have none.", 29, 470)
-    y = tiles(c, data, 580, 36, 576)
-    party_key(c, data, 580, y + 36, 22)
-    dot_key(c, 580, y + 68, 22)
-    c.box(0, 570, 1200, 60, GOLD)
-    c.text(48, 609, "Check your state", 27, INK, 800, True)
-    c.text(1152, 609, SITE, 23, INK, 600, anchor="rs")
-    return c
-
-
 def medicaid(data, v) -> Card:
     c = Card(1080, 1350, WHITE)
     y = top(c, f"{v['HOLD_CAP']} states turned down Medicaid expansion", 74, INK, 170)
@@ -320,7 +306,7 @@ def energy(data, v) -> Card:
 
 def protections(data, v) -> Card:
     c = Card(1080, 1350, DEEP)
-    y = top(c, "The more protections a state gives, the better the outcomes are", 72, WHITE, 168)
+    y = top(c, MORE_IS_BETTER, 72, WHITE, 168)
     c.text(700, y + 34, "None", 32, WHITE, 700, anchor="ms")
     c.text(920, y + 34, "All four", 32, GOLD, 700, anchor="ms")
     y += 62
@@ -340,6 +326,62 @@ def protections(data, v) -> Card:
            "and a minimum wage above $7.25.", 32, 952, WHITE)
     foot(c, True, "Middle state in each group: nine states with none, eleven with all four."
          if (v["NONE"], v["ALL4"]) == ("nine", "eleven") else "Middle state in each group.")
+    return c
+
+
+MORE_IS_BETTER = "The more protections a state gives, the better the outcomes are"
+# Same measures, ranges and grid lines as the chart on the page (together() in report.js).
+OUTCOMES = (
+    ("unins", "No health insurance", "lower is better", 0, 18, 6, "%"),
+    ("child", "Children in poverty", "lower is better", 5, 27, 5, "%"),
+    ("life", "Life expectancy", "higher is better", 72, 82, 5, ""),
+    ("prison", "In prison or jail", "per 100,000, lower is better", 0, 1000, 250, ""),
+)
+
+
+def outcome(c: Card, data, x, y, w, h, spec, size, ground) -> None:
+    """One small chart: every state as a dot, grouped by how many protections it has, with a bar at the middle."""
+    key, title, way, lo, hi, tick, unit = spec
+    c.text(x, y, title, round(size * 1.25), INK, 800, True)
+    c.text(x, y + size * 1.25, way, size, MUTED)
+    y0, y1, left = y + size * 2.2, y + h - size * 2.7, x + size * 2.4
+    Y = lambda q: y1 - (q - lo) / (hi - lo) * (y1 - y0)  # noqa: E731
+    X = lambda n: left + (x + w - left) / 5 * (n + 0.5)  # noqa: E731
+    for q in range(-(-lo // tick) * tick, hi + 1, tick):
+        c.rule(left, Y(q), x + w, Y(q), LINE)
+        c.text(left - size * 0.35, Y(q) + size * 0.34, f"{q:,}{unit}", round(size * 0.92), MUTED, anchor="rs")
+    r = size * 0.31
+    for n in range(5):
+        group = sorted((s for s in data["states"] if s["n"] == n), key=lambda s: s["v"][key])
+        mid = Y(median(s["v"][key] for s in group))
+        c.box(X(n) - size * 1.05, mid - size * 0.12, size * 2.1, size * 0.24, INK, size * 0.12)
+        for i, s in enumerate(group):
+            c.dot(X(n) + (i % 3 - 1) * size * 0.5, Y(s["v"][key]), r, hue(data, s), ground, 1.2)
+        c.text(X(n), y1 + size * 1.35, {0: "None", 4: "All 4"}.get(n, str(n)), size, INK, 700, anchor="ms")
+    c.text(X(2), y1 + size * 2.45, "protections in force", round(size * 0.92), MUTED, anchor="ms")
+
+
+def outcomes(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, MORE_IS_BETTER, 56, INK, 156)
+    party_key(c, data, 64, y + 4, 27)
+    y += 74
+    for i, spec in enumerate(OUTCOMES):
+        outcome(c, data, 64 + (i % 2) * 496, y + (i // 2) * 432, 456, 392, spec, 25, WHITE)
+    foot(c, False, "Each dot is a state. The bar marks the middle state in each group. The four: Medicaid expansion, "
+                   "paid sick leave, paid parental leave, and a minimum wage above $7.25.")
+    return c
+
+
+def outcomes_wide(data, v) -> Card:
+    c = Card(1200, 630, WHITE)
+    c.para(48, 72, MORE_IS_BETTER, 52, 980, INK, 800, True, 1.08)
+    party_key(c, data, 48, 176, 25)
+    for i, spec in enumerate(OUTCOMES):
+        outcome(c, data, 48 + i * 282, 230, 258, 330, spec, 20, WHITE)
+    c.box(0, 570, 1200, 60, GOLD)
+    c.text(48, 609, "Check your state", 27, INK, 800, True)
+    c.text(1152, 609, SITE, 25, INK, 700, anchor="rs")
     return c
 
 
@@ -494,8 +536,8 @@ def _save_state(job) -> None:
 
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    cover_wide(data, values).save(out / "cover-wide.png")
-    for i, draw in enumerate((cover, medicaid, wages, children, energy, protections, education, crime, prison, poverty, funding), start=1):
+    outcomes_wide(data, values).save(out / "protections-wide.png")
+    for i, draw in enumerate((cover, medicaid, wages, children, energy, protections, education, crime, prison, poverty, funding, outcomes), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
         list(pool.map(_save_state, [(data, s, out) for s in data["states"]], chunksize=5))

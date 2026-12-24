@@ -145,6 +145,18 @@ This is the loosest link in the report, so don't oversell it. It's funding for e
 
 ---
 
+## 12. The protections chart: `post-12-outcomes.png`
+
+> The more protections a state gives, the better the outcomes are.
+>
+> Every dot is a state. The four protections are Medicaid expansion, paid sick leave, paid parental leave and a minimum wage above $7.25.
+>
+> Find yours: https://reasonablefuture.org/2026/
+
+Alt text: Four charts of the 50 states, grouped by how many of four protections they have, from none to all four. The middle state with all four beats the middle state with none on each: no health insurance, 5.9% against 10.0%; children in poverty, 13.0% against 18.7%; life expectancy, 80.3 years against 77.4; in prison or jail per 100,000 people, 248 against 634.
+
+The same chart, in a wide format (`protections-wide.png`), is the preview image when someone shares the report or the home page.
+
 ## One state
 
 > [Texas] has [0] of 4 basic protections. Check your state: https://reasonablefuture.org/2026/tx/
