@@ -155,7 +155,7 @@ This is the loosest link in the report, so don't oversell it. It's funding for e
 
 Alt text: Four charts of the 50 states, grouped by how many of four protections they have, from none to all four. The middle state with all four beats the middle state with none on each: no health insurance, 5.9% against 10.0%; children in poverty, 13.0% against 18.7%; life expectancy, 80.3 years against 77.4; in prison or jail per 100,000 people, 248 against 634.
 
-The same chart, in a wide format (`protections-wide.png`), is the preview image when someone shares the report or the home page.
+The same chart, in a wide format (`protections-wide.png`), is the preview image when someone shares the report or the bare address, reasonablefuture.org.
 
 ## One state
 
@@ -164,6 +164,8 @@ The same chart, in a wide format (`protections-wide.png`), is the preview image 
 Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbers are on the card.
 
 ## Reddit
+
+Use the plain link. Subreddits don't allow links with `utm_` tags. TerryTime still shows reddit.com as the source when someone clicks through in a browser. Clicks from the Reddit app may show no source.
 
 **Title:** I compared all 50 states on four basic protections. Eleven have all of them, nine have none.
 
