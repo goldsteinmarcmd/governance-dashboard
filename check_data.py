@@ -12,6 +12,10 @@ import re
 import sys
 from pathlib import Path
 
+from governance_sources import UCR_YEAR
+from refresh_incarceration import load_incarceration
+from refresh_violent_crime_ucr import load_crime
+
 HERE = Path(__file__).resolve().parent
 CSV_PATH = HERE / "governence_data_enriched_acs2022.csv"
 
@@ -30,9 +34,9 @@ RANGES = (
     ("Minimum Wage (", 7.25, 20),
     ("Residential electricity price", 8, 50),
     ("LMI energy burden (LEAD", 2, 15),
-    # Below 0.15% no state is plausible: it means county jails are missing from Vera's year.
-    ("Incarceration Rate", 0.15, 1.0),
+    ("Incarceration Rate", 0.15, 1.1),
     ("Violent crime rate", 80, 900),
+    ("Total Violent", 500, 250_000),
 )
 
 
@@ -50,6 +54,7 @@ def check(rows: list[dict[str, str]]) -> list[str]:
     def col(prefix: str) -> str:
         return next(c for c in cols if c.startswith(prefix))
 
+    prison, crime = load_incarceration(), load_crime()
     errors: list[str] = []
     states = [r["State"] for r in rows]
     if len(states) != 50 or len(set(states)) != 50:
@@ -86,8 +91,16 @@ def check(rows: list[dict[str, str]]) -> list[str]:
             g("Total Education") * 1000 / g("Population younger"),
             2,
         )
-        same("incarceration rate", g("Incarceration Rate"), g("Incarcerated Total") / pop * 100, 0.006)
-        same("violent crime count", g("Total Violent"), g("Violent crime rate") * pop / 1e5, 2)
+        name = st.replace("_", " ")
+        people, percent = prison[name]
+        same("incarcerated total", g("Incarcerated Total"), people, 0)
+        same("incarceration rate", g("Incarceration Rate"), percent, 0.0006)
+        count, rate = crime[name][UCR_YEAR]
+        same("violent crime count", g("Total Violent"), count, 0)
+        same("violent crime rate", g("Violent crime rate"), rate, 0.06)
+        adults = g("Population over the age")
+        if not g("With an Advanced") < g("With a Bachelor") < g("With a High School") < adults:
+            errors.append(f"{st}: education counts are out of order")
         universe = g("Number in Poverty") / (g("Poverty Rate") / 100) / pop
         if not 0.95 < universe < 1:
             errors.append(f"{st}: poverty count and rate imply a universe of {universe:.0%} of residents")

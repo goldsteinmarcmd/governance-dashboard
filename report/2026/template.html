@@ -128,6 +128,37 @@
     </div>
   </section>
 
+  <section id="education">
+    <div class="wrap">
+      <h2>Most adults finish high school in every state. College is where states split.</h2>
+      <p class="lead">The share of adults who finished high school runs from {{H_LO_V}} in {{H_LO}} to {{H_HI_V}} in {{H_HI}}. For a bachelor’s degree it runs from {{B_LO_V}} in {{B_LO}} to {{B_HI_V}} in {{B_HI}}.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-education" class="chart"></div>
+        <figcaption>Share of adults 25 and older, {{ACS}} average. High school includes a GED or other equivalent. Sorted by the share with a bachelor’s degree.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="crime" class="tint">
+    <div class="wrap">
+      <h2>Violent crime fell in {{V_FELL}} of 50 states in {{V_Y1}}</h2>
+      <p class="lead">Nationally it went from {{V_US0}} to {{V_US1}} per 100,000 people. It rose in {{V_UP}}, and stayed about the same in {{V_FLAT}}. {{V_HI}} has the highest rate, at {{V_HI_V}}. {{V_LO}} has the lowest, at {{V_LO_V}}.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-crime" class="chart"></div>
+        <figcaption>Murder, rape, robbery and aggravated assault reported to police, per 100,000 people. “About the same” means a change under half a percent. FBI estimates, which fill in for agencies that didn’t report. The FBI had limited {{V_Y1}} data from Florida and North Dakota.</figcaption>
+      </figure>
+      <h2 class="next">The states with the highest incarceration rates don’t have less violent crime</h2>
+      <p class="lead">{{J_HI}} has {{J_HI_V}} people in prison or jail for every 100,000 residents, about {{J_HI_IN}}. {{J_LO}} has {{J_LO_V}}, about {{J_LO_IN}}. In the ten states with the highest incarceration rates, the typical violent crime rate is {{J_MOST}}. In the ten with the lowest, it is {{J_LEAST}}. This doesn’t show whether one causes the other.</p>
+      <figure>
+        <div class="key party-key"></div>
+        <div id="chart-prison" class="chart"></div>
+        <figcaption>People in state prisons (December 2023) and local jails (June 2024) per 100,000 residents, against violent crimes per 100,000 ({{V_Y1}}). Federal prisons are not included. West Virginia’s jail count is an estimate.</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section id="energy">
     <div class="wrap">
       <h2>Cheap power doesn’t mean affordable power</h2>
@@ -182,8 +213,9 @@
         <div>
           <h3>Corrections made for this report</h3>
           <ul>
-            <li><strong>Incarceration.</strong> Our dashboard was showing wrong rates. Partial 2024 jail counts made New Jersey look like the lowest in the country, and people in six states with combined jail and prison systems were counted twice. All states now use 2023, the last nearly complete year. Louisiana, not Alaska, has the highest rate.</li>
+            <li><strong>Incarceration.</strong> Our dashboard was showing wrong rates, and our first fix, on December 23, was not enough. The source we used is missing whole county jails, which left Montana at about half its real rate. We now use Bureau of Justice Statistics counts for every state.</li>
             <li><strong>Minimum wage.</strong> Mid-year raises in Alaska, Oregon and Florida were missing. New York now shows its general statewide rate, $16.00, rather than the New York City rate.</li>
+            <li><strong>Violent crime.</strong> We were using 2024 rates copied from Wikipedia. We now use the FBI’s own file, for 2025.</li>
             <li><strong>Rent.</strong> We were counting renters whose costs Census could not calculate, which made rent burden look lower than it is. We now leave them out, as Census does.</li>
           </ul>
           <h3>Read these numbers with care</h3>
@@ -192,6 +224,7 @@
             <li>Not every measure is from the same year. The table of sources gives the period for each.</li>
             <li>Colors show who held the governor’s office and both chambers of the legislature during 2026. Purple means neither party had all three. Nebraska’s single, officially nonpartisan chamber is counted by its members’ party. They don’t show who passed each law: some came from ballot measures or earlier governments. November’s elections <a href="https://www.multistate.us/resources/state-trifectas-2026-state-election-results">changed that in eleven states</a>, and most of the new officials start in January 2027.</li>
             <li>“Paid sick leave law” includes Illinois, Maine and Nevada, whose laws cover paid leave for any reason, and states whose laws exempt some small employers.</li>
+            <li>The FBI warns against ranking places on crime figures alone. Not every crime is reported to police, and states differ in how many people live in cities and how agencies record crimes.</li>
             <li>Totals cover the 50 states, not Washington, D.C. or the territories.</li>
           </ul>
         </div>

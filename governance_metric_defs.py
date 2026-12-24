@@ -118,15 +118,15 @@ METRIC_DEFINITIONS: dict[str, str] = {
         f"BEA GDP ({GDP_YEAR}) ÷ ACS {ACS_YEAR} population. Higher = higher economic output per resident."
     ),
     VIOLENT_RATE_COLUMN: (
-        f"Violent crimes per 100,000 residents ({UCR_YEAR} UCR rate). Higher = more violent crime. "
-        "From FBI UCR via Wikipedia state table."
+        f"Violent crimes per 100,000 residents ({UCR_YEAR}). Higher = more violent crime. "
+        "FBI estimate, which fills in for agencies that did not report."
     ),
     VIOLENT_COUNT_COLUMN: (
-        f"Estimated total violent crimes ({UCR_YEAR}), calculated as rate × population ÷ 100,000."
+        f"Violent crimes in {UCR_YEAR}, FBI state estimate."
     ),
-    "Incarcerated Total": "People held in jails and state prisons, 2023 (Vera Incarceration Trends). Federal prisons are not included.",
+    "Incarcerated Total": "People in state prisons (December 2023) and local jails (June 2024), from BJS. Federal prisons are not included.",
     "Incarceration Rate": (
-        "People in jails and state prisons in 2023 as a percent of residents. "
+        "People in state prisons (December 2023) and local jails (June 2024) as a percent of residents. "
         "Higher = more incarceration relative to population."
     ),
     "Uninsured population ACS (count)": (

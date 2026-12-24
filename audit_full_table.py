@@ -147,12 +147,12 @@ def main() -> None:
     rate = to_float_series(df[VIOLENT_RATE_COLUMN])
     pop = to_float_series(df[POP_COLUMN])
     count = to_float_series(df[VIOLENT_COUNT_COLUMN])
-    print(f"Violent count vs rate*pop/100k max diff: {(rate * pop / 100000 - count).abs().max():.2f}")
+    print(f"Violent count vs rate*pop/100k max % diff: {(rate * pop / 1000 / count - 100).abs().max():.1f}")
 
     inc = to_float_series(df["Incarcerated Total"])
     pop = to_float_series(df[POP_COLUMN])
     rate_pct = pd.to_numeric(df["Incarceration Rate"].astype(str).str.replace("%", ""), errors="coerce")
-    print(f"Incarceration % vs 100*inc/pop max diff: {(100 * inc / pop - rate_pct).abs().max():.4f}")
+    print(f"Incarceration % vs 100*inc/pop max % diff: {(1e4 * inc / pop / rate_pct - 100).abs().max():.1f}")
 
     empty = []
     for col in visible:

@@ -85,6 +85,42 @@ Alt text: Scatter plot of electricity price against the share of income that low
 
 Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Renters paying 30% or more of income: 48.8% and 51.8%.
 
+## 7. Education: `post-7-education.png`
+
+> In every state, more than 8 in 10 adults finished high school.
+>
+> College is where states split. In Massachusetts 47% of adults have a bachelor's degree. In West Virginia, 24%.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Share of adults with a bachelor's degree and share who finished high school, for the six highest and six lowest states. Massachusetts is highest for bachelor's degrees at 47%, West Virginia lowest at 24%. High school completion is between 84% and 95% in every state.
+
+## 8. Violent crime: `post-8-crime.png`
+
+> Violent crime fell in 45 of 50 states in 2025.
+>
+> Nationally it went from 363 to 328 per 100,000 people. It rose in New Hampshire and Utah, and barely moved in Alaska, Mississippi and Nebraska.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Violent crimes per 100,000 people in 2024 and 2025 for the eight highest and four lowest states. Alaska is highest at 729, then New Mexico at 622. Maine is lowest at 93.
+
+Expect "crime is up where I live" and "blue states" or "red states" replies. These are state averages of crimes reported to police. The FBI estimates for agencies that didn't report, and it warns against ranking places on these numbers alone.
+
+## 9. Incarceration: `post-9-prison.png`
+
+> Louisiana has about 1 in 105 residents in prison or jail. Massachusetts has about 1 in 541.
+>
+> The states with the highest incarceration rates don't have less violent crime. In the ten highest, the typical violent crime rate is 347 per 100,000 people. In the ten lowest, it's 210.
+>
+> That doesn't show whether one causes the other.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Scatter plot of people in prison or jail per 100,000 residents against violent crimes per 100,000. Louisiana has the highest incarceration rate at 956 and a violent crime rate of 515. Massachusetts has the lowest at 185 and a violent crime rate of 303. Alaska has the most violent crime at 729.
+
+If someone says "of course, they lock people up because there's more crime": that could be part of it, and this chart can't settle it. Federal prisons are not included.
+
 ---
 
 ## One state
@@ -105,6 +141,9 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 > - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
 > - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.5% of income on energy. Hawaii pays 40.4¢ and spends 5.1%.
 > - Rent goes the other way. In 19 states more than half of renters spend 30% or more of their income on it, and the states with all four protections are slightly worse than those with none.
+>
+> - Violent crime fell in 45 states in 2025. The ten states with the highest incarceration rates have more violent crime than the ten with the lowest: 347 against 210 per 100,000 for the middle state.
+> - At least 84% of adults finished high school in every state, but the share with a bachelor's degree runs from 24% in West Virginia to 47% in Massachusetts.
 >
 > Limits: this shows a pattern, not cause and effect, and states with all four are also richer. Census figures are 2020–2024 averages. The other measures run from 2022 to 2026; the page lists the period for each.
 >

@@ -10,7 +10,7 @@ import os
 ACS_YEAR = "2024"
 ACS_PERIOD = "2020–2024"
 GDP_YEAR = "2025"
-UCR_YEAR = "2024"
+UCR_YEAR = "2025"
 LE_YEAR = "2024"
 NCES_FISCAL_YEAR = os.environ.get("NCES_FISCAL_YEAR", "2022")
 EPA_AQI_YEAR = os.environ.get("EPA_AQI_YEAR", "2024")
@@ -150,6 +150,8 @@ def _build_legacy_column_renames() -> dict[str, str]:
     for old in ("Life Expectancy (2021)", "Life Expectancy (2022)"):
         for new, sex in zip(LE_COLUMNS, ("", "Male ", "Female ")):
             out[old.replace("(", sex + "(")] = new
+    out["Violent crime rate per 100,000 (2024)"] = VIOLENT_RATE_COLUMN
+    out["Total Violent Crimes (2024)"] = VIOLENT_COUNT_COLUMN
     out["Residential electricity price (EIA 2024, ¢/kWh)"] = EIA_ELECTRICITY_PRICE_COLUMN
     out["Residential electricity vs US avg (EIA 2024, % diff)"] = EIA_ELECTRICITY_VS_US_COLUMN
     out = {old: new for old, new in out.items() if old != new}
@@ -221,14 +223,11 @@ URL_BEA_GDP_TABLE = (
     "https://www.bea.gov/itable/?reqid=70&step=1&isuri=1&categories=GDP--SAGDP2N"
 )
 URL_KFF_MEDICAID = "https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/"
-URL_UCR_WIKI = "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_violent_crime_rate"
 URL_FBI_CDE = "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home"
 URL_LE_CDC = "https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm"
 URL_CDC_FASTSTATS_LE = "https://www.cdc.gov/nchs/fastats/life-expectancy.htm"
-URL_VERA_CSV = (
-    "https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv"
-)
-URL_VERA_SITE = "https://trends.vera.org/"
+URL_BJS_JAILS = "https://bjs.ojp.gov/library/publications/jail-inmates-2024-statistical-tables"
+URL_BJS_PRISONERS = "https://bjs.ojp.gov/library/publications/prisoners-2023-statistical-tables"
 URL_NCSL_SICK_LEAVE = "https://www.ncsl.org/labor-and-employment/state-paid-sick-leave-laws"
 URL_DOL_STATE_MIN_WAGE = "https://www.dol.gov/agencies/whd/minimum-wage/state"
 URL_NCSL_MIN_WAGE = "https://www.ncsl.org/labor-and-employment/state-minimum-wages"
@@ -293,12 +292,12 @@ def source_url_for_column(col: str) -> str:
         "With a High School Diploma or higher": census_reporter_subject_url("S1501"),
         "With a Bachelor's Degree or higher": census_reporter_subject_url("S1501"),
         "With an Advanced Degree": census_reporter_subject_url("S1501"),
-        VIOLENT_RATE_COLUMN: URL_UCR_WIKI,
-        VIOLENT_COUNT_COLUMN: URL_UCR_WIKI,
-        "Total Violent Crimes Occurred per 100,000": URL_UCR_WIKI,
-        "Total Violent Crimes (2020)": URL_UCR_WIKI,
-        "Incarcerated Total": URL_VERA_CSV,
-        "Incarceration Rate": URL_VERA_SITE,
+        VIOLENT_RATE_COLUMN: URL_FBI_CDE,
+        VIOLENT_COUNT_COLUMN: URL_FBI_CDE,
+        "Total Violent Crimes Occurred per 100,000": URL_FBI_CDE,
+        "Total Violent Crimes (2020)": URL_FBI_CDE,
+        "Incarcerated Total": URL_BJS_JAILS,
+        "Incarceration Rate": URL_BJS_JAILS,
         "Sick Leave Policy": URL_NCSL_SICK_LEAVE,
         "Sick Leave Mandate (paid)": URL_NCSL_SICK_LEAVE,
         "Sick Leave Pay Rule": URL_NCSL_SICK_LEAVE,
@@ -407,11 +406,10 @@ def source_link_label(url: str) -> str:
         URL_PEP_STATE_2024: "Census — July 1, 2024 state population estimates (PEP)",
         URL_BEA_GDP_TABLE: f"BEA — state GDP table ({GDP_YEAR})",
         URL_KFF_MEDICAID: "KFF — Medicaid expansion",
-        URL_UCR_WIKI: f"Wikipedia — UCR violent crime ({UCR_YEAR})",
         URL_FBI_CDE: "FBI Crime Data Explorer",
         URL_CDC_FASTSTATS_LE: "CDC — life expectancy (FastStats)",
-        URL_VERA_CSV: "Vera — incarceration CSV",
-        URL_VERA_SITE: "Vera Incarceration Trends",
+        URL_BJS_JAILS: "BJS — Jail Inmates in 2024",
+        URL_BJS_PRISONERS: "BJS — Prisoners in 2023",
         URL_NCSL_SICK_LEAVE: "NCSL — state paid sick leave laws",
         URL_NCSL_PFML: "NCSL — state family and medical leave laws",
         URL_BPC_PFML: "Bipartisan Policy Center — state paid family leave",
