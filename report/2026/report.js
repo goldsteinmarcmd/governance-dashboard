@@ -386,7 +386,7 @@
       const X = (n) => 46 + ((w - 50) / 5) * (n + 0.5), Y = scale(lo, hi, H - 40, 12), pts = [];
       for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) {
         el("line", { x1: 36, x2: w, y1: Y(v), y2: Y(v), stroke: C.line }, svg);
-        label(svg, 30, Y(v) + 5, v + unit, { anchor: "end", fill: C.muted });
+        label(svg, 30, Y(v) + 5, v.toLocaleString("en-US") + unit, { anchor: "end", fill: C.muted });
       }
       for (let n = 0; n <= 4; n++) {
         const g = S.filter((s) => s.n === n), mid = middle(g.map((s) => s.v[key]));

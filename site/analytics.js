@@ -6,6 +6,7 @@
   const COLLECT_URL = "https://terrytime-xytglqjhja-ew.a.run.app/collect";
   const SITE_ID = "reasonablefuture";
   const PRIVACY_URL = document.currentScript?.dataset.privacy || "privacy.html";
+  const BANNER = document.currentScript?.dataset.banner !== "off";
   const SESSION_MS = 30 * 60 * 1000;
   const key = (name) => `analytics_${SITE_ID}_${name}`;
   const store = {
@@ -102,5 +103,5 @@
   addEventListener("pagehide", flush);
 
   if (store.get("consent") === "granted") track("page_view");
-  else if (store.get("consent") !== "denied") ask();
+  else if (BANNER && store.get("consent") !== "denied") ask();
 })();

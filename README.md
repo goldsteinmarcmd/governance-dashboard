@@ -110,6 +110,11 @@ Or use the **Marp for VS Code** extension for preview.
 - **BEA GDP refresh** reads BEA's public download and needs no key. To use the BEA API instead, copy `.env.example` → `.env` and set `BEA_API_KEY` (free [BEA API signup](https://apps.bea.gov/API/signup/index.cfm)). BEA revises recent years every September, so re-run `refresh_bea_gdp.py` after each release.
 - See [SECURITY.md](SECURITY.md) for the full checklist.
 
+## Site address and analytics
+
+- **Address:** share links, preview images and cards use `REPORT_URL` in `governance_sources.py`. Change it there when the site moves to its own domain.
+- **Analytics:** `site/analytics.js` sends standard events (page views, sessions, time on page, clicks) to the shared TerryTime collector, only after a visitor accepts. The collector must list `reasonablefuture` in `ALLOWED_SITE_IDS` and the site's address in `ALLOWED_ORIGINS`, or it rejects the events silently. `site/privacy.html` says what is recorded.
+
 ## Longer written vision
 
 See `RFRF_VISION_DECK.md` (and exported PDF/HTML if you generate them locally).
