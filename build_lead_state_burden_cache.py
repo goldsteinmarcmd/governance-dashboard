@@ -106,32 +106,27 @@ def fetch_county_ami_csv(usps: str) -> bytes | None:
 
 
 def state_lmi_burden(csv_bytes: bytes) -> tuple[float | None, float]:
-    """Return (burden_pct, weighted_household_units)."""
-    inc_num = 0.0
-    energy_num = 0.0
+    """Return (burden_pct, households).
+
+    DOE defines energy burden as average annual energy cost divided by average annual household income.
+    Each average has its own household count ("ELEP UNITS" and so on), because some homes have an income
+    on record but no energy cost. Dividing one total by the other instead understates the burden.
+    """
+    totals = dict.fromkeys(("HINCP", "ELEP", "GASP", "FULP"), 0.0)
+    homes = dict.fromkeys(totals, 0.0)
     units_total = 0.0
     text = csv_bytes.decode("utf-8", errors="replace")
-    reader = csv.DictReader(io.StringIO(text))
-    for row in reader:
-        ami = (row.get("AMI150") or "").strip()
-        if ami not in LMI_AMI_BUCKETS:
+    for row in csv.DictReader(io.StringIO(text)):
+        if (row.get("AMI150") or "").strip() not in LMI_AMI_BUCKETS:
             continue
-        try:
-            units = float(row["UNITS"])
-            hincp_u = float(row["HINCP*UNITS"])
-            elep_u = float(row["ELEP*UNITS"])
-            gasp_u = float(row["GASP*UNITS"])
-            fulp_u = float(row["FULP*UNITS"])
-        except (KeyError, TypeError, ValueError):
-            continue
-        if hincp_u <= 0:
-            continue
-        inc_num += hincp_u
-        energy_num += elep_u + gasp_u + fulp_u
-        units_total += units
-    if inc_num <= 0:
+        units_total += float(row["UNITS"])
+        for k in totals:
+            totals[k] += float(row[f"{k}*UNITS"])
+            homes[k] += float(row[f"{k} UNITS"])
+    if not all(homes.values()) or totals["HINCP"] <= 0:
         return None, units_total
-    return 100.0 * energy_num / inc_num, units_total
+    mean = {k: totals[k] / homes[k] for k in totals}
+    return 100.0 * (mean["ELEP"] + mean["GASP"] + mean["FULP"]) / mean["HINCP"], units_total
 
 
 def build_cache(out_path: Path, *, states: set[str] | None = None, resume: bool = True) -> int:

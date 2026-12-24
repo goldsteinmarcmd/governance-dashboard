@@ -24,7 +24,7 @@ from statistics import median
 
 from check_data import CSV_PATH, check, num
 from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR, PARTY_COLORS, UCR_YEAR
-from governance_sources import URL_BJS_JAILS, URL_FBI_CDE
+from governance_sources import NCES_FISCAL_YEAR, URL_BJS_JAILS, URL_FBI_CDE, URL_NCES_NPEFS
 from refresh_violent_crime_ucr import US, load_crime
 
 HERE = Path(__file__).resolve().parent
@@ -71,29 +71,31 @@ METRICS = (
      "https://data.census.gov/table/ACSDT5Y2024.B27001"),
     ("child", "Child poverty rate", "Children in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
      "https://data.census.gov/table/ACSDT5Y2024.B17001"),
-    ("pov", "Poverty Rate", "People in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
-     "https://data.census.gov/table/ACSDT5Y2024.B17001"),
-    ("rent", "Rent burden 30", "Renters paying 30%+ of income", "pct", "low", ACS_PERIOD, "Census ACS B25070",
-     "https://data.census.gov/table/ACSDT5Y2024.B25070"),
-    ("energy", "LMI energy burden (LEAD", "Income spent on energy, lower-income homes", "pct1", "low",
-     LEAD_ENERGY_BURDEN_YEAR, "DOE LEAD Tool", "https://www.energy.gov/scep/slsc/lead-tool"),
-    ("noint", "No internet access", "Homes with no internet", "pct", "low", ACS_PERIOD, "Census ACS B28002",
-     "https://data.census.gov/table/ACSDT5Y2024.B28002"),
     ("life", "Life Expectancy (", "Life expectancy", "yrs", "high", LE_YEAR, "CDC NCHS",
      "https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm"),
     ("wage", "Minimum Wage (", "Minimum wage", "usd", "high", "Dec. 31, 2026", "U.S. Department of Labor",
      "https://www.dol.gov/agencies/whd/minimum-wage/state"),
     ("income", "Median Income", "Median household income", "usd0", "high", ACS_PERIOD, "Census ACS B19013",
      "https://data.census.gov/table/ACSDT5Y2024.B19013"),
-    ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
-     "EIA Form 861", "https://www.eia.gov/electricity/state/"),
-    ("college", "With a Bachelor's", "Adults with a bachelor’s degree", "pct", "high", ACS_PERIOD, "Census ACS S1501",
-     "https://data.census.gov/table/ACSST5Y2024.S1501"),
-    ("school", "With a High School", "Adults who finished high school", "pct", "high", ACS_PERIOD, "Census ACS S1501",
-     "https://data.census.gov/table/ACSST5Y2024.S1501"),
     ("crime", "Violent crime rate", "Violent crimes per 100,000 people", "n0", "low", UCR_YEAR, "FBI estimates", URL_FBI_CDE),
     ("prison", "Incarceration Rate", "In prison or jail per 100,000 people", "n0", "low", "2023–24",
      "Bureau of Justice Statistics", URL_BJS_JAILS),
+    ("noint", "No internet access", "Homes with no internet", "pct", "low", ACS_PERIOD, "Census ACS B28002",
+     "https://data.census.gov/table/ACSDT5Y2024.B28002"),
+    ("energy", "LMI energy burden (LEAD", "Income spent on energy, lower-income homes", "pct1", "low",
+     LEAD_ENERGY_BURDEN_YEAR, "DOE LEAD Tool", "https://www.energy.gov/scep/slsc/lead-tool"),
+    ("college", "With a Bachelor's", "Adults with a bachelor’s degree", "pct", "high", ACS_PERIOD, "Census ACS S1501",
+     "https://data.census.gov/table/ACSST5Y2024.S1501"),
+    ("pov", "Poverty Rate", "People in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
+     "https://data.census.gov/table/ACSDT5Y2024.B17001"),
+    ("rent", "Rent burden 30", "Renters paying 30%+ of income", "pct", "low", ACS_PERIOD, "Census ACS B25070",
+     "https://data.census.gov/table/ACSDT5Y2024.B25070"),
+    ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
+     "EIA Form 861", "https://www.eia.gov/electricity/state/"),
+    ("school", "With a High School", "Adults who finished high school", "pct", "high", ACS_PERIOD, "Census ACS S1501",
+     "https://data.census.gov/table/ACSST5Y2024.S1501"),
+    ("fund", "Education funding per capita", "School funding per person under 25", "usd0", "high",
+     f"FY {NCES_FISCAL_YEAR}", "NCES school finance survey", URL_NCES_NPEFS),
 )
 # Same colors as the dashboard. Nothing else in the report may be red, blue or purple.
 PARTY = {
@@ -101,7 +103,8 @@ PARTY = {
     "Mixed": {"color": PARTY_COLORS["Mixed"], "control": "Mixed control"},
     "Democrat": {"color": PARTY_COLORS["Democrat"], "control": "Democratic control"},
 }
-CARD_METRICS = ("unins", "child", "rent", "energy", "noint", "life", "wage", "income", "college", "crime", "prison")
+# Shown for each state, on the page and on its card, in the order of METRICS.
+CARD_METRICS = ("unins", "child", "life", "wage", "income", "crime", "prison", "noint", "energy", "college")
 
 PROTECTIONS = (
     ("med", "Medicaid expansion"),
@@ -260,6 +263,19 @@ def facts(data: dict) -> dict[str, str]:
     most, least = med("crime", j_order[:10]), med("crime", j_order[-10:])
     if not most > least:
         raise SystemExit("The 'lock up the most people' finding is no longer true; rewrite that section.")
+    k_order = sorted(st, key=lambda s: -s["v"]["child"])
+    k_most, k_least = med("crime", k_order[:10]), med("crime", k_order[-10:])
+    ms, ak = by["MS"], by["AK"]
+    mid = med("child", st)
+    if not (k_most > k_least and k_order[0] is ms and ms["v"]["crime"] < data["crimeUS"][1]
+            and v_hi is ak and ak["v"]["child"] < mid):
+        raise SystemExit("The child poverty and violent crime text is no longer true; rewrite that section.")
+    f_order = sorted(st, key=lambda s: -s["v"]["fund"])
+    f_hi, f_lo = f_order[0], f_order[-1]
+    f_most, f_least = med("pov", f_order[:10]), med("pov", f_order[-10:])
+    ny = by["NY"]
+    if not (f_most < f_least and f_order[1] is ny and ny["v"]["pov"] > med("pov", st) > f_lo["v"]["pov"]):
+        raise SystemExit("The school funding and poverty text is no longer true; rewrite that section.")
     b_lo, b_hi = ends("college")
     h_lo, h_hi = ends("school")
 
@@ -311,6 +327,9 @@ def facts(data: dict) -> dict[str, str]:
         "J_MOST": f"{most:.0f}", "J_LEAST": f"{least:.0f}",
         "B_HI": b_hi["name"], "B_HI_V": fmt("pct", b_hi["v"]["college"]), "B_LO": b_lo["name"], "B_LO_V": fmt("pct", b_lo["v"]["college"]),
         "H_HI": h_hi["name"], "H_HI_V": fmt("pct", h_hi["v"]["school"]), "H_LO": h_lo["name"], "H_LO_V": fmt("pct", h_lo["v"]["school"]),
+        "K_MOST": f"{k_most:.0f}", "K_LEAST": f"{k_least:.0f}",
+        "F_HI": f_hi["name"], "F_HI_V": fmt("usd0", f_hi["v"]["fund"]), "F_LO": f_lo["name"], "F_LO_V": fmt("usd0", f_lo["v"]["fund"]),
+        "F_MOST": fmt("pct", f_most), "F_LEAST": fmt("pct", f_least), "F_YEAR": NCES_FISCAL_YEAR,
         "ACS": ACS_PERIOD,
     }
 
