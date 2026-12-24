@@ -381,6 +381,7 @@
     [["unins", 0, 18, 6, "%", "lower is better"], ["child", 5, 27, 5, "%", "lower is better"], ["life", 72, 82, 5, "", "higher is better"],
       ["prison", 0, 1000, 250, "", "per 100,000 people, lower is better", "In prison or jail"]].forEach(([key, lo, hi, tick, unit, way, title]) => {
       const cell = h("div"), H = 270, w = (full - gap * (cols - 1)) / cols;
+      cell.style.cssText = "display:flex;flex-direction:column;justify-content:flex-end"; // a two-line title keeps the charts level
       cell.append(h("h3", "", title || M[key].label), h("p", "note", way)); grid.append(cell);
       const svg = el("svg", { viewBox: `0 0 ${w} ${H}`, height: H, role: "img", "aria-label": `${M[key].label} by number of protections. See the table below for values.` }, cell);
       const X = (n) => 46 + ((w - 50) / 5) * (n + 0.5), Y = scale(lo, hi, H - 40, 12), pts = [];
