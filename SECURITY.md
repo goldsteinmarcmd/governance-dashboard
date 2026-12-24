@@ -11,7 +11,7 @@
 | Source | Key required? | How to configure |
 |--------|----------------|------------------|
 | U.S. Census ACS | No (public API) | — |
-| BEA regional GDP | Yes (free signup) | `BEA_API_KEY` env var |
+| BEA regional GDP | Optional (free signup) | `BEA_API_KEY` env var |
 | Wikipedia / public pages (scrapers) | No | — |
 
 Census and refresh scripts do **not** embed keys in source code.

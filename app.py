@@ -1957,7 +1957,7 @@ def render_full_table_tab(df: pd.DataFrame, csv_mtime: float) -> None:
 | Violent crime | `refresh_violent_crime_ucr.py` | FBI Crime Data Explorer |
 | Incarceration | `refresh_incarceration.py` | BJS |
 | Life expectancy | `refresh_life_expectancy.py` | CDC NCHS |
-| State GDP & GDP per capita | `refresh_bea_gdp.py` | BEA API (`BEA_API_KEY`) + ACS population |
+| State GDP & GDP per capita | `refresh_bea_gdp.py` | BEA download or API + ACS population |
 | Governor & legislature | `refresh_politics_wiki.py` | Wikipedia |
 | Physicians / 100k | `refresh_physicians_cdc.py` | CDC NCHS (2018 table) |
 | Education funding | `refresh_education_nces.py` | NCES NPEFS (`NCES_FISCAL_YEAR`) |
@@ -1988,7 +1988,7 @@ minimums from `refresh_bea_gdp.py`, `refresh_parental_leave.py`, `refresh_paid_v
 
 **Full table** — columns starting with `_` (e.g. `_median_income`) are for charts only and are hidden here.
 
-**State GDP & per capita** — `refresh_bea_gdp.py` reads **`BEA_API_KEY`** or **`BEA_API_key`** from `.env` / `BEA_API_key` file (uses **total** ACS population).
+**State GDP & per capita** — `refresh_bea_gdp.py` uses BEA's public download, or the API when **`BEA_API_KEY`** is set (uses **total** ACS population).
             """
         )
     st.caption(
@@ -2395,7 +2395,7 @@ def main() -> None:
 | `refresh_violent_crime_ucr.py` | FBI violent-crime counts and rates |
 | `refresh_incarceration.py` | BJS state prison and local jail totals + rate (% of residents) |
 | `refresh_life_expectancy.py` | CDC NCHS life expectancy by state, **2024** (from `data/cdc_life_expectancy_2024.csv`) |
-| `refresh_bea_gdp.py` | **BEA** state GDP (needs `BEA_API_KEY`) |
+| `refresh_bea_gdp.py` | **BEA** state GDP |
 | `refresh_epa_aqi.py` | EPA AQI — placeholder / documentation (no keyless feed) |
 | `us_national_timeseries.csv` | Optional national median time series (not shown in a tab) |
 

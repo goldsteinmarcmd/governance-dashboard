@@ -252,6 +252,10 @@ def facts(data: dict) -> dict[str, str]:
     crime_by_n = [med("crime", [s for s in st if s["n"] == n]) for n in range(5)]
     if not (crime_by_n[4] < crime_by_n[0] and min(crime_by_n) == crime_by_n[1] and max(crime_by_n) == crime_by_n[3]):
         raise SystemExit("The violent crime text about states with none, one, three and four protections is no longer true; rewrite it.")
+    for key, best in (("unins", min), ("child", min), ("life", max)):
+        by_n = [med(key, [s for s in st if s["n"] == n]) for n in range(5)]
+        if best(by_n) != by_n[4] or (max if best is min else min)(by_n) != by_n[0]:
+            raise SystemExit(f"'The more protections, the better the outcomes' no longer fits {key}; rewrite that headline.")
     if not med("rent", all4) > med("rent", none):
         raise SystemExit("The 'except rent' finding is no longer true; rewrite that section.")
     if any(s["p"]["med"] for s in none):

@@ -15,6 +15,8 @@ Done before publishing the 2026 report. `python3 check_data.py` now runs these r
 |--------|----------|--------|
 | Incarceration was wrong twice. First, partial 2024 jail counts, and six combined jail-prison systems counted twice. Then the first fix used Vera's 2023 file for every state, and that file is missing whole county jails (570,000 people in local jails nationally, against 664,200 in the Bureau of Justice Statistics census) | 18 states were still off by more than 10% after the first fix (Montana 0.32%, now 0.61%; Maine 0.19%, now 0.25%; Kentucky was too high, 0.81%, now 0.70%) | BJS counts for every state, in `data/bjs_incarceration_2024.csv`: state prisons at the end of 2023 plus the June 2024 census of jails, with prisoners held in jails counted once |
 | Energy burden divided total energy cost by total income. The DOE file has more homes with no energy cost on record than homes with no income, so some homes counted toward income only | Every state too low, by 0.1 to 0.9 points (Maine 9.8%, now 10.7%; New York 5.9%, now 6.7%) | Average cost ÷ average income, each over the homes that have that figure. This is DOE's definition ([LEAD methodology](https://www.energy.gov/sites/default/files/2024-12/lead-methodology_122024.pdf), pages 1 and 8) |
+| State GDP was BEA's figure from before its September 30, 2026 revision | All 50 states, by up to 5% (Rhode Island up 5.1%, Kansas down 3.8%) | BEA's revised 2025 GDP |
+| Air quality was an older copy of EPA's 2024 file | Small changes in 11 states. The largest: Arkansas's worst day was 205, now 167; Idaho's median was 36, now 34 | EPA's 2024 file dated June 26, 2026 |
 | School funding was fiscal 2022 | One year behind | NCES fiscal **2023** (provisional) |
 | Violent crime was 2024, copied from Wikipedia, and the count was worked out from the rate | None of the 50 rates matched the FBI's current 2024 figures, which have been revised (South Dakota 362, now 333 for 2024) | FBI estimated crimes file, **2025**, in `data/fbi_violent_crime_2025.csv` |
 | Minimum wage missed mid-year raises | Alaska, Florida and Oregon too low | Rates in effect on December 31, 2026: AK $14.00, FL $15.00, OR $15.55 |
@@ -27,16 +29,18 @@ Done before publishing the 2026 report. `python3 check_data.py` now runs these r
 
 ### Checked against an outside source
 
-- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10), all 14 Census columns, recalculated from the published ACS 2020–2024 tables, the three education counts (Census B15002), violent crime (FBI), energy burden (recalculated from the DOE LEAD county files), school funding (NCES) and jail rates (BJS, within 3 per 100,000 of its published rates).
+- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10), all 14 Census columns, recalculated from the published ACS 2020–2024 tables, the three education counts (Census B15002), violent crime (FBI), state GDP (BEA), air quality (recalculated from EPA's county file), physicians (CDC, *Health, United States, 2019*, figure 16), energy burden (recalculated from the DOE LEAD county files), school funding (NCES) and jail rates (BJS, within 3 per 100,000 of its published rates).
 - **Status of all 50 states:** Medicaid expansion (KFF).
 - **Counts only:** number of sick leave and paid family leave laws (CRS, KFF).
 
 ### Not checked against the original source
 
-EPA air quality, physicians and GDP. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+Governors, parties and legislatures come from Wikipedia. Only the totals were compared with another source.
 
 ### Estimates to know about
 
+- **Air quality** is our own roll-up of EPA's county file, because EPA publishes no state figure. Counties count equally whatever their population, and counties without monitors are missing.
+- **GDP per person** divides 2025 GDP by the average population for 2020–2024. It is up to about 5% too high in fast-growing states such as Texas, Florida and South Carolina.
 - **West Virginia incarceration:** its regional jails are in neither BJS table, so the jail count (4,500) is Vera's 2023 figure.
 - **Violent crime:** the FBI fills in for agencies that didn't report, and had limited 2025 data from Florida and North Dakota.
 
@@ -44,7 +48,8 @@ EPA air quality, physicians and GDP. They pass the range and consistency checks,
 
 - **Governor, party and legislature columns** show who governed during 2026: 23 Republican, 16 Democrat, 11 mixed. The totals match Ballotpedia's April 2026 count. The report and dashboard say so beside the colors. November's elections change eleven states in January 2027. Re-run `refresh_politics_wiki.py` once new terms start in January.
 - **Prisoners** are from the end of 2023. The BJS report for 2024 was not out when this was checked.
-- **Physicians** are 2018.
+- **Physicians** are 2018. CDC's 2019 table changes no state's rank by more than two places.
+- **Air quality** is 2024. EPA's 2025 file is out.
 
 ## Fixes applied (2026-05-22)
 
