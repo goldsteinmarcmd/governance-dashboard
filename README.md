@@ -6,7 +6,7 @@ State-level **governance + outcomes** data for Reasonable Future–style argumen
 
 Interactive static dashboard (map, rankings, compare, correlation, table):
 
-**https://reasonablefuture.org/**
+**https://reasonablefuture.org/dashboard/**
 
 Rebuild locally anytime with:
 
@@ -18,7 +18,7 @@ That writes `docs/` (deployed automatically on push to `main` via `.github/workf
 
 ## 2026 end-of-year report
 
-**https://reasonablefuture.org/2026/**
+**https://reasonablefuture.org/2026/** (the bare address, https://reasonablefuture.org/, opens it too)
 
 ```bash
 python3 check_data.py          # range and consistency checks; also gates the deploy

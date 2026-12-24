@@ -180,6 +180,31 @@ def panel_payload(df: pd.DataFrame) -> dict:
     }
 
 
+# The bare address forwards to the report. The tags are here so that sharing the bare address shows a preview.
+HOME_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasonable Future report 2026</title>
+<link rel="canonical" href="{SITE_ROOT}2026/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The more protections a state gives, the better the outcomes are">
+<meta property="og:description" content="How all 50 states compare on health, poverty, wages, crime and more. Read the 2026 report and check your state.">
+<meta property="og:url" content="{SITE_ROOT}">
+<meta property="og:image" content="{SITE_ROOT}2026/cards/protections-wide.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Four charts titled The more protections a state gives, the better the outcomes are. Each dot is a state, colored by party control and grouped by how many of four protections it has. States with all four have fewer uninsured people, less child poverty, longer lives and fewer people in prison or jail.">
+<meta name="twitter:card" content="summary_large_image">
+<script>try { sessionStorage.setItem("entry_referrer", document.referrer) } catch (e) {}
+location.replace("2026/" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url=2026/"></noscript>
+</head>
+<body><p><a href="2026/">Read the 2026 report</a></p></body>
+</html>
+"""
+
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -187,16 +212,7 @@ INDEX_HTML = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Governance dashboard</title>
   <meta name="description" content="State-level governance and outcomes explorer — Reasonable Future evidence layer." />
-  <link rel="canonical" href="{SITE_ROOT}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="The more protections a state gives, the better the outcomes are" />
-  <meta property="og:description" content="How all 50 states compare on health, poverty, wages, crime and more. Read the 2026 report and check your state." />
-  <meta property="og:url" content="{SITE_ROOT}" />
-  <meta property="og:image" content="{SITE_ROOT}2026/cards/protections-wide.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Four charts titled The more protections a state gives, the better the outcomes are. Each dot is a state, colored by party control and grouped by how many of four protections it has. States with all four have fewer uninsured people, less child poverty, longer lives and fewer people in prison or jail." />
-  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="{SITE_ROOT}dashboard/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -212,7 +228,7 @@ INDEX_HTML = """<!DOCTYPE html>
       <p class="lede">Same yardstick across all 50 states — policy, poverty, health, energy, and more.</p>
     </div>
     <div class="header-actions">
-      <a class="btn primary" href="2026/">Read the 2026 report</a>
+      <a class="btn primary" href="../2026/">Read the 2026 report</a>
       <a class="btn ghost" id="repo-link" href="https://github.com/goldsteinmarcmd/governance-dashboard">GitHub repo</a>
       <a class="btn ghost" href="https://github.com/goldsteinmarcmd/governance-dashboard#evidence-app-streamlit">Full Streamlit app</a>
     </div>
@@ -284,11 +300,11 @@ INDEX_HTML = """<!DOCTYPE html>
 
   <footer class="site-footer">
     <p>Static GitHub Pages build of the governance panel. For filters, policy-vs-outcomes, and the full column set, run the Streamlit app locally: <code>streamlit run app.py</code></p>
-    <p><a href="privacy.html">Privacy</a></p>
+    <p><a href="../privacy.html">Privacy</a></p>
   </footer>
 
   <script src="assets/app.js"></script>
-  <script src="analytics.js" data-privacy="privacy.html"></script>
+  <script src="../analytics.js" data-privacy="../privacy.html"></script>
 </body>
 </html>
 """
@@ -744,14 +760,14 @@ boot().catch((err) => {
 
 
 def write_site(payload: dict) -> None:
-    assets = OUT_DIR / "assets"
-    data_dir = OUT_DIR / "data"
+    dashboard = OUT_DIR / "dashboard"
+    assets = dashboard / "assets"
+    data_dir = dashboard / "data"
     assets.mkdir(parents=True, exist_ok=True)
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    (OUT_DIR / "index.html").write_text(
-        INDEX_HTML.replace("{SITE_ROOT}", REPORT_URL.removesuffix("2026/")), encoding="utf-8"
-    )
+    for folder, page in ((OUT_DIR, HOME_HTML), (dashboard, INDEX_HTML)):
+        (folder / "index.html").write_text(page.replace("{SITE_ROOT}", REPORT_URL.removesuffix("2026/")), encoding="utf-8")
     (assets / "styles.css").write_text(STYLES_CSS, encoding="utf-8")
     (assets / "app.js").write_text(APP_JS, encoding="utf-8")
     for name in ("analytics.js", "privacy.html"):
