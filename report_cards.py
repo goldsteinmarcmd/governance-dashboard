@@ -342,7 +342,8 @@ OUTCOMES = (
 def outcome(c: Card, data, x, y, w, h, spec, size, ground, axis="protections in force") -> None:
     """One small chart: every state as a dot, grouped by how many protections it has. The bar marks the middle state."""
     key, title, way, lo, hi, tick, unit = spec
-    c.text(x, y, title, round(size * 1.25), INK, 800, True)
+    for up, line in enumerate(reversed(title.split("\n"))):
+        c.text(x, y - up * size * 1.4, line, round(size * 1.25), INK, 800, True)
     c.text(x, y + size * 1.25, way, size, MUTED)
     y0, y1, left = y + size * 2.2, y + h - size * 2.7, x + size * 2.4
     Y = lambda q: y1 - (q - lo) / (hi - lo) * (y1 - y0)  # noqa: E731
@@ -378,10 +379,11 @@ def outcomes_wide(data, v) -> Card:
     """Link preview. Reddit trims about 40 pixels from each side, so nothing sits near the edges."""
     c, side = Card(1200, 630, WHITE), 80
     c.para(side, 66, MORE_IS_BETTER, 50, 960, INK, 800, True, 1.08)
-    party_key(c, data, side, 172, 24)
-    c.text(1200 - side, 172, "Each dot is a state.", 22, MUTED, anchor="rs")
+    party_key(c, data, side, 167, 24)
+    c.text(1200 - side, 167, "Each dot is a state.", 22, MUTED, anchor="rs")
     for i, spec in enumerate(OUTCOMES):
-        outcome(c, data, side + i * 266, 226, 242, 318, spec, 19, WHITE, axis="")
+        title = spec[1].replace("No health insurance", "People with no\nhealth insurance")
+        outcome(c, data, side + i * 266, 238, 242, 306, (spec[0], title, *spec[2:]), 19, WHITE, axis="")
     lead, four = "Protections counted: ", "Medicaid expansion, paid sick leave, paid parental leave, minimum wage above $7.25"
     x = 600 - (c.width(lead, 22, 700) + c.width(four, 22)) / 2
     c.text(x, 552, lead, 22, INK, 700)
