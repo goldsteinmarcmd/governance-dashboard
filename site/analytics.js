@@ -20,13 +20,16 @@
       return (c === "x" ? r : (r & 3) | 8).toString(16);
     });
   const query = new URLSearchParams(location.search);
+  // A state link (/2026/tx/) forwards to the report and leaves the real referrer here for one read.
+  let referrer = document.referrer;
+  try { referrer = sessionStorage.getItem("entry_referrer") ?? referrer; sessionStorage.removeItem("entry_referrer"); } catch { /* storage blocked */ }
   const entered = Date.now();
   let visibleSince = entered, engaged = false, banner = null;
 
   const send = (name, params, client, session) => {
     const body = JSON.stringify({
       site_id: SITE_ID, event_name: name, client_id: client, session_id: session,
-      page_location: location.href, page_title: document.title, page_referrer: document.referrer || "",
+      page_location: location.href, page_title: document.title, page_referrer: referrer,
       utm_source: query.get("utm_source"), utm_medium: query.get("utm_medium"), utm_campaign: query.get("utm_campaign"),
       utm_content: query.get("utm_content"), utm_term: query.get("utm_term"),
       engaged, engagement_ms: Math.max(0, Date.now() - entered), event_params: params,

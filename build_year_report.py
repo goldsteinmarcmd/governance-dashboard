@@ -382,7 +382,8 @@ STATE_PAGE = """<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{desc}">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace("../?state={CODE}#your-state")</script>
+<script>try {{ sessionStorage.setItem("entry_referrer", document.referrer) }} catch (e) {{}}
+location.replace("../" + (location.search ? location.search + "&" : "?") + "state={CODE}#your-state")</script>
 </head>
 <body><p><a href="../?state={CODE}#your-state">See {name} in the 2026 report</a></p></body>
 </html>
