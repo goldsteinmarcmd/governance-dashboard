@@ -340,7 +340,7 @@ OUTCOMES = (
 
 
 def outcome(c: Card, data, x, y, w, h, spec, size, ground) -> None:
-    """One small chart: every state as a dot, grouped by how many protections it has, with a bar at the middle."""
+    """One small chart: every state as a dot, grouped by how many protections it has. The bar marks the middle state."""
     key, title, way, lo, hi, tick, unit = spec
     c.text(x, y, title, round(size * 1.25), INK, 800, True)
     c.text(x, y + size * 1.25, way, size, MUTED)
@@ -374,14 +374,17 @@ def outcomes(data, v) -> Card:
 
 
 def outcomes_wide(data, v) -> Card:
-    c = Card(1200, 630, WHITE)
-    c.para(48, 72, MORE_IS_BETTER, 52, 980, INK, 800, True, 1.08)
-    party_key(c, data, 48, 176, 25)
+    """Link preview. Reddit trims about 40 pixels from each side, so nothing sits near the edges."""
+    c, side = Card(1200, 630, WHITE), 80
+    c.para(side, 66, MORE_IS_BETTER, 50, 960, INK, 800, True, 1.08)
+    dots = "Each dot is a state."
+    c.text(side, 172, dots, 26, INK, 700)
+    party_key(c, data, side + c.width(dots, 26, 700) + 36, 172, 24)
     for i, spec in enumerate(OUTCOMES):
-        outcome(c, data, 48 + i * 282, 230, 258, 330, spec, 20, WHITE)
+        outcome(c, data, side + i * 266, 226, 242, 336, spec, 19, WHITE)
     c.box(0, 570, 1200, 60, GOLD)
-    c.text(48, 609, "Check your state", 27, INK, 800, True)
-    c.text(1152, 609, SITE, 25, INK, 700, anchor="rs")
+    c.text(side, 609, "Check your state", 27, INK, 800, True)
+    c.text(1200 - side, 609, SITE, 25, INK, 700, anchor="rs")
     return c
 
 
@@ -536,7 +539,7 @@ def _save_state(job) -> None:
 
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    outcomes_wide(data, values).save(out / "protections-wide.png")
+    outcomes_wide(data, values).save(out / "protections-dots-wide.png")
     for i, draw in enumerate((cover, medicaid, wages, children, energy, protections, education, crime, prison, poverty, funding, outcomes), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
