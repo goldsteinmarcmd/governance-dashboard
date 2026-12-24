@@ -5,8 +5,8 @@ Merge DOE LEAD state LMI energy burden into governance CSV.
 Reads bundled cache: data/lead_state_lmi_energy_burden.csv
 (build via build_lead_state_burden_cache.py when LEAD vintage updates)
 
-Burden = (electric + gas + other fuel spend) / income for households below 80% AMI,
-aggregated from LEAD county AMI files (ACS 2018–2022 calibrated to EIA utility data).
+Burden = average electric + gas + other fuel cost / average income for households below 80% AMI
+(DOE's definition), aggregated from LEAD county AMI files (ACS 2018–2022 calibrated to EIA utility data).
 """
 from __future__ import annotations
 

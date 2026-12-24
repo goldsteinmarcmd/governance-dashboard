@@ -331,9 +331,10 @@
   const scatter = (id, text, o) => {
     const small = $(id).clientWidth < 640, H = small ? 420 : 460, L = 44, B = 52;
     const [svg, w] = stage(id, H, text + " See the table below for values.");
+    const tick = (axis, v) => (axis.unit === "$" ? "$" + v.toLocaleString("en-US") : v + axis.unit);
     const X = scale(...o.x.range, L, w - 16), Y = scale(...o.y.range, H - B, 26);
-    o.y.ticks.forEach((v) => { el("line", { x1: L, x2: w, y1: Y(v), y2: Y(v), stroke: C.line }, svg); label(svg, L - 8, Y(v) + 5, v + o.y.unit, { anchor: "end", fill: C.muted }); });
-    o.x.ticks.forEach((v) => label(svg, X(v), H - B + 22, v + o.x.unit, { fill: C.muted }));
+    o.y.ticks.forEach((v) => { el("line", { x1: L, x2: w, y1: Y(v), y2: Y(v), stroke: C.line }, svg); label(svg, L - 8, Y(v) + 5, tick(o.y, v), { anchor: "end", fill: C.muted }); });
+    o.x.ticks.forEach((v) => label(svg, X(v), H - B + 22, tick(o.x, v), { fill: C.muted }));
     label(svg, L, 12, o.y.name, { anchor: "start", fill: C.muted });
     label(svg, w - 4, H - 6, o.x.name, { anchor: "end", fill: C.muted });
     const pts = S.map((s) => ({ s, x: X(s.v[o.x.key]), y: Y(s.v[o.y.key]) }));
@@ -345,10 +346,24 @@
   };
   const energy = () => scatter("chart-energy", "Electricity price against energy burden for each state.", {
     x: { key: "power", range: [10, 45], ticks: [10, 20, 30, 40], unit: "¢", name: "Electricity price per kWh" },
-    y: { key: "energy", range: [3, 10.5], ticks: [4, 6, 8, 10], unit: "%", name: "Share of income spent on energy" },
+    y: { key: "energy", range: [3, 11.3], ticks: [4, 6, 8, 10], unit: "%", name: "Share of income spent on energy" },
     put: { HI: [0, -14, "end"], LA: [22, -13, "end"], ME: [12, 5, "start"], CA: [0, 24, "middle"], WA: [0, 24, "middle"] },
     more: { VT: [-12, 5, "end"], MA: [12, -8, "start"] }, ground: "#fff",
     lines: (p) => [show("energy", p.s.v.energy) + " of income on energy", show("power", p.s.v.power)],
+  });
+  const poverty = () => scatter("chart-poverty", "Child poverty rate against violent crime rate for each state.", {
+    x: { key: "child", range: [6, 28], ticks: [10, 15, 20, 25], unit: "%", name: "Children in poverty" },
+    y: { key: "crime", range: [50, 780], ticks: [200, 400, 600], unit: "", name: "Violent crimes per 100,000" },
+    put: { AK: [12, 5, "start"], NM: [-12, 5, "end"], LA: [0, 24, "middle"], MS: [0, 24, "middle"], NH: [0, 24, "middle"] },
+    more: { ME: [0, 24, "middle"], AR: [0, -14, "middle"], TN: [0, -14, "middle"], CO: [0, -14, "middle"], UT: [0, -14, "middle"], KY: [0, 24, "middle"] }, ground: "#f3f4f6",
+    lines: (p) => [show("child", p.s.v.child) + " of children in poverty", `${show("crime", p.s.v.crime)} violent crimes per 100,000`],
+  });
+  const funding = () => scatter("chart-funding", "School funding per person under 25 against poverty rate for each state.", {
+    x: { key: "fund", range: [5000, 15200], ticks: [6000, 8000, 10000, 12000, 14000], unit: "$", name: "School funding per person under 25" },
+    y: { key: "pov", range: [6, 20], ticks: [8, 12, 16, 20], unit: "%", name: "People in poverty" },
+    put: { NY: [0, -14, "end"], NJ: [0, 24, "end"], ID: [0, 24, "middle"], MS: [0, 24, "middle"], LA: [12, 5, "start"], NH: [12, 5, "start"] },
+    more: { NM: [12, 5, "start"], UT: [0, 24, "middle"], AK: [0, 24, "middle"], CT: [0, -14, "middle"], WV: [12, 5, "start"] }, ground: "#fff",
+    lines: (p) => [show("fund", p.s.v.fund) + " per person under 25", show("pov", p.s.v.pov) + " of people in poverty"],
   });
   const prison = () => scatter("chart-prison", "Incarceration rate against violent crime rate for each state.", {
     x: { key: "prison", range: [150, 1000], ticks: [200, 400, 600, 800, 1000], unit: "", name: "People in prison or jail per 100,000" },
@@ -411,7 +426,7 @@
   };
 
   // ---- wiring ----
-  const drawAll = () => [heroMap, yourState, health, wage, child, education, crime, prison, energy, together, explore, table].forEach((f) => f());
+  const drawAll = () => [heroMap, yourState, health, wage, child, education, funding, crime, poverty, prison, energy, together, explore, table].forEach((f) => f());
   const pick = (id, jump) => {
     current = id; hideTip();
     document.querySelectorAll(".state-select").forEach((x) => { x.value = id; });

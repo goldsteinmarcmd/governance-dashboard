@@ -281,30 +281,39 @@ def children(data, v) -> Card:
     return c
 
 
+def scatter(c: Card, data, y0, xa, ya, put, pins) -> None:
+    """Every state on two measures. An axis is (metric, low, high, ticks, tick format, name)."""
+    x0, x1, y1 = 130, 1016, 1100
+    X = lambda p: x0 + (p - xa[1]) / (xa[2] - xa[1]) * (x1 - x0)  # noqa: E731
+    Y = lambda p: y1 - (p - ya[1]) / (ya[2] - ya[1]) * (y1 - y0)  # noqa: E731
+    c.text(64, y0 - 25, ya[5], 27, MUTED)
+    for p in ya[3]:
+        c.rule(x0, Y(p), x1, Y(p), LINE)
+        c.text(x0 - 14, Y(p) + 9, ya[4].format(p), 27, MUTED, anchor="rs")
+    for p in xa[3]:
+        c.text(X(p), y1 + 40, xa[4].format(p), 27, MUTED, anchor="ms")
+    c.text(x1, y1 + 78, xa[5], 27, MUTED, anchor="rs")
+    for s in sorted(data["states"], key=lambda s: s["id"] in pins):
+        px, py = X(s["v"][xa[0]]), Y(s["v"][ya[0]])
+        pin(c, px, py, 13, hue(data, s)) if s["id"] in pins else c.dot(px, py, 11, hue(data, s), WHITE, 1.5)
+        if s["id"] in put:
+            dx, dy, an = put[s["id"]]
+            c.text(px + dx, py + dy, s["name"], 29, INK, 700, anchor=an)
+
+
+CRIME_AXIS = ("crime", 50, 780, (200, 400, 600), "{}", "Violent crimes per 100,000")
+
+
 def energy(data, v) -> Card:
     c = Card(1080, 1350, WHITE)
     y = top(c, "Cheap power doesn’t mean affordable power", 78, INK, 172)
     y = c.para(64, y + 4, f"Louisiana pays {v['LA_P']} per kWh. Hawaii pays {v['P_HI_V']}. But lower-income homes spend "
                f"{v['LA_E']} of income on energy in Louisiana and {v['P_HI_E']} in Hawaii.", 34, 952, INK)
     party_key(c, data, 64, y + 20, 27)
-    x0, x1, y0, y1 = 130, 1016, y + 118, 1100
-    X = lambda p: x0 + (p - 10) / 35 * (x1 - x0)  # noqa: E731
-    Y = lambda p: y1 - (p - 3) / 7.5 * (y1 - y0)  # noqa: E731
-    c.text(64, y0 - 26, "Share of income spent on energy", 27, MUTED)
-    for p in (4, 6, 8, 10):
-        c.rule(x0, Y(p), x1, Y(p), LINE)
-        c.text(x0 - 14, Y(p) + 9, f"{p}%", 27, MUTED, anchor="rs")
-    for p in (10, 20, 30, 40):
-        c.text(X(p), y1 + 40, f"{p}¢", 27, MUTED, anchor="ms")
-    c.text(x1, y1 + 78, "Electricity price per kWh", 27, MUTED, anchor="rs")
-    put = {"HI": (0, -22, "rs"), "LA": (12, -24, "rs"), "ME": (22, 10, "ls"), "CA": (0, 42, "ms"), "WA": (0, 42, "ms")}
-    for s in data["states"]:
-        px, py = X(s["v"]["power"]), Y(s["v"]["energy"])
-        big = s["id"] in ("HI", "LA")
-        pin(c, px, py, 13, hue(data, s)) if big else c.dot(px, py, 11, hue(data, s), WHITE, 1.5)
-        if s["id"] in put:
-            dx, dy, an = put[s["id"]]
-            c.text(px + dx, py + dy, s["name"], 29, INK, 700, anchor=an)
+    scatter(c, data, y + 118, ("power", 10, 45, (10, 20, 30, 40), "{}¢", "Electricity price per kWh"),
+            ("energy", 3, 11.3, (4, 6, 8, 10), "{}%", "Share of income spent on energy"),
+            {"HI": (0, -22, "rs"), "LA": (12, -24, "rs"), "ME": (22, 10, "ls"), "CA": (0, 42, "ms"), "WA": (0, 42, "ms")},
+            ("HI", "LA"))
     foot(c, False, "Households under 80% of area median income, DOE LEAD 2022. Residential prices, EIA 2025.")
     return c
 
@@ -364,24 +373,36 @@ def prison(data, v) -> Card:
     y = top(c, "The states with the highest incarceration rates don’t have less violent crime", 66, INK, 160)
     y = c.para(64, y + 2, f"{v['J_HI']} has {v['J_HI_IN']} residents in prison or jail. {v['J_LO']} has {v['J_LO_IN']}.", 34, 952)
     party_key(c, data, 64, y + 18, 27)
-    x0, x1, y0, y1 = 130, 1016, y + 112, 1100
-    X = lambda p: x0 + (p - 150) / 850 * (x1 - x0)  # noqa: E731
-    Y = lambda p: y1 - (p - 50) / 730 * (y1 - y0)  # noqa: E731
-    c.text(64, y0 - 24, "Violent crimes per 100,000", 27, MUTED)
-    for p in (200, 400, 600):
-        c.rule(x0, Y(p), x1, Y(p), LINE)
-        c.text(x0 - 14, Y(p) + 9, str(p), 27, MUTED, anchor="rs")
-    for p in (200, 400, 600, 800):
-        c.text(X(p), y1 + 40, str(p), 27, MUTED, anchor="ms")
-    c.text(x1, y1 + 78, "People in prison or jail per 100,000", 27, MUTED, anchor="rs")
-    put = {"LA": (46, 48, "rs"), "MA": (-4, 43, "ms"), "AK": (22, 10, "ls"), "NM": (22, 10, "ls"), "MS": (0, 42, "ms"), "ME": (0, 42, "ms")}
-    for s in sorted(data["states"], key=lambda s: s["id"] in ("LA", "MA")):
-        px, py = X(s["v"]["prison"]), Y(s["v"]["crime"])
-        pin(c, px, py, 13, hue(data, s)) if s["id"] in ("LA", "MA") else c.dot(px, py, 11, hue(data, s), WHITE, 1.5)
-        if s["id"] in put:
-            dx, dy, an = put[s["id"]]
-            c.text(px + dx, py + dy, s["name"], 29, INK, 700, anchor=an)
+    scatter(c, data, y + 112, ("prison", 150, 1000, (200, 400, 600, 800), "{}", "People in prison or jail per 100,000"), CRIME_AXIS,
+            {"LA": (46, 48, "rs"), "MA": (-4, 43, "ms"), "AK": (22, 10, "ls"), "NM": (22, 10, "ls"), "MS": (0, 42, "ms"), "ME": (0, 42, "ms")},
+            ("LA", "MA"))
     foot(c, False, f"State prisons and local jails, BJS, 2023–24. FBI estimates, {v['V_Y1']}. This doesn’t show whether one causes the other.")
+    return c
+
+
+def poverty(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, "States with more child poverty tend to have more violent crime", 68, INK, 162)
+    y = c.para(64, y + 2, f"Typical violent crime rate: {v['K_MOST']} in the ten states with the most child poverty, "
+               f"{v['K_LEAST']} in the ten with the least.", 34, 952)
+    party_key(c, data, 64, y + 18, 27)
+    scatter(c, data, y + 112, ("child", 6, 28, (10, 15, 20, 25), "{}%", "Children in poverty"), CRIME_AXIS,
+            {"AK": (24, 10, "ls"), "NM": (-22, 10, "rs"), "LA": (0, 42, "ms"), "MS": (0, 48, "ms"), "NH": (0, 42, "ms"), "ME": (0, 42, "ms")},
+            ("AK", "MS"))
+    foot(c, False, f"Census ACS, {v['ACS']} average. FBI estimates, {v['V_Y1']}. This doesn’t show whether one causes the other.")
+    return c
+
+
+def funding(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, "States with more school funding tend to have less poverty, but not always", 66, INK, 160)
+    y = c.para(64, y + 2, f"School funding for each person under 25: {v['F_LO_V']} in {v['F_LO']}, {v['F_HI_V']} in {v['F_HI']}.", 34, 952)
+    party_key(c, data, 64, y + 18, 27)
+    scatter(c, data, y + 112, ("fund", 5000, 15200, (6000, 8000, 10000, 12000, 14000), "${:,}", "School funding per person under 25"),
+            ("pov", 6, 20, (8, 12, 16, 20), "{}%", "People in poverty"),
+            {"NY": (24, -30, "rs"), "NJ": (24, 42, "rs"), "ID": (0, 48, "ms"), "MS": (0, 42, "ms"), "LA": (22, 10, "ls"), "NH": (22, 10, "ls")},
+            ("NY", "ID"))
+    foot(c, False, f"Public school revenue, NCES, fiscal {v['F_YEAR']}. Census ACS, {v['ACS']} average. This doesn’t show whether one causes the other.")
     return c
 
 
@@ -436,7 +457,7 @@ def state_card(data, s, fmt) -> Card:
     checks(c, data, s, 500, 260, 32, 50, ink)
     c.text(64, 502, "Each mark is a state. Further right is better.", 26, MUTED)
     party_key(c, data, 622, 502, 24, "")
-    strips(c, data, s, 64, 566, 952, [m["key"] for m in data["metrics"] if m["card"]], 63, 25, fmt)
+    strips(c, data, s, 64, 566, 952, [m["key"] for m in data["metrics"] if m["card"]], 70, 27, fmt)
     foot(c, False)
     c.text(1016, 1322, "Check yours", 28, INK, 800, True, "rs")
     return c
@@ -456,7 +477,7 @@ def state_wide(data, s, fmt) -> Card:
     c.text(44, 280, f"{s['n']} of 4", 88, ink, 800, True)
     c.text(44, 322, "basic protections in force", 28, ink)
     checks(c, data, s, 44, 386, 26, 43, ink)
-    strips(c, data, s, 544, 58, 612, ("unins", "child", "rent", "life", "wage", "income"), 81, 27, fmt)
+    strips(c, data, s, 544, 58, 612, ("unins", "child", "life", "wage", "income", "crime"), 81, 27, fmt)
     party_key(c, data, 544, 551, 20, "Each mark is a state")
     c.box(0, 570, 1200, 60, GOLD)
     c.text(44, 609, "Check your state", 27, INK, 800, True)
@@ -476,7 +497,7 @@ def _save_state(job) -> None:
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     cover_wide(data, values).save(out / "cover-wide.png")
-    for i, draw in enumerate((cover, medicaid, wages, children, energy, rent, education, crime, prison), start=1):
+    for i, draw in enumerate((cover, medicaid, wages, children, energy, rent, education, crime, prison, poverty, funding), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
         list(pool.map(_save_state, [(data, s, out) for s in data["states"]], chunksize=5))

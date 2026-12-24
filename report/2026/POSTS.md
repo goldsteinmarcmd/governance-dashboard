@@ -63,15 +63,15 @@ Alt text: Child poverty compared with overall poverty for the eight highest and 
 
 ## 5. Energy: `post-5-energy.png`
 
-> Louisiana has some of the cheapest electricity in the country. Its lower-income households spend 8.5% of their income on energy.
+> Louisiana has some of the cheapest electricity in the country. Its lower-income households spend 8.6% of their income on energy.
 >
-> Hawaii has the most expensive by far. There it's 5.1%.
+> Hawaii has the most expensive by far. There it's 5.5%.
 >
 > The price on the bill isn't the whole story.
 >
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 12.5 cents per kilowatt-hour and spends 8.5%. Hawaii pays 40.4 cents and spends 5.1%. Maine has the heaviest burden at 9.8%.
+Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 12.5 cents per kilowatt-hour and spends 8.6%. Hawaii pays 40.4 cents and spends 5.5%. Maine has the heaviest burden at 10.7%.
 
 ## 6. The exception: `post-6-rent.png`
 
@@ -121,6 +121,32 @@ Alt text: Scatter plot of people in prison or jail per 100,000 residents against
 
 If someone says "of course, they lock people up because there's more crime": that could be part of it, and this chart can't settle it. Federal prisons are not included.
 
+## 10. Child poverty and violent crime: `post-10-poverty.png`
+
+> States with more child poverty tend to have more violent crime.
+>
+> In the ten states where the most children are poor, the typical violent crime rate is 398 per 100,000 people. In the ten where the fewest are, it's 237.
+>
+> There are big exceptions. Mississippi has the most child poverty and less violent crime than the country as a whole.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Scatter plot of child poverty against violent crimes per 100,000 people. Rates tend to rise together, but the points are widely spread. Mississippi has the most child poverty at 26% and a violent crime rate of 227. Alaska has the most violent crime at 729, with 12% of children in poverty.
+
+If someone says "so poverty causes crime": this chart can't show that. The link is moderate, and states differ in many other ways.
+
+## 11. School funding and poverty: `post-11-funding.png`
+
+> New Jersey puts $14,718 into public schools for every person under 25. Idaho puts in $5,817.
+>
+> States with more school funding tend to have less poverty, but not always. New York is close behind New Jersey on funding and has more poverty than most states. Idaho has the least funding and less poverty than most.
+>
+> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+
+Alt text: Scatter plot of public school funding per person under 25 against the share of people in poverty. New Jersey has the most funding at $14,718, with 9.7% in poverty. New York has $14,663 and 14.0%. Idaho has the least at $5,817, with 10.6%. Mississippi has $6,544 and 18.9%.
+
+This is the loosest link in the report, so don't oversell it. It's funding for each person under 25, not for each student, and it isn't adjusted for local prices. Rich states can afford to spend more, so the link could run either way.
+
 ---
 
 ## One state
@@ -139,7 +165,7 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 >
 > - The ten states that didn't expand Medicaid have 28% of the population and 42% of the uninsured.
 > - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
-> - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.5% of income on energy. Hawaii pays 40.4¢ and spends 5.1%.
+> - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.6% of income on energy. Hawaii pays 40.4¢ and spends 5.5%.
 > - Rent goes the other way. In 19 states more than half of renters spend 30% or more of their income on it, and the states with all four protections are slightly worse than those with none.
 >
 > - Violent crime fell in 45 states in 2025. The ten states with the highest incarceration rates have more violent crime than the ten with the lowest: 347 against 210 per 100,000 for the middle state.

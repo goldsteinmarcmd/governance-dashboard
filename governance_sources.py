@@ -12,7 +12,7 @@ ACS_PERIOD = "2020–2024"
 GDP_YEAR = "2025"
 UCR_YEAR = "2025"
 LE_YEAR = "2024"
-NCES_FISCAL_YEAR = os.environ.get("NCES_FISCAL_YEAR", "2022")
+NCES_FISCAL_YEAR = os.environ.get("NCES_FISCAL_YEAR", "2023")
 EPA_AQI_YEAR = os.environ.get("EPA_AQI_YEAR", "2024")
 EIA_ELECTRICITY_YEAR = os.environ.get("EIA_ELECTRICITY_YEAR", "2025")
 PHYSICIANS_YEAR = "2018"
@@ -150,6 +150,8 @@ def _build_legacy_column_renames() -> dict[str, str]:
     for old in ("Life Expectancy (2021)", "Life Expectancy (2022)"):
         for new, sex in zip(LE_COLUMNS, ("", "Male ", "Female ")):
             out[old.replace("(", sex + "(")] = new
+    out["Total Education Funding (2022) (in thousands)"] = EDUCATION_FUNDING_COLUMN
+    out[f"Education funding per capita (2022 NCES $ / ACS {ACS_YEAR} pop under 25)"] = EDUCATION_FUNDING_PER_CAPITA_COLUMN
     out["Violent crime rate per 100,000 (2024)"] = VIOLENT_RATE_COLUMN
     out["Total Violent Crimes (2024)"] = VIOLENT_COUNT_COLUMN
     out["Residential electricity price (EIA 2024, ¢/kWh)"] = EIA_ELECTRICITY_PRICE_COLUMN

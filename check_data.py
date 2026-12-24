@@ -14,6 +14,7 @@ from pathlib import Path
 
 from governance_sources import UCR_YEAR
 from refresh_incarceration import load_incarceration
+from refresh_lead_energy_burden import DEFAULT_CACHE as LEAD_CACHE, load_burden_cache
 from refresh_violent_crime_ucr import load_crime
 
 HERE = Path(__file__).resolve().parent
@@ -54,7 +55,7 @@ def check(rows: list[dict[str, str]]) -> list[str]:
     def col(prefix: str) -> str:
         return next(c for c in cols if c.startswith(prefix))
 
-    prison, crime = load_incarceration(), load_crime()
+    prison, crime, energy = load_incarceration(), load_crime(), load_burden_cache(LEAD_CACHE)
     errors: list[str] = []
     states = [r["State"] for r in rows]
     if len(states) != 50 or len(set(states)) != 50:
@@ -98,6 +99,7 @@ def check(rows: list[dict[str, str]]) -> list[str]:
         count, rate = crime[name][UCR_YEAR]
         same("violent crime count", g("Total Violent"), count, 0)
         same("violent crime rate", g("Violent crime rate"), rate, 0.06)
+        same("energy burden", g("LMI energy burden (LEAD"), energy[name], 0.001)
         adults = g("Population over the age")
         if not g("With an Advanced") < g("With a Bachelor") < g("With a High School") < adults:
             errors.append(f"{st}: education counts are out of order")

@@ -82,7 +82,7 @@ Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise ski
 |---------|--------|--------|
 | `Governor`, `Party`, legislature counts & `Party Control` | `refresh_politics_wiki.py` | Wikipedia (verify with [Open States](https://openstates.org/) / [NGA](https://www.nga.org/governors/)) |
 | `Number of Doctors per 100,000 resident population` | `refresh_physicians_cdc.py` | [CDC NCHS 2018 table](https://www.ncbi.nlm.nih.gov/books/NBK569310/table/ch2.tab16/) |
-| `Total Education Funding (in thousands)` | `refresh_education_nces.py` | NCES NPEFS **TR** (total revenue, stored in thousands); fiscal year via `NCES_FISCAL_YEAR` (default **2022**) |
+| `Total Education Funding (in thousands)` | `refresh_education_nces.py` | NCES NPEFS **TR** (total revenue, stored in thousands); fiscal year via `NCES_FISCAL_YEAR` (default **2023**) |
 | `Sick Leave Policy` | `refresh_sick_leave.py` | Narrative summary (CRS/NCSL-style; verify statutes) |
 | `Sick Leave Mandate (paid)` | `refresh_sick_leave.py` | `Y` / `Partial` / `N` |
 | `Sick Leave Pay Rule` | `refresh_sick_leave.py` | Compensation rule (e.g. regular rate of pay) |
