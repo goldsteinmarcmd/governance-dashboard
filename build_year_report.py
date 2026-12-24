@@ -250,6 +250,12 @@ def facts(data: dict) -> dict[str, str]:
         by_n = [med(key, [s for s in st if s["n"] == n]) for n in range(5)]
         if best(by_n) != by_n[4] or (max if best is min else min)(by_n) != by_n[0]:
             raise SystemExit(f"'The more protections, the better the outcomes' no longer fits {key}; rewrite that headline.")
+    rep, dem = ([s for s in st if s["party"] == p] for p in ("Republican", "Democrat"))
+    if sum(s["n"] for s in dem) / len(dem) <= sum(s["n"] for s in rep) / len(rep):
+        raise SystemExit("'States run by Democrats protect people more' is no longer true; rewrite that headline.")
+    for key, sign in (("unins", -1), ("child", -1), ("life", 1), ("prison", -1)):
+        if sign * med(key, dem) <= sign * med(key, rep):
+            raise SystemExit(f"'States run by Democrats get better results' no longer fits {key}; rewrite that headline.")
     if any(s["p"]["med"] for s in none):
         raise SystemExit("Inconsistent protections count.")
 
