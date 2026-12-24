@@ -339,7 +339,7 @@ OUTCOMES = (
 )
 
 
-def outcome(c: Card, data, x, y, w, h, spec, size, ground, bar=True) -> None:
+def outcome(c: Card, data, x, y, w, h, spec, size, ground) -> None:
     """One small chart: every state as a dot, grouped by how many protections it has. The bar marks the middle state."""
     key, title, way, lo, hi, tick, unit = spec
     c.text(x, y, title, round(size * 1.25), INK, 800, True)
@@ -353,9 +353,8 @@ def outcome(c: Card, data, x, y, w, h, spec, size, ground, bar=True) -> None:
     r = size * 0.31
     for n in range(5):
         group = sorted((s for s in data["states"] if s["n"] == n), key=lambda s: s["v"][key])
-        if bar:
-            mid = Y(median(s["v"][key] for s in group))
-            c.box(X(n) - size * 1.05, mid - size * 0.12, size * 2.1, size * 0.24, INK, size * 0.12)
+        mid = Y(median(s["v"][key] for s in group))
+        c.box(X(n) - size * 1.05, mid - size * 0.12, size * 2.1, size * 0.24, INK, size * 0.12)
         for i, s in enumerate(group):
             c.dot(X(n) + (i % 3 - 1) * size * 0.5, Y(s["v"][key]), r, hue(data, s), ground, 1.2)
         c.text(X(n), y1 + size * 1.35, {0: "None", 4: "All 4"}.get(n, str(n)), size, INK, 700, anchor="ms")
@@ -382,7 +381,7 @@ def outcomes_wide(data, v) -> Card:
     c.text(side, 172, dots, 26, INK, 700)
     party_key(c, data, side + c.width(dots, 26, 700) + 36, 172, 24)
     for i, spec in enumerate(OUTCOMES):
-        outcome(c, data, side + i * 266, 226, 242, 336, spec, 19, WHITE, bar=False)
+        outcome(c, data, side + i * 266, 226, 242, 336, spec, 19, WHITE)
     c.box(0, 570, 1200, 60, GOLD)
     c.text(side, 609, "Check your state", 27, INK, 800, True)
     c.text(1200 - side, 609, SITE, 25, INK, 700, anchor="rs")
