@@ -113,7 +113,7 @@ Or use the **Marp for VS Code** extension for preview.
 ## Site address and analytics
 
 - **Address:** share links, preview images and cards use `REPORT_URL` in `governance_sources.py`. The domain itself is set in the repository under Settings, Pages, and its DNS is at GoDaddy.
-- **Analytics:** `site/analytics.js` sends standard events (page views, sessions, time on page, clicks) to the shared TerryTime collector, only after a visitor accepts. The collector must list `reasonablefuture` in `ALLOWED_SITE_IDS` and the site's address in `ALLOWED_ORIGINS`, or it rejects the events silently. `site/privacy.html` says what is recorded.
+- **Analytics:** `site/analytics.js` sends standard events (page views, sessions, time on page, and every click with its position, for TerryTime's heatmap) to the shared TerryTime collector, only after a visitor accepts. The collector must list `reasonablefuture` in `ALLOWED_SITE_IDS` and the site's address in `ALLOWED_ORIGINS`, or it rejects the events silently. `site/privacy.html` says what is recorded.
 
 ## Longer written vision
 
