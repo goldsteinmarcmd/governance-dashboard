@@ -192,7 +192,7 @@ HOME_HTML = """<!DOCTYPE html>
 <meta property="og:title" content="The more protections a state gives, the better the outcomes are">
 <meta property="og:description" content="How all 50 states compare on health, poverty, wages, crime and more. Read the 2026 report and check your state.">
 <meta property="og:url" content="{SITE_ROOT}">
-<meta property="og:image" content="{SITE_ROOT}2026/cards/protections-dots-wide.png">
+<meta property="og:image" content="{SITE_ROOT}2026/cards/protections-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Four charts titled The more protections a state gives, the better the outcomes are. Each dot is a state, colored by party control and grouped by how many of four protections it has. States with all four have fewer uninsured people, less child poverty, longer lives and fewer people in prison or jail.">
