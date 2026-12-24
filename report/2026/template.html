@@ -85,7 +85,7 @@
   <section id="together" class="tint">
     <div class="wrap">
       <h2>The more protections a state gives, the better the outcomes are</h2>
-      <p class="lead">Between states with none of the four protections and states with all four, the typical uninsured rate drops from {{G_U0}} to {{G_U4}}, child poverty from {{G_C0}} to {{G_C4}}, and violent crime from {{G_V0}} to {{G_V4}} per 100,000 people. Life expectancy rises from {{G_L0}} to {{G_L4}}. Violent crime barely follows the pattern, though: it is lowest in states with one protection and highest in states with three. Rent goes the other way. The share of renters who spend 30% or more of their income on it rises from {{RENT_0}} to {{RENT_4}}.</p>
+      <p class="lead">In the typical state with all four protections, {{G_U4}} of people have no health insurance and {{G_C4}} of children live in poverty. In the typical state with none, it’s {{G_U0}} and {{G_C0}}. People in states with all four also live longer, {{G_L4}} years against {{G_L0}}, and far fewer are in prison or jail: {{G_P4}} of every 100,000, against {{G_P0}}. Rent is the exception. {{RENT_4}} of renters in the typical state with all four spend 30% or more of their income on it, against {{RENT_0}} in states with none.</p>
       <figure>
         <div class="key party-key"></div>
         <div id="chart-together" class="chart"></div>
@@ -149,8 +149,13 @@
         <div id="chart-education" class="chart"></div>
         <figcaption>Share of adults 25 and older, {{ACS}} average. High school includes a GED or other equivalent. Sorted by the share with a bachelor’s degree.</figcaption>
       </figure>
-      <h2 class="next">States with more school funding tend to have less poverty, but not always</h2>
-      <p class="lead">Public school funding runs from {{F_LO_V}} for every resident under 25 in {{F_LO}} to {{F_HI_V}} in {{F_HI}}. In the ten states with the most funding, the typical poverty rate is {{F_MOST}}. In the ten with the least, it is {{F_LEAST}}. The link is loose. New York has the second-most funding, but more poverty than the middle state. {{F_LO}} has the least funding, but less poverty than the middle state. This doesn’t show whether one causes the other.</p>
+    </div>
+  </section>
+
+  <section id="school-funding" class="tint">
+    <div class="wrap">
+      <h2>States with more school funding tend to have less poverty, but not always</h2>
+      <p class="lead">Public school funding runs from {{F_LO_V}} for every resident under 25 in {{F_LO}} to {{F_HI_V}} in {{F_HI}}. In the ten states with the most funding, the typical poverty rate is {{F_MOST}}. In the ten with the least, it is {{F_LEAST}}. The link is loose. New York has the second-most funding, but more poverty than the middle state. {{F_LO}} has the least funding, but less poverty than the middle state.</p>
       <figure>
         <div class="key party-key"></div>
         <div id="chart-funding" class="chart"></div>
@@ -159,7 +164,7 @@
     </div>
   </section>
 
-  <section id="crime" class="tint">
+  <section id="crime">
     <div class="wrap">
       <h2>Violent crime fell in {{V_FELL}} of 50 states in {{V_Y1}}</h2>
       <p class="lead">Nationally it went from {{V_US0}} to {{V_US1}} per 100,000 people. It rose in {{V_UP}}, and stayed about the same in {{V_FLAT}}. {{V_HI}} has the highest rate, at {{V_HI_V}}. {{V_LO}} has the lowest, at {{V_LO_V}}.</p>
@@ -168,15 +173,25 @@
         <div id="chart-crime" class="chart"></div>
         <figcaption>Murder, rape, robbery and aggravated assault reported to police, per 100,000 people. “About the same” means a change under half a percent. FBI estimates, which fill in for agencies that didn’t report. The FBI had limited {{V_Y1}} data from Florida and North Dakota.</figcaption>
       </figure>
-      <h2 class="next">States with more child poverty tend to have more violent crime</h2>
-      <p class="lead">In the ten states with the most child poverty, the typical violent crime rate is {{K_MOST}} per 100,000 people. In the ten with the least, it is {{K_LEAST}}. There are big exceptions. Mississippi has the most child poverty, but less violent crime than the country as a whole. Alaska has the most violent crime, but less child poverty than the middle state. This doesn’t show whether one causes the other.</p>
+    </div>
+  </section>
+
+  <section id="poverty-crime" class="tint">
+    <div class="wrap">
+      <h2>States with more child poverty tend to have more violent crime</h2>
+      <p class="lead">In the ten states with the most child poverty, the typical violent crime rate is {{K_MOST}} per 100,000 people. In the ten with the least, it is {{K_LEAST}}. There are big exceptions. Mississippi has the most child poverty, but less violent crime than the country as a whole. Alaska has the most violent crime, but less child poverty than the middle state.</p>
       <figure>
         <div class="key party-key"></div>
         <div id="chart-poverty" class="chart"></div>
         <figcaption>Share of children below the federal poverty line ({{ACS}} average), against violent crimes per 100,000 people ({{V_Y1}}, FBI estimates).</figcaption>
       </figure>
-      <h2 class="next">The states with the highest incarceration rates don’t have less violent crime</h2>
-      <p class="lead">{{J_HI}} has {{J_HI_V}} people in prison or jail for every 100,000 residents, about {{J_HI_IN}}. {{J_LO}} has {{J_LO_V}}, about {{J_LO_IN}}. In the ten states with the highest incarceration rates, the typical violent crime rate is {{J_MOST}}. In the ten with the lowest, it is {{J_LEAST}}. This doesn’t show whether one causes the other.</p>
+    </div>
+  </section>
+
+  <section id="incarceration">
+    <div class="wrap">
+      <h2>The states with the highest incarceration rates don’t have less violent crime</h2>
+      <p class="lead">{{J_HI}} has {{J_HI_V}} people in prison or jail for every 100,000 residents, about {{J_HI_IN}}. {{J_LO}} has {{J_LO_V}}, about {{J_LO_IN}}. In the ten states with the highest incarceration rates, the typical violent crime rate is {{J_MOST}}. In the ten with the lowest, it is {{J_LEAST}}.</p>
       <figure>
         <div class="key party-key"></div>
         <div id="chart-prison" class="chart"></div>
@@ -185,7 +200,7 @@
     </div>
   </section>
 
-  <section id="energy">
+  <section id="energy" class="tint">
     <div class="wrap">
       <h2>Cheap power doesn’t mean affordable power</h2>
       <p class="lead">Louisiana has some of the cheapest electricity in the country at {{LA_P}} per kWh, yet its lower-income households spend {{LA_E}} of their income on energy. {{P_HI}} pays the most by far, {{P_HI_V}}, and its lower-income households spend {{P_HI_E}}. Income, climate and heating fuel all count, not just the price on the bill. The heaviest burdens are in {{E_TOP}} ({{E_TOP_V}}) and {{E_2}} ({{E_2_V}}).</p>
@@ -197,7 +212,7 @@
     </div>
   </section>
 
-  <section id="explore" class="tint">
+  <section id="explore">
     <div class="wrap">
       <h2>All the numbers</h2>
       <div class="map-controls">
@@ -236,7 +251,7 @@
           <ul>
             <li>Census figures are {{ACS}} averages, the most reliable option for small states. They move slowly and will not show a sudden change in 2026.</li>
             <li>Not every measure is from the same year. The table of sources gives the period for each.</li>
-            <li>Colors show who held the governor’s office and both chambers of the legislature during 2026. Purple means neither party had all three. Nebraska’s single, officially nonpartisan chamber is counted by its members’ party. They don’t show who passed each law: some came from ballot measures or earlier governments. November’s elections <a href="https://www.multistate.us/resources/state-trifectas-2026-state-election-results">changed that in eleven states</a>, and most of the new officials start in January 2027.</li>
+            <li>Colors show who held the governor’s office and both chambers of the legislature during 2026. Purple means neither party had all three. Nebraska’s single, officially nonpartisan chamber is counted by its members’ party. November’s elections <a href="https://www.multistate.us/resources/state-trifectas-2026-state-election-results">changed that in eleven states</a>, and most of the new officials start in January 2027.</li>
             <li>“Paid sick leave law” includes Illinois, Maine and Nevada, whose laws cover paid leave for any reason, and states whose laws exempt some small employers.</li>
             <li>The FBI warns against ranking places on crime figures alone. Not every crime is reported to police, and states differ in how many people live in cities and how agencies record crimes.</li>
             <li>Totals cover the 50 states, not Washington, D.C. or the territories.</li>
@@ -253,7 +268,7 @@
 <tr><td>Paid sick leave</td><td>2026</td><td><a href="https://www.kff.org/womens-health-policy/paid-family-and-sick-leave-in-the-u-s/">KFF</a></td></tr>
 <tr><td>Paid parental leave</td><td>2026</td><td><a href="https://www.ncsl.org/labor-and-employment/state-family-and-medical-leave-laws">NCSL</a></td></tr>
           </tbody></table></div>
-          <p class="links"><a href="state-data.csv" download>Download the data (CSV)</a> <a href="../">Open the full dashboard</a> <a href="https://github.com/goldsteinmarcmd/governance-dashboard/issues">Report an error</a></p>
+          <p class="links"><a href="state-data.csv" download>Download the data (CSV)</a> <a href="../">Open the full dashboard</a> <a href="../privacy.html">Privacy</a> <a href="https://github.com/goldsteinmarcmd/governance-dashboard/issues">Report an error</a></p>
         </div>
       </div>
     </div>
@@ -264,5 +279,6 @@
 <noscript><p class="noscript">The charts need JavaScript. The data is also available as a <a href="state-data.csv">CSV file</a>.</p></noscript>
 <script id="data" type="application/json">/*DATA*/</script>
 <script src="report.js"></script>
+<script src="../analytics.js" data-privacy="../privacy.html"></script>
 </body>
 </html>

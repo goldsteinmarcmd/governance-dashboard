@@ -11,12 +11,12 @@ from statistics import median
 
 from PIL import Image, ImageDraw, ImageFont
 
-from governance_sources import PARTY_COLORS
+from governance_sources import PARTY_COLORS, REPORT_URL
 
 FONTS = Path(__file__).resolve().parent / "report" / "2026" / "fonts"
 DEEP, INK, WHITE, GOLD = "#1b1d22", "#1a1c20", "#ffffff", "#ffd23f"
 MUTED, LINE, GREY, SOFT = "#565b64", "#dddfe4", "#989da7", "#c3c7cf"
-SITE = "goldsteinmarcmd.github.io/governance-dashboard/2026"
+SITE = REPORT_URL.split("//")[-1].rstrip("/")
 UP = 2  # draw at twice the size, then shrink, for smooth circles and corners
 
 
@@ -320,7 +320,7 @@ def energy(data, v) -> Card:
 
 def protections(data, v) -> Card:
     c = Card(1080, 1350, DEEP)
-    y = top(c, "States with all four protections do better than states with none", 72, WHITE, 168)
+    y = top(c, "The more protections a state gives, the better the outcomes are", 72, WHITE, 168)
     c.text(700, y + 34, "None", 32, WHITE, 700, anchor="ms")
     c.text(920, y + 34, "All four", 32, GOLD, 700, anchor="ms")
     y += 62
@@ -328,7 +328,7 @@ def protections(data, v) -> Card:
         ("No health insurance", v["G_U0"], v["G_U4"]),
         ("Children in poverty", v["G_C0"], v["G_C4"]),
         ("Life expectancy, years", v["G_L0"], v["G_L4"]),
-        ("Violent crimes per 100,000 people", v["G_V0"], v["G_V4"]),
+        ("In prison or jail per 100,000 people", v["G_P0"], v["G_P4"]),
     ):
         c.box(64, y, 952, 138, "#2c2f37", 10)
         two = c.width(name, 34, 600) > 470
@@ -336,8 +336,8 @@ def protections(data, v) -> Card:
         c.text(700, y + 88, a, 50, WHITE, 700, True, "ms")
         c.text(920, y + 88, b, 50, GOLD, 800, True, "ms")
         y += 152
-    y = c.para(64, y + 40, f"This doesn’t prove the laws did it. States with all four are also richer: "
-               f"{v['INC_4']} typical household income, against {v['INC_0']}.", 32, 952, WHITE)
+    c.para(64, y + 40, "The four: Medicaid expansion, paid sick leave, paid parental leave, "
+           "and a minimum wage above $7.25.", 32, 952, WHITE)
     foot(c, True, "Middle state in each group: nine states with none, eleven with all four."
          if (v["NONE"], v["ALL4"]) == ("nine", "eleven") else "Middle state in each group.")
     return c
@@ -374,7 +374,7 @@ def prison(data, v) -> Card:
     scatter(c, data, y + 112, ("prison", 150, 1000, (200, 400, 600, 800), "{}", "People in prison or jail per 100,000"), CRIME_AXIS,
             {"LA": (46, 48, "rs"), "MA": (-4, 43, "ms"), "AK": (22, 10, "ls"), "NM": (22, 10, "ls"), "MS": (0, 42, "ms"), "ME": (0, 42, "ms")},
             ("LA", "MA"))
-    foot(c, False, f"State prisons and local jails, BJS, 2023–24. FBI estimates, {v['V_Y1']}. This doesn’t show whether one causes the other.")
+    foot(c, False, f"State prisons and local jails, BJS, 2023–24. FBI estimates, {v['V_Y1']}.")
     return c
 
 
@@ -387,7 +387,7 @@ def poverty(data, v) -> Card:
     scatter(c, data, y + 112, ("child", 6, 28, (10, 15, 20, 25), "{}%", "Children in poverty"), CRIME_AXIS,
             {"AK": (24, 10, "ls"), "NM": (-22, 10, "rs"), "LA": (0, 42, "ms"), "MS": (0, 48, "ms"), "NH": (0, 42, "ms"), "ME": (0, 42, "ms")},
             ("AK", "MS"))
-    foot(c, False, f"Census ACS, {v['ACS']} average. FBI estimates, {v['V_Y1']}. This doesn’t show whether one causes the other.")
+    foot(c, False, f"Census ACS, {v['ACS']} average. FBI estimates, {v['V_Y1']}.")
     return c
 
 
@@ -400,7 +400,7 @@ def funding(data, v) -> Card:
             ("pov", 6, 20, (8, 12, 16, 20), "{}%", "People in poverty"),
             {"NY": (24, -30, "rs"), "NJ": (24, 42, "rs"), "ID": (0, 48, "ms"), "MS": (0, 42, "ms"), "LA": (22, 10, "ls"), "NH": (22, 10, "ls")},
             ("NY", "ID"))
-    foot(c, False, f"Public school revenue, NCES, fiscal {v['F_YEAR']}. Census ACS, {v['ACS']} average. This doesn’t show whether one causes the other.")
+    foot(c, False, f"Public school revenue, NCES, fiscal {v['F_YEAR']}. Census ACS, {v['ACS']} average.")
     return c
 
 

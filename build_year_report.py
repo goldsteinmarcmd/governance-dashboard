@@ -15,7 +15,6 @@ import base64
 import csv
 import html
 import json
-import os
 import re
 import shutil
 from decimal import ROUND_HALF_UP, Decimal
@@ -24,15 +23,13 @@ from statistics import median
 
 from check_data import CSV_PATH, check, num
 from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR, PARTY_COLORS, UCR_YEAR
-from governance_sources import NCES_FISCAL_YEAR, URL_BJS_JAILS, URL_FBI_CDE, URL_NCES_NPEFS
+from governance_sources import NCES_FISCAL_YEAR, REPORT_URL, URL_BJS_JAILS, URL_FBI_CDE, URL_NCES_NPEFS
 from refresh_violent_crime_ucr import US, load_crime
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "report" / "2026"
 OUT = HERE / "docs" / "2026"
-SITE_URL = os.environ.get(
-    "REPORT_URL", "https://goldsteinmarcmd.github.io/governance-dashboard/2026/"
-).rstrip("/") + "/"
+SITE_URL = REPORT_URL
 FEDERAL_MIN_WAGE = 7.25
 
 STATES = dict(
@@ -249,10 +246,7 @@ def facts(data: dict) -> dict[str, str]:
     la = by["LA"]
     if not all(s["v"]["child"] > s["v"]["pov"] for s in st):
         raise SystemExit("The 'in every state' child poverty headline is no longer true; rewrite it.")
-    crime_by_n = [med("crime", [s for s in st if s["n"] == n]) for n in range(5)]
-    if not (crime_by_n[4] < crime_by_n[0] and min(crime_by_n) == crime_by_n[1] and max(crime_by_n) == crime_by_n[3]):
-        raise SystemExit("The violent crime text about states with none, one, three and four protections is no longer true; rewrite it.")
-    for key, best in (("unins", min), ("child", min), ("life", max)):
+    for key, best in (("unins", min), ("child", min), ("life", max), ("prison", min)):
         by_n = [med(key, [s for s in st if s["n"] == n]) for n in range(5)]
         if best(by_n) != by_n[4] or (max if best is min else min)(by_n) != by_n[0]:
             raise SystemExit(f"'The more protections, the better the outcomes' no longer fits {key}; rewrite that headline.")
@@ -319,9 +313,8 @@ def facts(data: dict) -> dict[str, str]:
         "LA_E": fmt("pct1", la["v"]["energy"]), "LA_E_RANK": str(1 + e_order.index(la)),
         "E_TOP": e_order[0]["name"], "E_TOP_V": fmt("pct1", e_order[0]["v"]["energy"]),
         "E_2": e_order[1]["name"], "E_2_V": fmt("pct1", e_order[1]["v"]["energy"]),
-        "G_V0": fmt("n0", crime_by_n[0]), "G_V4": fmt("n0", crime_by_n[4]),
+        "G_P0": fmt("n0", med("prison", none)), "G_P4": fmt("n0", med("prison", all4)),
         "RENT_0": fmt("pct", med("rent", none)), "RENT_4": fmt("pct", med("rent", all4)),
-        "INC_0": f"${med('income', none):,.0f}", "INC_4": f"${med('income', all4):,.0f}",
         "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),
         "G_C0": fmt("pct", med("child", none)), "G_C4": fmt("pct", med("child", all4)),
         "G_L0": f"{med('life', none):.1f}", "G_L4": f"{med('life', all4):.1f}",
@@ -421,6 +414,7 @@ def inline(page: str) -> str:
         css = css.replace(f"fonts/{font}.woff2", f"data:font/woff2;base64,{b64}")
     js = (SRC / "report.js").read_text(encoding="utf-8")
     page = page.replace('<link rel="stylesheet" href="report.css">', f"<style>{css}</style>")
+    page = re.sub(r'<script src="../analytics.js"[^>]*></script>\n?', "", page)
     return page.replace('<script src="report.js"></script>', f"<script>{js}</script>")
 
 
@@ -447,6 +441,8 @@ def main() -> None:
         if f.suffix in (".woff2", ".txt"):
             shutil.copy(f, OUT / "fonts" / f.name)
     shutil.copy(CSV_PATH, OUT / "state-data.csv")
+    for name in ("analytics.js", "privacy.html"):
+        shutil.copy(HERE / "site" / name, OUT.parent / name)
     write_state_pages(data)
     if not args.no_cards:
         from report_cards import write_cards

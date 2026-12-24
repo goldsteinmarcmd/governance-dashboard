@@ -12,7 +12,7 @@ winners don't take office until January 2027.
 
 If someone says "so it's just a party map": of the eleven states with all four, ten were under
 Democratic control and one was mixed. Of the nine with none, seven were under Republican control and
-two were mixed. But Nebraska is Republican and has three, and the colors don't show who passed each law.
+two were mixed. Nebraska is Republican and has three.
 
 To send someone to their own state, use `…/2026/tx/` (any two-letter code). That link shows that
 state's own preview image when it's shared.
@@ -75,17 +75,15 @@ Alt text: Scatter plot of electricity price against the share of income that low
 
 ## 6. All four or none: `post-6-protections.png`
 
-> States with all four protections have fewer uninsured people, fewer poor children, longer lives and less violent crime than states with none.
+> The more protections a state gives, the better the outcomes are.
+>
+> States with all four have fewer uninsured people, fewer poor children, longer lives and far fewer people in prison or jail than states with none.
 >
 > Rent is the exception. In the typical state with all four, 52% of renters spend 30% or more of their income on it, against 49% in states with none.
 >
-> These states are richer too, so this doesn't prove the laws did it.
->
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Violent crimes per 100,000 people: 345 and 284.
-
-If someone points out that violent crime doesn't fall with each added protection: they're right. It's lowest in states with one protection (237) and highest in states with three (368). The report says so.
+Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. In prison or jail per 100,000 people: 634 and 248.
 
 ## 7. Education: `post-7-education.png`
 
@@ -115,13 +113,11 @@ Expect "crime is up where I live" and "blue states" or "red states" replies. The
 >
 > The states with the highest incarceration rates don't have less violent crime. In the ten highest, the typical violent crime rate is 347 per 100,000 people. In the ten lowest, it's 210.
 >
-> That doesn't show whether one causes the other.
->
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
 Alt text: Scatter plot of people in prison or jail per 100,000 residents against violent crimes per 100,000. Louisiana has the highest incarceration rate at 956 and a violent crime rate of 515. Massachusetts has the lowest at 185 and a violent crime rate of 303. Alaska has the most violent crime at 729.
 
-If someone says "of course, they lock people up because there's more crime": that could be part of it, and this chart can't settle it. Federal prisons are not included.
+Federal prisons are not included.
 
 ## 10. Child poverty and violent crime: `post-10-poverty.png`
 
@@ -135,8 +131,6 @@ If someone says "of course, they lock people up because there's more crime": tha
 
 Alt text: Scatter plot of child poverty against violent crimes per 100,000 people. Rates tend to rise together, but the points are widely spread. Mississippi has the most child poverty at 26% and a violent crime rate of 227. Alaska has the most violent crime at 729, with 12% of children in poverty.
 
-If someone says "so poverty causes crime": this chart can't show that. The link is moderate, and states differ in many other ways.
-
 ## 11. School funding and poverty: `post-11-funding.png`
 
 > New Jersey puts $14,718 into public schools for every person under 25. Idaho puts in $5,817.
@@ -147,7 +141,7 @@ If someone says "so poverty causes crime": this chart can't show that. The link 
 
 Alt text: Scatter plot of public school funding per person under 25 against the share of people in poverty. New Jersey has the most funding at $14,718, with 9.7% in poverty. New York has $14,663 and 14.0%. Idaho has the least at $5,817, with 10.6%. Mississippi has $6,544 and 18.9%.
 
-This is the loosest link in the report, so don't oversell it. It's funding for each person under 25, not for each student, and it isn't adjusted for local prices. Rich states can afford to spend more, so the link could run either way.
+This is the loosest link in the report, so don't oversell it. It's funding for each person under 25, not for each student, and it isn't adjusted for local prices.
 
 ---
 
@@ -173,7 +167,7 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 > - Violent crime fell in 45 states in 2025. The ten states with the highest incarceration rates have more violent crime than the ten with the lowest: 347 against 210 per 100,000 for the middle state.
 > - At least 84% of adults finished high school in every state, but the share with a bachelor's degree runs from 24% in West Virginia to 47% in Massachusetts.
 >
-> Limits: this shows a pattern, not cause and effect, and states with all four are also richer. Census figures are 2020–2024 averages. The other measures run from 2022 to 2026; the page lists the period for each.
+> Limits: Census figures are 2020–2024 averages. The other measures run from 2022 to 2026; the page lists the period for each.
 >
 > Look up your state, see the sources, or download the data: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 >

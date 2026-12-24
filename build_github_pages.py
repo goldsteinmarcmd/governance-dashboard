@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -275,9 +276,11 @@ INDEX_HTML = """<!DOCTYPE html>
 
   <footer class="site-footer">
     <p>Static GitHub Pages build of the governance panel. For filters, policy-vs-outcomes, and the full column set, run the Streamlit app locally: <code>streamlit run app.py</code></p>
+    <p><a href="privacy.html">Privacy</a></p>
   </footer>
 
   <script src="assets/app.js"></script>
+  <script src="analytics.js" data-privacy="privacy.html"></script>
 </body>
 </html>
 """
@@ -741,6 +744,8 @@ def write_site(payload: dict) -> None:
     (OUT_DIR / "index.html").write_text(INDEX_HTML, encoding="utf-8")
     (assets / "styles.css").write_text(STYLES_CSS, encoding="utf-8")
     (assets / "app.js").write_text(APP_JS, encoding="utf-8")
+    for name in ("analytics.js", "privacy.html"):
+        shutil.copy(Path(__file__).resolve().parent / "site" / name, OUT_DIR / name)
     (data_dir / "panel.json").write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
