@@ -10,10 +10,10 @@
 <meta property="og:title" content="Where you live still decides what you can count on">
 <meta property="og:description" content="Four basic protections, 50 states, end of 2026. {{ALL4_CAP}} states have all four. {{NONE_CAP}} have none. Check yours.">
 <meta property="og:url" content="{SITE_URL}">
-<meta property="og:image" content="{SITE_URL}cards/cover-wide.png">
+<meta property="og:image" content="{SITE_URL}cards/protections-wide.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tile map of the 50 states, red for Republican, blue for Democrat and purple for mixed control. Dots on each tile show how many of four basic protections are in force at the end of 2026.">
+<meta property="og:image:alt" content="Four charts titled The more protections a state gives, the better the outcomes are. Each dot is a state, colored by party control and grouped by how many of four protections it has. States with all four have fewer uninsured people, less child poverty, longer lives and fewer people in prison or jail.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="report.css">
 </head>
@@ -85,7 +85,7 @@
   <section id="together" class="tint">
     <div class="wrap">
       <h2>The more protections a state gives, the better the outcomes are</h2>
-      <p class="lead">In the typical state with all four protections, {{G_U4}} of people have no health insurance and {{G_C4}} of children live in poverty. In the typical state with none, it’s {{G_U0}} and {{G_C0}}. People in states with all four also live longer, {{G_L4}} years against {{G_L0}}, and far fewer are in prison or jail: {{G_P4}} of every 100,000, against {{G_P0}}. Rent is the exception. {{RENT_4}} of renters in the typical state with all four spend 30% or more of their income on it, against {{RENT_0}} in states with none.</p>
+      <p class="lead">The four protections are Medicaid expansion (health coverage for more low-income adults), a paid sick leave law, paid leave for new parents, and a minimum wage above the federal $7.25 an hour. In the typical state with all four, {{G_U4}} of people have no health insurance, against {{G_U0}} in the typical state with none. Child poverty is {{G_C4}}, against {{G_C0}}. Life expectancy is {{G_L4}} years, against {{G_L0}}. And {{G_P4}} of every 100,000 people are in prison or jail, less than half the {{G_P0}} in the typical state with none.</p>
       <figure>
         <div class="key party-key"></div>
         <div id="chart-together" class="chart"></div>
@@ -245,7 +245,6 @@
             <li><strong>Energy costs.</strong> We were understating the share of income spent on energy in every state, by 0.1 to 0.9 points. Homes with no energy bill on record were still counting toward income. We now use the Energy Department’s own method.</li>
             <li><strong>Minimum wage.</strong> Mid-year raises in Alaska, Oregon and Florida were missing. New York now shows its general statewide rate, $16.00, rather than the New York City rate.</li>
             <li><strong>Violent crime.</strong> We were using 2024 rates copied from Wikipedia. We now use the FBI’s own file, for 2025.</li>
-            <li><strong>Rent.</strong> We were counting renters whose costs Census could not calculate, which made rent burden look lower than it is. We now leave them out, as Census does.</li>
           </ul>
           <h3>Read these numbers with care</h3>
           <ul>
@@ -268,7 +267,7 @@
 <tr><td>Paid sick leave</td><td>2026</td><td><a href="https://www.kff.org/womens-health-policy/paid-family-and-sick-leave-in-the-u-s/">KFF</a></td></tr>
 <tr><td>Paid parental leave</td><td>2026</td><td><a href="https://www.ncsl.org/labor-and-employment/state-family-and-medical-leave-laws">NCSL</a></td></tr>
           </tbody></table></div>
-          <p class="links"><a href="state-data.csv" download>Download the data (CSV)</a> <a href="../">Open the full dashboard</a> <a href="../privacy.html">Privacy</a> <a href="https://github.com/goldsteinmarcmd/governance-dashboard/issues">Report an error</a></p>
+          <p class="links"><a data-analytics-label="download-csv" href="state-data.csv" download>Download the data (CSV)</a> <a data-analytics-label="open-dashboard" href="../">Open the full dashboard</a> <a href="../privacy.html">Privacy</a> <a href="https://github.com/goldsteinmarcmd/governance-dashboard/issues">Report an error</a></p>
         </div>
       </div>
     </div>

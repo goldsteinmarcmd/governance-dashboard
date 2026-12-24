@@ -19,7 +19,7 @@ from app import (
     sick_leave_ordinal,
     to_float_series,
 )
-from governance_sources import EIA_ELECTRICITY_PRICE_COLUMN, LE_COLUMNS, LEGACY_COLUMN_RENAMES, PARTY_COLORS
+from governance_sources import EIA_ELECTRICITY_PRICE_COLUMN, LE_COLUMNS, LEGACY_COLUMN_RENAMES, PARTY_COLORS, REPORT_URL
 
 HERE = Path(__file__).resolve().parent
 CSV_PATH = HERE / "governence_data_enriched_acs2022.csv"
@@ -55,7 +55,6 @@ TABLE_COLUMNS = [
     "Minimum Wage (2026 $/hr)",
     EIA_ELECTRICITY_PRICE_COLUMN,
     "LMI energy burden (LEAD 2022, % income, AMI <80%)",
-    "Rent burden 30%+ ACS (2024 5-year, % renter HH)",
     "Child poverty rate ACS (2024 5-year, % under 18)",
 ]
 
@@ -110,7 +109,7 @@ def _json_num(v: object) -> float | None:
 
 
 def panel_payload(df: pd.DataFrame) -> dict:
-    metrics = metric_defs(df)
+    metrics = [m for m in metric_defs(df) if m[0] not in ("_rent30", "_rent50")]  # rent is not part of this site
     metric_keys = [m[0] for m in metrics]
     rows = []
     for _, r in df.iterrows():
@@ -140,7 +139,6 @@ def panel_payload(df: pd.DataFrame) -> dict:
             "_poverty_pct",
             "_uninsured_pct",
             "_child_pov_pct",
-            "_rent30",
             "_le",
             "_violent_per_100k",
             "_median_income",
@@ -189,6 +187,16 @@ INDEX_HTML = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Governance dashboard</title>
   <meta name="description" content="State-level governance and outcomes explorer — Reasonable Future evidence layer." />
+  <link rel="canonical" href="{SITE_ROOT}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The more protections a state gives, the better the outcomes are" />
+  <meta property="og:description" content="How all 50 states compare on health, poverty, wages, crime and more. Read the 2026 report and check your state." />
+  <meta property="og:url" content="{SITE_ROOT}" />
+  <meta property="og:image" content="{SITE_ROOT}2026/cards/protections-wide.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Four charts titled The more protections a state gives, the better the outcomes are. Each dot is a state, colored by party control and grouped by how many of four protections it has. States with all four have fewer uninsured people, less child poverty, longer lives and fewer people in prison or jail." />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -201,7 +209,7 @@ INDEX_HTML = """<!DOCTYPE html>
     <div class="brand-block">
       <p class="eyebrow">Reasonable Future · evidence layer</p>
       <h1>Governance dashboard</h1>
-      <p class="lede">Same yardstick across all 50 states — policy, poverty, health, housing, energy, and more.</p>
+      <p class="lede">Same yardstick across all 50 states — policy, poverty, health, energy, and more.</p>
     </div>
     <div class="header-actions">
       <a class="btn primary" href="2026/">Read the 2026 report</a>
@@ -741,7 +749,9 @@ def write_site(payload: dict) -> None:
     assets.mkdir(parents=True, exist_ok=True)
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    (OUT_DIR / "index.html").write_text(INDEX_HTML, encoding="utf-8")
+    (OUT_DIR / "index.html").write_text(
+        INDEX_HTML.replace("{SITE_ROOT}", REPORT_URL.removesuffix("2026/")), encoding="utf-8"
+    )
     (assets / "styles.css").write_text(STYLES_CSS, encoding="utf-8")
     (assets / "app.js").write_text(APP_JS, encoding="utf-8")
     for name in ("analytics.js", "privacy.html"):

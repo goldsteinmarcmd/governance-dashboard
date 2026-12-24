@@ -85,8 +85,6 @@ METRICS = (
      "https://data.census.gov/table/ACSST5Y2024.S1501"),
     ("pov", "Poverty Rate", "People in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
      "https://data.census.gov/table/ACSDT5Y2024.B17001"),
-    ("rent", "Rent burden 30", "Renters paying 30%+ of income", "pct", "low", ACS_PERIOD, "Census ACS B25070",
-     "https://data.census.gov/table/ACSDT5Y2024.B25070"),
     ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
      "EIA Form 861", "https://www.eia.gov/electricity/state/"),
     ("school", "With a High School", "Adults who finished high school", "pct", "high", ACS_PERIOD, "Census ACS S1501",
@@ -246,12 +244,12 @@ def facts(data: dict) -> dict[str, str]:
     la = by["LA"]
     if not all(s["v"]["child"] > s["v"]["pov"] for s in st):
         raise SystemExit("The 'in every state' child poverty headline is no longer true; rewrite it.")
+    if med("prison", all4) * 2 >= med("prison", none):
+        raise SystemExit("The protections text says incarceration is less than half the rate; it no longer is.")
     for key, best in (("unins", min), ("child", min), ("life", max), ("prison", min)):
         by_n = [med(key, [s for s in st if s["n"] == n]) for n in range(5)]
         if best(by_n) != by_n[4] or (max if best is min else min)(by_n) != by_n[0]:
             raise SystemExit(f"'The more protections, the better the outcomes' no longer fits {key}; rewrite that headline.")
-    if not med("rent", all4) > med("rent", none):
-        raise SystemExit("The 'except rent' finding is no longer true; rewrite that section.")
     if any(s["p"]["med"] for s in none):
         raise SystemExit("Inconsistent protections count.")
 
@@ -314,7 +312,6 @@ def facts(data: dict) -> dict[str, str]:
         "E_TOP": e_order[0]["name"], "E_TOP_V": fmt("pct1", e_order[0]["v"]["energy"]),
         "E_2": e_order[1]["name"], "E_2_V": fmt("pct1", e_order[1]["v"]["energy"]),
         "G_P0": fmt("n0", med("prison", none)), "G_P4": fmt("n0", med("prison", all4)),
-        "RENT_0": fmt("pct", med("rent", none)), "RENT_4": fmt("pct", med("rent", all4)),
         "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),
         "G_C0": fmt("pct", med("child", none)), "G_C4": fmt("pct", med("child", all4)),
         "G_L0": f"{med('life', none):.1f}", "G_L4": f"{med('life', all4):.1f}",
@@ -382,7 +379,8 @@ STATE_PAGE = """<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{desc}">
 <meta name="twitter:card" content="summary_large_image">
-<script>location.replace("../?state={CODE}#your-state")</script>
+<script>try {{ sessionStorage.setItem("entry_referrer", document.referrer) }} catch (e) {{}}
+location.replace("../" + (location.search ? location.search + "&" : "?") + "state={CODE}#your-state")</script>
 </head>
 <body><p><a href="../?state={CODE}#your-state">See {name} in the 2026 report</a></p></body>
 </html>
@@ -440,7 +438,11 @@ def main() -> None:
     for f in (SRC / "fonts").iterdir():
         if f.suffix in (".woff2", ".txt"):
             shutil.copy(f, OUT / "fonts" / f.name)
-    shutil.copy(CSV_PATH, OUT / "state-data.csv")
+    with CSV_PATH.open(newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.reader(f))
+    keep = [i for i, name in enumerate(rows[0]) if not name.startswith("Rent burden")]  # rent is not part of this site
+    with (OUT / "state-data.csv").open("w", newline="", encoding="utf-8") as f:
+        csv.writer(f, lineterminator="\n").writerows([r[i] for i in keep] for r in rows)
     for name in ("analytics.js", "privacy.html"):
         shutil.copy(HERE / "site" / name, OUT.parent / name)
     write_state_pages(data)

@@ -1,6 +1,6 @@
 # Posts for the 2026 report
 
-Link: **https://goldsteinmarcmd.github.io/governance-dashboard/2026/**
+Link: **https://reasonablefuture.org/2026/**
 
 The images are built into `docs/2026/cards/` and are live at `…/2026/cards/<name>.png`.
 Don't post until the page is live, or the link and its preview image will be broken.
@@ -25,7 +25,7 @@ state's own preview image when it's shared.
 >
 > Eleven states do all four. Nine do none.
 >
-> Look up yours: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> Look up yours: https://reasonablefuture.org/2026/
 
 Alt text: Tile map of the 50 states, red for Republican, blue for Democrat and purple for mixed control in 2026. Dots show how many of four protections are in force. Eleven states have all four: California, Colorado, Connecticut, Maine, Massachusetts, Minnesota, New Jersey, New York, Oregon, Rhode Island and Washington. Nine have none: Alabama, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin and Wyoming.
 
@@ -35,7 +35,7 @@ Alt text: Tile map of the 50 states, red for Republican, blue for Democrat and p
 >
 > In Texas, 17.1% of people have no health insurance. In Massachusetts, 2.6%.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Dot plot of uninsured rates. The middle state among the ten that did not expand Medicaid is at 10.5%, against 6.5% among the 40 that did. Texas is highest at 17.1%, Massachusetts lowest at 2.6%.
 
@@ -47,7 +47,7 @@ If someone replies "what about Wisconsin?": they have a point. Wisconsin didn't 
 >
 > 38% of the population lives in those states.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: The 50 states grouped by minimum wage on December 31, 2026. Twenty are at $7.25. Eighteen are at $15 or more. Washington is highest at $17.13.
 
@@ -57,7 +57,7 @@ Alt text: The 50 states grouped by minimum wage on December 31, 2026. Twenty are
 >
 > Mississippi: 1 in 4. New Hampshire: 1 in 13.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Child poverty compared with overall poverty for the eight highest and four lowest states. Mississippi is highest at 26%, New Hampshire lowest at 8%. The child rate is higher than the overall rate in every state.
 
@@ -69,7 +69,7 @@ Alt text: Child poverty compared with overall poverty for the eight highest and 
 >
 > The price on the bill isn't the whole story.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 12.5 cents per kilowatt-hour and spends 8.6%. Hawaii pays 40.4 cents and spends 5.5%. Maine has the heaviest burden at 10.7%.
 
@@ -79,9 +79,9 @@ Alt text: Scatter plot of electricity price against the share of income that low
 >
 > States with all four have fewer uninsured people, fewer poor children, longer lives and far fewer people in prison or jail than states with none.
 >
-> Rent is the exception. In the typical state with all four, 52% of renters spend 30% or more of their income on it, against 49% in states with none.
+> The four: Medicaid expansion, paid sick leave, paid parental leave and a minimum wage above $7.25.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. In prison or jail per 100,000 people: 634 and 248.
 
@@ -91,7 +91,7 @@ Alt text: Table comparing the middle state with none of the four protections and
 >
 > College is where states split. In Massachusetts 47% of adults have a bachelor's degree. In West Virginia, 24%.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Share of adults with a bachelor's degree and share who finished high school, for the six highest and six lowest states. Massachusetts is highest for bachelor's degrees at 47%, West Virginia lowest at 24%. High school completion is between 84% and 95% in every state.
 
@@ -101,7 +101,7 @@ Alt text: Share of adults with a bachelor's degree and share who finished high s
 >
 > Nationally it went from 363 to 328 per 100,000 people. It rose in New Hampshire and Utah, and barely moved in Alaska, Mississippi and Nebraska.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Violent crimes per 100,000 people in 2024 and 2025 for the eight highest and four lowest states. Alaska is highest at 729, then New Mexico at 622. Maine is lowest at 93.
 
@@ -113,7 +113,7 @@ Expect "crime is up where I live" and "blue states" or "red states" replies. The
 >
 > The states with the highest incarceration rates don't have less violent crime. In the ten highest, the typical violent crime rate is 347 per 100,000 people. In the ten lowest, it's 210.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Scatter plot of people in prison or jail per 100,000 residents against violent crimes per 100,000. Louisiana has the highest incarceration rate at 956 and a violent crime rate of 515. Massachusetts has the lowest at 185 and a violent crime rate of 303. Alaska has the most violent crime at 729.
 
@@ -127,7 +127,7 @@ Federal prisons are not included.
 >
 > There are big exceptions. Mississippi has the most child poverty and less violent crime than the country as a whole.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Scatter plot of child poverty against violent crimes per 100,000 people. Rates tend to rise together, but the points are widely spread. Mississippi has the most child poverty at 26% and a violent crime rate of 227. Alaska has the most violent crime at 729, with 12% of children in poverty.
 
@@ -137,7 +137,7 @@ Alt text: Scatter plot of child poverty against violent crimes per 100,000 peopl
 >
 > States with more school funding tend to have less poverty, but not always. New York is close behind New Jersey on funding and has more poverty than most states. Idaho has the least funding and less poverty than most.
 >
-> https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> https://reasonablefuture.org/2026/
 
 Alt text: Scatter plot of public school funding per person under 25 against the share of people in poverty. New Jersey has the most funding at $14,718, with 9.7% in poverty. New York has $14,663 and 14.0%. Idaho has the least at $5,817, with 10.6%. Mississippi has $6,544 and 18.9%.
 
@@ -145,9 +145,21 @@ This is the loosest link in the report, so don't oversell it. It's funding for e
 
 ---
 
+## 12. The protections chart: `post-12-outcomes.png`
+
+> The more protections a state gives, the better the outcomes are.
+>
+> Every dot is a state. The four protections are Medicaid expansion, paid sick leave, paid parental leave and a minimum wage above $7.25.
+>
+> Find yours: https://reasonablefuture.org/2026/
+
+Alt text: Four charts of the 50 states, grouped by how many of four protections they have, from none to all four. The middle state with all four beats the middle state with none on each: no health insurance, 5.9% against 10.0%; children in poverty, 13.0% against 18.7%; life expectancy, 80.3 years against 77.4; in prison or jail per 100,000 people, 248 against 634.
+
+The same chart, in a wide format (`protections-wide.png`), is the preview image when someone shares the report or the home page.
+
 ## One state
 
-> [Texas] has [0] of 4 basic protections. Check your state: https://goldsteinmarcmd.github.io/governance-dashboard/2026/tx/
+> [Texas] has [0] of 4 basic protections. Check your state: https://reasonablefuture.org/2026/tx/
 
 Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbers are on the card.
 
@@ -162,13 +174,11 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 > - The ten states that didn't expand Medicaid have 28% of the population and 42% of the uninsured.
 > - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
 > - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.6% of income on energy. Hawaii pays 40.4¢ and spends 5.5%.
-> - Rent goes the other way. In 19 states more than half of renters spend 30% or more of their income on it, and the states with all four protections are slightly worse than those with none.
->
 > - Violent crime fell in 45 states in 2025. The ten states with the highest incarceration rates have more violent crime than the ten with the lowest: 347 against 210 per 100,000 for the middle state.
 > - At least 84% of adults finished high school in every state, but the share with a bachelor's degree runs from 24% in West Virginia to 47% in Massachusetts.
 >
 > Limits: Census figures are 2020–2024 averages. The other measures run from 2022 to 2026; the page lists the period for each.
 >
-> Look up your state, see the sources, or download the data: https://goldsteinmarcmd.github.io/governance-dashboard/2026/
+> Look up your state, see the sources, or download the data: https://reasonablefuture.org/2026/
 >
 > If you find a mistake, tell me and I'll fix it.

@@ -6,7 +6,7 @@ State-level **governance + outcomes** data for Reasonable Future–style argumen
 
 Interactive static dashboard (map, rankings, compare, correlation, table):
 
-**https://goldsteinmarcmd.github.io/governance-dashboard/**
+**https://reasonablefuture.org/**
 
 Rebuild locally anytime with:
 
@@ -18,7 +18,7 @@ That writes `docs/` (deployed automatically on push to `main` via `.github/workf
 
 ## 2026 end-of-year report
 
-**https://goldsteinmarcmd.github.io/governance-dashboard/2026/**
+**https://reasonablefuture.org/2026/**
 
 ```bash
 python3 check_data.py          # range and consistency checks; also gates the deploy
@@ -112,7 +112,7 @@ Or use the **Marp for VS Code** extension for preview.
 
 ## Site address and analytics
 
-- **Address:** share links, preview images and cards use `REPORT_URL` in `governance_sources.py`. Change it there when the site moves to its own domain.
+- **Address:** share links, preview images and cards use `REPORT_URL` in `governance_sources.py`. The domain itself is set in the repository under Settings, Pages, and its DNS is at GoDaddy.
 - **Analytics:** `site/analytics.js` sends standard events (page views, sessions, time on page, clicks) to the shared TerryTime collector, only after a visitor accepts. The collector must list `reasonablefuture` in `ALLOWED_SITE_IDS` and the site's address in `ALLOWED_ORIGINS`, or it rejects the events silently. `site/privacy.html` says what is recorded.
 
 ## Longer written vision

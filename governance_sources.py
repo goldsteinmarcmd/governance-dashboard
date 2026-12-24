@@ -15,7 +15,7 @@ LE_YEAR = "2024"
 NCES_FISCAL_YEAR = os.environ.get("NCES_FISCAL_YEAR", "2023")
 
 # Public address of the 2026 report: used for share links, preview images and the cards.
-REPORT_URL = os.environ.get("REPORT_URL", "https://goldsteinmarcmd.github.io/governance-dashboard/2026/").rstrip("/") + "/"
+REPORT_URL = os.environ.get("REPORT_URL", "https://reasonablefuture.org/2026/").rstrip("/") + "/"
 EPA_AQI_YEAR = os.environ.get("EPA_AQI_YEAR", "2024")
 EIA_ELECTRICITY_YEAR = os.environ.get("EIA_ELECTRICITY_YEAR", "2025")
 PHYSICIANS_YEAR = "2018"
