@@ -131,4 +131,5 @@ th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 #changed { padding-top: 0; }
+.next { margin-top: clamp(48px, 6vw, 80px); }
 @media print { .hero, .deep, .figures { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

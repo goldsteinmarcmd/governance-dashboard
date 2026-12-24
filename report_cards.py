@@ -238,31 +238,45 @@ def wages(data, v) -> Card:
     return c
 
 
-def children(data, v) -> Card:
-    c = Card(1080, 1350, WHITE)
-    y = top(c, "In every state, children are poorer than the population as a whole", 68, INK, 164)
-    party_key(c, data, 64, y + 8, 27)
+def pairs(c: Card, data, y, groups, main, other, names, lo_hi, unit="", both=False) -> None:
+    """Highest and lowest states on one scale: a party-color dot for `main`, a grey one for `other`.
+
+    `both` is for when `main` is the lower of the two: its value goes left of its dot, and `other` is shown on the right.
+    """
     for k, party in enumerate(data["party"].values()):
-        c.dot(76 + k * 26, y + 46, 11, party["color"])
-    c.text(152, y + 56, "Children", 28)
-    c.dot(290, y + 46, 11, GREY)
-    c.text(312, y + 56, "Everyone", 28)
-    y += 40
-    order = sorted(data["states"], key=lambda s: -s["v"]["child"])
-    X = lambda p: 330 + p / 28 * 640  # noqa: E731
-    y += 58
-    for name, rows in (("Highest child poverty", order[:8]), ("Lowest", order[-4:])):
+        c.dot(76 + k * 26, y, 11, party["color"])
+    c.text(152, y + 10, names[0], 28)
+    x = 152 + c.width(names[0], 28, 400) + 36
+    c.dot(x, y, 11, GREY)
+    c.text(x + 22, y + 10, names[1], 28)
+    lo, hi = lo_hi
+    X = lambda p: 330 + (p - lo) / (hi - lo) * 620  # noqa: E731
+    y += 52
+    for name, rows in groups:
         c.text(64, y + 8, name, 28, MUTED, 600)
         y += 46
         for s in rows:
-            a, b = X(s["v"]["pov"]), X(s["v"]["child"])
+            a, b = X(other(s)), X(main(s))
             c.text(310, y + 10, s["name"], 30, INK, 600, anchor="rs")
             c.rule(a, y, b, y, SOFT, 6)
             c.dot(a, y, 11, GREY)
             c.dot(b, y, 12, hue(data, s))
-            c.text(b + 22, y + 10, f"{s['v']['child']:.0f}%", 30, INK, 700)
+            if both:
+                c.text(min(a, b) - 22, y + 10, f"{main(s):.0f}{unit}", 30, INK, 700, anchor="rs")
+                c.text(max(a, b) + 22, y + 10, f"{other(s):.0f}{unit}", 28, MUTED)
+            else:
+                c.text(b + 22, y + 10, f"{main(s):.0f}{unit}", 30, INK, 700)
             y += 45
         y += 6
+
+
+def children(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, "In every state, children are poorer than the population as a whole", 68, INK, 164)
+    party_key(c, data, 64, y + 8, 27)
+    order = sorted(data["states"], key=lambda s: -s["v"]["child"])
+    pairs(c, data, y + 46, (("Highest child poverty", order[:8]), ("Lowest", order[-4:])),
+          lambda s: s["v"]["child"], lambda s: s["v"]["pov"], ("Children", "Everyone"), (0, 28), "%")
     foot(c, False, f"Share below the federal poverty line. Census ACS, {v['ACS']} average.")
     return c
 
@@ -322,6 +336,55 @@ def rent(data, v) -> Card:
     return c
 
 
+def education(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, "Most adults finish high school everywhere. College is where states split.", 66, INK, 160)
+    party_key(c, data, 64, y + 8, 27)
+    order = sorted(data["states"], key=lambda s: -s["v"]["college"])
+    pairs(c, data, y + 46, (("Most degrees", order[:6]), ("Fewest", order[-6:])),
+          lambda s: s["v"]["college"], lambda s: s["v"]["school"], ("Bachelor’s degree", "Finished high school"), (0, 100), "%", both=True)
+    foot(c, False, f"Share of adults 25 and older. Census ACS, {v['ACS']} average.")
+    return c
+
+
+def crime(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, f"Violent crime fell in {v['V_FELL']} of 50 states in {v['V_Y1']}", 74, INK, 166)
+    y = c.para(64, y + 2, f"Nationally, from {v['V_US0']} to {v['V_US1']} per 100,000 people.", 34, 952)
+    party_key(c, data, 64, y + 8, 27)
+    order = sorted(data["states"], key=lambda s: -s["v"]["crime"])
+    pairs(c, data, y + 46, (("Highest", order[:8]), ("Lowest", order[-4:])),
+          lambda s: s["v"]["crime"], lambda s: s["crimeBefore"], (v["V_Y1"], v["V_Y0"]), (0, 800), both=True)
+    foot(c, False, "Reported violent crimes per 100,000 people. FBI estimates.")
+    return c
+
+
+def prison(data, v) -> Card:
+    c = Card(1080, 1350, WHITE)
+    y = top(c, "The states with the highest incarceration rates don’t have less violent crime", 66, INK, 160)
+    y = c.para(64, y + 2, f"{v['J_HI']} has {v['J_HI_IN']} residents in prison or jail. {v['J_LO']} has {v['J_LO_IN']}.", 34, 952)
+    party_key(c, data, 64, y + 18, 27)
+    x0, x1, y0, y1 = 130, 1016, y + 112, 1100
+    X = lambda p: x0 + (p - 150) / 850 * (x1 - x0)  # noqa: E731
+    Y = lambda p: y1 - (p - 50) / 730 * (y1 - y0)  # noqa: E731
+    c.text(64, y0 - 24, "Violent crimes per 100,000", 27, MUTED)
+    for p in (200, 400, 600):
+        c.rule(x0, Y(p), x1, Y(p), LINE)
+        c.text(x0 - 14, Y(p) + 9, str(p), 27, MUTED, anchor="rs")
+    for p in (200, 400, 600, 800):
+        c.text(X(p), y1 + 40, str(p), 27, MUTED, anchor="ms")
+    c.text(x1, y1 + 78, "People in prison or jail per 100,000", 27, MUTED, anchor="rs")
+    put = {"LA": (46, 48, "rs"), "MA": (-4, 43, "ms"), "AK": (22, 10, "ls"), "NM": (22, 10, "ls"), "MS": (0, 42, "ms"), "ME": (0, 42, "ms")}
+    for s in sorted(data["states"], key=lambda s: s["id"] in ("LA", "MA")):
+        px, py = X(s["v"]["prison"]), Y(s["v"]["crime"])
+        pin(c, px, py, 13, hue(data, s)) if s["id"] in ("LA", "MA") else c.dot(px, py, 11, hue(data, s), WHITE, 1.5)
+        if s["id"] in put:
+            dx, dy, an = put[s["id"]]
+            c.text(px + dx, py + dy, s["name"], 29, INK, 700, anchor=an)
+    foot(c, False, f"State prisons and local jails, BJS, 2023–24. FBI estimates, {v['V_Y1']}. This doesn’t show whether one causes the other.")
+    return c
+
+
 def place(data, s, key) -> str:
     r, last = s["rank"][key], max(x["rank"][key] for x in data["states"])
     end = "th" if r % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(r % 10, "th")
@@ -334,11 +397,11 @@ def strips(c: Card, data, s, x, y, w, keys, step, size, fmt) -> None:
         m = next(m for m in data["metrics"] if m["key"] == key)
         vals = [t["v"][key] for t in data["states"]]
         lo, hi = min(vals), max(vals)
-        side = size * 7.4
+        small = max(round(size * 0.78), 23)
+        side = small * 9.4
         c.text(x, y, m["label"], size, INK, 600)
         c.text(x + w, y, fmt(m["kind"], s["v"][key]), round(size * 1.12), INK, 800, True, "rs")
-        place_y = y + size * 1.12
-        c.text(x + w, place_y, place(data, s, key), round(size * 0.78), MUTED, anchor="rs")
+        c.text(x + w, y + size * 1.12, place(data, s, key), small, MUTED, anchor="rs")
         cy, a, b = y + size * 0.86, x + 12, x + w - side
 
         def at(val: float) -> float:
@@ -373,7 +436,7 @@ def state_card(data, s, fmt) -> Card:
     checks(c, data, s, 500, 260, 32, 50, ink)
     c.text(64, 502, "Each mark is a state. Further right is better.", 26, MUTED)
     party_key(c, data, 622, 502, 24, "")
-    strips(c, data, s, 64, 566, 952, [m["key"] for m in data["metrics"] if m["card"]], 86, 31, fmt)
+    strips(c, data, s, 64, 566, 952, [m["key"] for m in data["metrics"] if m["card"]], 63, 25, fmt)
     foot(c, False)
     c.text(1016, 1322, "Check yours", 28, INK, 800, True, "rs")
     return c
@@ -413,7 +476,7 @@ def _save_state(job) -> None:
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     cover_wide(data, values).save(out / "cover-wide.png")
-    for i, draw in enumerate((cover, medicaid, wages, children, energy, rent), start=1):
+    for i, draw in enumerate((cover, medicaid, wages, children, energy, rent, education, crime, prison), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
         list(pool.map(_save_state, [(data, s, out) for s in data["states"]], chunksize=5))

@@ -23,6 +23,7 @@
     usd: (v) => "$" + v.toFixed(2),
     usd0: (v) => "$" + Math.round(v).toLocaleString("en-US"),
     cents: (v) => v.toFixed(1) + "¢/kWh",
+    n0: (v) => Math.round(v).toLocaleString("en-US"),
   };
   const show = (key, v) => FMT[M[key].kind](v);
   const middle = (a) => { const b = [...a].sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
@@ -287,25 +288,23 @@
     nearest(svg, pts, (p) => [show("wage", p.s.v.wage) + " an hour"]);
   };
 
-  // ---- child poverty against overall poverty ----
-  const child = () => {
-    const box = $("chart-child"), w0 = box.clientWidth, tall = w0 < 760;
-    const order = [...S].sort((a, b) => b.v.child - a.v.child), pts = [], text = "Child poverty and overall poverty in each state. See the table below for values.";
-    const legend = h("div", "key");
-    const who = h("span"), all = h("span"), grey = h("i", "dot"); grey.style.background = C.grey;
+  // ---- two values per state, joined by a line and sorted ----
+  const pairs = (id, text, o) => {
+    const box = $(id), w0 = box.clientWidth, tall = w0 < 760, order = [...S].sort((a, b) => o.main(b) - o.main(a)), pts = [];
+    const who = h("span"), all = h("span"), grey = h("i", "dot"), legend = h("div", "key"); grey.style.background = C.grey;
     Object.values(D.party).forEach((p) => { const i = h("i", "dot"); i.style.background = p.color; who.append(i); });
-    who.append("Children, in the party color"); all.append(grey, "Everyone"); legend.append(who, all);
-    const step = tall ? 17 : 0, H = tall ? 50 * step + 34 : 400;
-    const [svg, w] = stage("chart-child", H, text);
+    who.append(o.mainName + ", in the party color"); all.append(grey, o.otherName); legend.append(who, all);
+    const step = tall ? 17 : 0, H = tall ? 50 * step + 34 : 400, unit = o.unit || "";
+    const [svg, w] = stage(id, H, text + " See the table below for values.");
     box.prepend(legend);
-    const V = tall ? scale(0, 28, 40, w - 10) : scale(0, 28, H - 40, 14);
-    for (let v = 0; v <= 25; v += 5) {
-      if (tall) { el("line", { x1: V(v), x2: V(v), y1: 22, y2: H, stroke: C.line }, svg); label(svg, V(v), 14, v + "%", { fill: C.muted }); }
-      else { el("line", { x1: 40, x2: w, y1: V(v), y2: V(v), stroke: C.line }, svg); label(svg, 32, V(v) + 5, v + "%", { anchor: "end", fill: C.muted }); }
+    const V = tall ? scale(0, o.hi, 40, w - 10) : scale(0, o.hi, H - 40, 14);
+    for (let v = 0; v <= o.hi; v += o.tick) {
+      if (tall) { el("line", { x1: V(v), x2: V(v), y1: 22, y2: H, stroke: C.line }, svg); label(svg, V(v), 14, v + unit, { fill: C.muted }); }
+      else { el("line", { x1: 40, x2: w, y1: V(v), y2: V(v), stroke: C.line }, svg); label(svg, 32, V(v) + 5, v + unit, { anchor: "end", fill: C.muted }); }
     }
     const colW = (w - 44) / 50;
     order.forEach((s, i) => {
-      const on = s.id === current, a = tall ? 34 + i * step : 44 + colW * (i + 0.5), c = V(s.v.child), p = V(s.v.pov);
+      const on = s.id === current, a = tall ? 34 + i * step : 44 + colW * (i + 0.5), c = V(o.main(s)), p = V(o.other(s));
       el("line", tall ? { x1: p, x2: c, y1: a, y2: a, stroke: C.soft, "stroke-width": 3 } : { x1: a, x2: a, y1: p, y2: c, stroke: C.soft, "stroke-width": 3 }, svg);
       dot(svg, tall ? p : a, tall ? a : p, 4.5, C.grey);
       dot(svg, tall ? c : a, tall ? a : c, 5.5, hue(s), on);
@@ -313,25 +312,51 @@
       else label(svg, a, H - 18 + (i % 2) * 14, s.id, { size: 13, weight: on ? 800 : 400 });
       pts.push(tall ? { s, x: c, y: a } : { s, x: a, y: c }, tall ? { s, x: p, y: a } : { s, x: a, y: p });
     });
-    nearest(svg, pts, (p) => [show("child", p.s.v.child) + " of children", show("pov", p.s.v.pov) + " of everyone"]);
+    nearest(svg, pts, (p) => o.lines(p.s));
   };
+  const child = () => pairs("chart-child", "Child poverty and overall poverty in each state.", {
+    main: (s) => s.v.child, other: (s) => s.v.pov, mainName: "Children", otherName: "Everyone", hi: 28, tick: 5, unit: "%",
+    lines: (s) => [show("child", s.v.child) + " of children", show("pov", s.v.pov) + " of everyone"],
+  });
+  const education = () => pairs("chart-education", "Share of adults with a bachelor's degree and share who finished high school in each state.", {
+    main: (s) => s.v.college, other: (s) => s.v.school, mainName: "Bachelor’s degree", otherName: "Finished high school", hi: 100, tick: 20, unit: "%",
+    lines: (s) => [show("school", s.v.school) + " finished high school", show("college", s.v.college) + " have a bachelor’s degree"],
+  });
+  const crime = () => pairs("chart-crime", "Violent crimes per 100,000 people in each state, this year and the year before.", {
+    main: (s) => s.v.crime, other: (s) => s.crimeBefore, mainName: D.crimeYears[1], otherName: D.crimeYears[0], hi: 800, tick: 200,
+    lines: (s) => [`${show("crime", s.v.crime)} per 100,000 in ${D.crimeYears[1]}`, `${Math.round(s.crimeBefore)} in ${D.crimeYears[0]}`],
+  });
 
-  // ---- energy ----
-  const energy = () => {
-    const small = $("chart-energy").clientWidth < 640, H = small ? 420 : 460, L = 44, B = 52;
-    const [svg, w] = stage("chart-energy", H, "Electricity price against energy burden for each state. See the table below for values.");
-    const X = scale(10, 45, L, w - 16), Y = scale(3, 10.5, H - B, 26);
-    for (let v = 4; v <= 10; v += 2) { el("line", { x1: L, x2: w, y1: Y(v), y2: Y(v), stroke: C.line }, svg); label(svg, L - 8, Y(v) + 5, v + "%", { anchor: "end", fill: C.muted }); }
-    for (let v = 10; v <= 40; v += 10) label(svg, X(v), H - B + 22, v + "¢", { fill: C.muted });
-    label(svg, L, 12, "Share of income spent on energy", { anchor: "start", fill: C.muted });
-    label(svg, w - 4, H - 6, "Electricity price per kWh", { anchor: "end", fill: C.muted });
-    const pts = S.map((s) => ({ s, x: X(s.v.power), y: Y(s.v.energy) }));
+  // ---- one measure against another ----
+  const scatter = (id, text, o) => {
+    const small = $(id).clientWidth < 640, H = small ? 420 : 460, L = 44, B = 52;
+    const [svg, w] = stage(id, H, text + " See the table below for values.");
+    const X = scale(...o.x.range, L, w - 16), Y = scale(...o.y.range, H - B, 26);
+    o.y.ticks.forEach((v) => { el("line", { x1: L, x2: w, y1: Y(v), y2: Y(v), stroke: C.line }, svg); label(svg, L - 8, Y(v) + 5, v + o.y.unit, { anchor: "end", fill: C.muted }); });
+    o.x.ticks.forEach((v) => label(svg, X(v), H - B + 22, v + o.x.unit, { fill: C.muted }));
+    label(svg, L, 12, o.y.name, { anchor: "start", fill: C.muted });
+    label(svg, w - 4, H - 6, o.x.name, { anchor: "end", fill: C.muted });
+    const pts = S.map((s) => ({ s, x: X(s.v[o.x.key]), y: Y(s.v[o.y.key]) }));
     pts.filter((p) => p.s.id !== current).forEach((p) => dot(svg, p.x, p.y, 6.5, hue(p.s)));
     pts.filter((p) => p.s.id === current).forEach((p) => dot(svg, p.x, p.y, 6.5, hue(p.s), true));
-    const put = { HI: [0, -14, "end"], LA: [22, -13, "end"], ME: [12, 5, "start"], CA: [0, 24, "middle"], WA: [0, 24, "middle"], ...(small ? {} : { VT: [-12, 5, "end"], MA: [12, -8, "start"] }) };
-    pts.forEach((p) => { const o = put[p.s.id]; if (o) label(svg, p.x + o[0], p.y + o[1], p.s.name, { anchor: o[2], weight: 600, halo: "#fff" }); });
-    nearest(svg, pts, (p) => [show("energy", p.s.v.energy) + " of income on energy", show("power", p.s.v.power)]);
+    const put = { ...o.put, ...(small ? {} : o.more) };
+    pts.forEach((p) => { const a = put[p.s.id]; if (a) label(svg, p.x + a[0], p.y + a[1], p.s.name, { anchor: a[2], weight: 600, halo: o.ground }); });
+    nearest(svg, pts, o.lines);
   };
+  const energy = () => scatter("chart-energy", "Electricity price against energy burden for each state.", {
+    x: { key: "power", range: [10, 45], ticks: [10, 20, 30, 40], unit: "¢", name: "Electricity price per kWh" },
+    y: { key: "energy", range: [3, 10.5], ticks: [4, 6, 8, 10], unit: "%", name: "Share of income spent on energy" },
+    put: { HI: [0, -14, "end"], LA: [22, -13, "end"], ME: [12, 5, "start"], CA: [0, 24, "middle"], WA: [0, 24, "middle"] },
+    more: { VT: [-12, 5, "end"], MA: [12, -8, "start"] }, ground: "#fff",
+    lines: (p) => [show("energy", p.s.v.energy) + " of income on energy", show("power", p.s.v.power)],
+  });
+  const prison = () => scatter("chart-prison", "Incarceration rate against violent crime rate for each state.", {
+    x: { key: "prison", range: [150, 1000], ticks: [200, 400, 600, 800, 1000], unit: "", name: "People in prison or jail per 100,000" },
+    y: { key: "crime", range: [50, 780], ticks: [200, 400, 600], unit: "", name: "Violent crimes per 100,000" },
+    put: { AK: [12, 5, "start"], NM: [12, 5, "start"], LA: [0, 24, "middle"], MS: [0, 24, "middle"], ME: [0, 24, "middle"], MA: [0, -14, "middle"] },
+    more: { AR: [0, -14, "middle"], TN: [0, -14, "middle"], CA: [0, -14, "middle"], WY: [0, 24, "middle"], KY: [0, 24, "middle"] }, ground: "#f3f4f6",
+    lines: (p) => [`${show("prison", p.s.v.prison)} in prison or jail per 100,000`, `${show("crime", p.s.v.crime)} violent crimes per 100,000`],
+  });
 
   // ---- four panels by number of protections ----
   const together = () => {
@@ -386,7 +411,7 @@
   };
 
   // ---- wiring ----
-  const drawAll = () => [heroMap, yourState, health, wage, child, energy, together, explore, table].forEach((f) => f());
+  const drawAll = () => [heroMap, yourState, health, wage, child, education, crime, prison, energy, together, explore, table].forEach((f) => f());
   const pick = (id, jump) => {
     current = id; hideTip();
     document.querySelectorAll(".state-select").forEach((x) => { x.value = id; });

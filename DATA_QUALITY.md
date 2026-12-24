@@ -13,8 +13,8 @@ Done before publishing the 2026 report. `python3 check_data.py` now runs these r
 
 | Issue | Effect on the published dashboard | Action |
 |--------|----------|--------|
-| Incarceration used each state's latest Vera row, and Vera's 2024 jail counts are incomplete | Rates far too low in about half the states (New Jersey 0.14%, now 0.22%; Louisiana 0.63%, now 0.93%) | All states read from **2023** |
-| Jail and prison were added together in the six states with one combined system (AK, CT, DE, HI, RI, VT) | People counted twice (Alaska 1.05%, now 0.61%) | `total_prison_pop` alone for those six |
+| Incarceration was wrong twice. First, partial 2024 jail counts, and six combined jail-prison systems counted twice. Then the first fix used Vera's 2023 file for every state, and that file is missing whole county jails (570,000 people in local jails nationally, against 664,200 in the Bureau of Justice Statistics census) | 18 states were still off by more than 10% after the first fix (Montana 0.32%, now 0.61%; Maine 0.19%, now 0.25%; Kentucky was too high, 0.81%, now 0.70%) | BJS counts for every state, in `data/bjs_incarceration_2024.csv`: state prisons at the end of 2023 plus the June 2024 census of jails, with prisoners held in jails counted once |
+| Violent crime was 2024, copied from Wikipedia, and the count was worked out from the rate | None of the 50 rates matched the FBI's current 2024 figures, which have been revised (South Dakota 362, now 333 for 2024) | FBI estimated crimes file, **2025**, in `data/fbi_violent_crime_2025.csv` |
 | Minimum wage missed mid-year raises | Alaska, Florida and Oregon too low | Rates in effect on December 31, 2026: AK $14.00, FL $15.00, OR $15.55 |
 | New York showed the New York City rate | $17.00 | General statewide rate, $16.00; regional rate in the note column |
 | Dashboard table matched `New_York` against `New York` | The ten two-word states were missing from the table view | Names cleaned before matching |
@@ -25,18 +25,23 @@ Done before publishing the 2026 report. `python3 check_data.py` now runs these r
 
 ### Checked against an outside source
 
-- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10), and all 14 Census columns, recalculated from the published ACS 2020–2024 tables.
+- **All 50 states, every value:** minimum wage (U.S. Department of Labor table, updated November 5, 2026), life expectancy (CDC), electricity prices (EIA Table 2.10), all 14 Census columns, recalculated from the published ACS 2020–2024 tables, the three education counts (Census B15002), violent crime (FBI) and jail rates (BJS, within 3 per 100,000 of its published rates).
 - **Status of all 50 states:** Medicaid expansion (KFF).
 - **Counts only:** number of sick leave and paid family leave laws (CRS, KFF).
 
 ### Not checked against the original source
 
-DOE LEAD energy burden, FBI crime, incarceration beyond the fixes above, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+DOE LEAD energy burden, EPA air quality, physicians, GDP and education funding. They pass the range and consistency checks, which cannot catch a wrong but plausible number.
+
+### Estimates to know about
+
+- **West Virginia incarceration:** its regional jails are in neither BJS table, so the jail count (4,500) is Vera's 2023 figure.
+- **Violent crime:** the FBI fills in for agencies that didn't report, and had limited 2025 data from Florida and North Dakota.
 
 ### Out of date
 
 - **Governor, party and legislature columns** show who governed during 2026: 23 Republican, 16 Democrat, 11 mixed. The totals match Ballotpedia's April 2026 count. The report and dashboard say so beside the colors. November's elections change eleven states in January 2027. Re-run `refresh_politics_wiki.py` once new terms start in January.
-- **Violent crime** is 2024. FBI 2025 figures exist.
+- **Prisoners** are from the end of 2023. The BJS report for 2024 was not out when this was checked.
 - **Physicians** are 2018.
 
 ## Fixes applied (2026-05-22)
@@ -95,7 +100,7 @@ After this pass: **0 flags** on formula tokens and zero female LE.
 
 After `enrich_governance_csv.py`, **median income**, **poverty rate**, **number in poverty**, **population** (`Population (2022)` header), and **Gini** columns in **`governence_data_enriched_acs2022.csv`** match the **ACS 5-year vintage** in `ACS vintage (suggested metrics)` (see `DATA_DICTIONARY_governance_enrichment.md`). Other columns may still be older manual imports until you replace them from primary sources.
 
-The same command chain also runs, in order: **`refresh_violent_crime_ucr.py`** (FBI UCR via Wikipedia), **`refresh_vera_incarceration.py`** (Vera *Incarceration Trends*), **`refresh_life_expectancy.py`** (Wikipedia → CDC-cited table), **`refresh_bea_gdp.py`** (BEA **SAGDP2N** if `BEA_API_KEY` is set), and **`refresh_epa_aqi.py`** (placeholder; AQI fields remain manual unless you extend it). Re-verify FBI, BJS, CDC, and BEA figures before external publication.
+The same command chain also runs, in order: **`refresh_violent_crime_ucr.py`** (FBI estimates file), **`refresh_incarceration.py`** (Bureau of Justice Statistics), **`refresh_life_expectancy.py`** (Wikipedia → CDC-cited table), **`refresh_bea_gdp.py`** (BEA **SAGDP2N** if `BEA_API_KEY` is set), and **`refresh_epa_aqi.py`** (placeholder; AQI fields remain manual unless you extend it). Re-verify FBI, BJS, CDC, and BEA figures before external publication.
 
 ## Verified 2026-07-11
 

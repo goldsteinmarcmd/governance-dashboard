@@ -178,15 +178,15 @@ NATIONAL_TS_PATH = HERE / "us_national_timeseries.csv"
 # Source data filenames (hover tooltips on Full table column headers)
 ENRICHED_DATA_FILE = CSV_PATH.name
 SHEET_DATA_FILE = "governence_data - Sheet1.csv"
-VERA_DATA_FILE = "incarceration_trends_state.csv"
+INCARCERATION_DATA_FILE = "bjs_incarceration_2024.csv"
 
 # Columns refreshed from external sources (see refresh_*.py); sheet is fallback only.
 SHEET_ONLY_COLUMNS: frozenset[str] = frozenset()
 
 # Upstream data file (before merge into enriched CSV)
 UPSTREAM_DATA_FILE: dict[str, str] = {
-    "Incarcerated Total": VERA_DATA_FILE,
-    "Incarceration Rate": VERA_DATA_FILE,
+    "Incarcerated Total": INCARCERATION_DATA_FILE,
+    "Incarceration Rate": INCARCERATION_DATA_FILE,
 }
 
 # --- Data citations (provenance) ---
@@ -201,16 +201,9 @@ ACS_INTRO = (
 )
 UCR_VIOLENT_YEAR = str(UCR_YEAR)
 UCR_VIOLENT_CITATION = (
-    "**FBI Uniform Crime Reporting (UCR)** state violent-crime **rate per 100,000** ("
-    + UCR_VIOLENT_YEAR
-    + " column) taken from the Wikipedia article "
-    "[*List of U.S. states and territories by violent crime rate*]"
-    "(https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_violent_crime_rate) "
-    "(compiled from published CIUS / FBI figures — see that page’s citations). "
-    "**Estimated violent-crime counts** = rate × **Population** ÷ 100,000, using the ACS population "
-    "column in the same row. For publication, re-verify on the "
-    "[FBI Crime Data Explorer](https://cde.ucr.cjis.gov/). "
-    "Legacy CSV headers still say **(2020)**; values follow the UCR year above."
+    "**FBI** state estimates of violent crime, **" + UCR_VIOLENT_YEAR + "**, from the estimated crimes file on the "
+    "[FBI Crime Data Explorer](https://cde.ucr.cjis.gov/). The FBI estimates for agencies that did not report, "
+    "and had limited 2025 data from Florida and North Dakota."
 )
 ACS_CITATION = (
     ACS_INTRO
@@ -294,13 +287,12 @@ LE_DATA_YEAR = str(LE_YEAR)
 LINK_HRSA_AHRF = "[HRSA — Area Health Resources Files](https://data.hrsa.gov/topics/health-workforce/ahrf)"
 LINK_AAMC_STATE = "[AAMC — Physician Workforce Data Dashboard](https://www.aamc.org/data-reports/report/us-physician-workforce-data-dashboard)"
 LINK_BJS = "[BJS — Bureau of Justice Statistics](https://bjs.ojp.gov/)"
-LINK_VERA_IT = "[Vera — Incarceration Trends](https://github.com/vera-institute/incarceration_trends)"
-LINK_VERA_STATE_CSV = "[Vera — state-year CSV (raw)](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv)"
-VERA_INCARCERATION_CITATION = (
-    "**Incarceration totals and rates** from Vera Institute [*Incarceration Trends*](https://trends.vera.org/) "
-    "state file (" + LINK_VERA_STATE_CSV + "), **2023** for every state (2024 jail counts are incomplete). "
-    "AK, CT, DE, HI, RI and VT run one combined system, so their prison count is the total. **Rate** = incarcerated ÷ ACS "
-    "**B01003** population × 100 (same as prior sheet semantics). Cross-check with " + LINK_BJS + "."
+INCARCERATION_CITATION = (
+    "**Incarceration totals and rates** from the Bureau of Justice Statistics: state prisoners on December 31, 2023 "
+    "([Prisoners in 2023](https://bjs.ojp.gov/library/publications/prisoners-2023-statistical-tables)) plus people in local "
+    "jails in June 2024 ([Jail Inmates in 2024](https://bjs.ojp.gov/library/publications/jail-inmates-2024-statistical-tables)), "
+    "counting prisoners held in local jails once. **Rate** = incarcerated ÷ July 2024 Census population × 100. "
+    "Federal prisons are not included. West Virginia's jail count is an estimate."
 )
 LINK_EPA_AQS = "[EPA — Air Quality System (AQS)](https://www.epa.gov/aqs)"
 LINK_EPA_AIRNOW = "[EPA — AirNow](https://www.airnow.gov/)"
@@ -411,7 +403,7 @@ INTERNAL_METRIC_CITATIONS: dict[str, str] = {
     "_le_f": "**Life expectancy (female).** " + LIFE_EXPECT_CITATION,
     "_md_per_100k": "**Physicians per 100k.** " + PHYSICIANS_CITATION,
     "_violent_per_100k": "**Violent crimes per 100k.** " + UCR_VIOLENT_CITATION,
-    "_incarceration_pct": "**Incarceration rate (% of residents).** " + VERA_INCARCERATION_CITATION + " Refreshed by `refresh_vera_incarceration.py`.",
+    "_incarceration_pct": "**Incarceration rate (% of residents).** " + INCARCERATION_CITATION + " Refreshed by `refresh_incarceration.py`.",
     "_median_aqi": "**Median AQI.** " + EPA_AQI_CITATION,
     "_elec_price_cents": "**Residential electricity (¢/kWh).** " + EIA_ELECTRICITY_CITATION,
     "_elec_vs_us_pct": (
@@ -555,10 +547,10 @@ SHEET_COLUMN_CITATIONS: dict[str, str] = {
     "Poverty Rate (%)": (
         "**Poverty rate** — 100 × **B17001_002E** ÷ **B17001_001E**; overwritten by enrich. " + ACS_INTRO
     ),
-    "Incarcerated Total": "**Estimated incarcerated population** (Vera `total_incarceration`). " + VERA_INCARCERATION_CITATION,
-    "Incarceration Rate": "**% of residents incarcerated** (Vera total ÷ ACS population). " + VERA_INCARCERATION_CITATION,
-    "Total Violent Crimes (2020)": "**Estimated violent crimes** (rate × population ÷ 100k). " + UCR_VIOLENT_CITATION,
-    f"Total Violent Crimes ({UCR_YEAR})": "**Estimated violent crimes** (rate × population ÷ 100k). " + UCR_VIOLENT_CITATION,
+    "Incarcerated Total": "**People in state prisons and local jails.** " + INCARCERATION_CITATION,
+    "Incarceration Rate": "**% of residents incarcerated.** " + INCARCERATION_CITATION,
+    "Total Violent Crimes (2020)": "**Violent crimes.** " + UCR_VIOLENT_CITATION,
+    f"Total Violent Crimes ({UCR_YEAR})": "**Violent crimes.** " + UCR_VIOLENT_CITATION,
     "Total Violent Crimes Occurred per 100,000": "**Violent crime rate per 100k.** " + UCR_VIOLENT_CITATION,
     f"Violent crime rate per 100,000 ({UCR_YEAR})": "**Violent crime rate per 100k.** " + UCR_VIOLENT_CITATION,
     "Max AQI": "**Maximum AQI** across counties — `refresh_epa_aqi.py`. " + EPA_AQI_CITATION,
@@ -1704,8 +1696,8 @@ def metric_defs(df: pd.DataFrame) -> list[tuple[str, str]]:
         ("_le_m", f"Life expectancy male ({LE_YEAR})"),
         ("_le_f", f"Life expectancy female ({LE_YEAR})"),
         ("_md_per_100k", "MD per 100k People"),
-        ("_violent_per_100k", f"Violent crime per 100k (UCR {UCR_VIOLENT_YEAR})"),
-        ("_incarceration_pct", "Incarceration rate (2023, %)"),
+        ("_violent_per_100k", f"Violent crime per 100k (FBI {UCR_VIOLENT_YEAR})"),
+        ("_incarceration_pct", "Incarceration rate (2024, %)"),
         ("_median_aqi", "Median AQI"),
         ("_elec_price_cents", f"Residential electricity (EIA {EIA_ELECTRICITY_YEAR}, ¢/kWh)"),
         ("_elec_vs_us_pct", f"Electricity vs US avg (EIA {EIA_ELECTRICITY_YEAR}, %)"),
@@ -1962,8 +1954,8 @@ def render_full_table_tab(df: pd.DataFrame, csv_mtime: float) -> None:
 | Column group | Script | Source |
 |--------------|--------|--------|
 | ACS metrics | `enrich_governance_csv.py` | Census API |
-| Violent crime | `refresh_violent_crime_ucr.py` | Wikipedia / FBI UCR |
-| Incarceration | `refresh_vera_incarceration.py` | Vera CSV |
+| Violent crime | `refresh_violent_crime_ucr.py` | FBI Crime Data Explorer |
+| Incarceration | `refresh_incarceration.py` | BJS |
 | Life expectancy | `refresh_life_expectancy.py` | CDC NCHS |
 | State GDP & GDP per capita | `refresh_bea_gdp.py` | BEA API (`BEA_API_KEY`) + ACS population |
 | Governor & legislature | `refresh_politics_wiki.py` | Wikipedia |
@@ -2069,8 +2061,8 @@ def main() -> None:
                 "- **State panel:** `governence_data_enriched_acs2022.csv` (sheet + enrichment).\n"
                 "- **ACS metrics:** " + ACS_CITATION + "\n"
                 "- **Medicaid flag:** " + KFF_MEDICAID_CITATION + "\n"
-                "- **Violent crime (UCR):** " + UCR_VIOLENT_CITATION + "\n"
-                "- **Incarceration:** Vera — `refresh_vera_incarceration.py` (" + LINK_VERA_IT + ").\n"
+                "- **Violent crime:** " + UCR_VIOLENT_CITATION + "\n"
+                "- **Incarceration:** " + INCARCERATION_CITATION + "\n"
                 "- **Life expectancy:** " + LINK_LE_CDC + " — `refresh_life_expectancy.py`.\n"
                 "- **State GDP & per capita:** BEA **" + GDP_YEAR + "** — `refresh_bea_gdp.py` (`BEA_API_KEY`) — " + LINK_BEA_API_SIGNUP + ".\n"
                 "- **Governor & legislature:** Wikipedia — `refresh_politics_wiki.py`.\n"
@@ -2400,8 +2392,8 @@ def main() -> None:
 | `governence_data - Sheet1.csv` | Editable source (re-run `enrich_governance_csv.py` after edits) |
 | `DATA_QUALITY.md` | Known fixes and validation backlog |
 | `DATA_DICTIONARY_governance_enrichment.md` | Column definitions for ACS merge |
-| `refresh_violent_crime_ucr.py` | FBI **UCR** violent-crime rates (Wikipedia CIUS table) + estimated counts |
-| `refresh_vera_incarceration.py` | Vera **Incarceration Trends** state totals + rate, **2023** (% of residents) |
+| `refresh_violent_crime_ucr.py` | FBI violent-crime counts and rates |
+| `refresh_incarceration.py` | BJS state prison and local jail totals + rate (% of residents) |
 | `refresh_life_expectancy.py` | CDC NCHS life expectancy by state, **2024** (from `data/cdc_life_expectancy_2024.csv`) |
 | `refresh_bea_gdp.py` | **BEA** state GDP (needs `BEA_API_KEY`) |
 | `refresh_epa_aqi.py` | EPA AQI — placeholder / documentation (no keyless feed) |
@@ -2413,9 +2405,9 @@ def main() -> None:
 
 **Medicaid expansion status** — verify against [KFF — Status of State Medicaid Expansion Decisions](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/); app uses a rule-based merge documented in `enrich_governance_csv.py`.
 
-**Violent crime (state rate and estimated count)** — FBI **UCR** figures as compiled in Wikipedia's [*List of U.S. states and territories by violent crime rate*](https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_violent_crime_rate) (**2024** column when available); counts use ACS population in the same row. Refreshed by `refresh_violent_crime_ucr.py` (also invoked at the end of `enrich_governance_csv.py`). Re-verify on the [FBI Crime Data Explorer](https://cde.ucr.cjis.gov/) before publication.
+**Violent crime** — FBI state estimates, **2025**, from the [Crime Data Explorer](https://cde.ucr.cjis.gov/). Applied by `refresh_violent_crime_ucr.py`.
 
-**Incarceration** — [Vera Institute of Justice — Incarceration Trends](https://trends.vera.org/) state file ([CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv)); compare with [BJS](https://bjs.ojp.gov/).
+**Incarceration** — Bureau of Justice Statistics, [*Prisoners in 2023*](https://bjs.ojp.gov/library/publications/prisoners-2023-statistical-tables) and [*Jail Inmates in 2024*](https://bjs.ojp.gov/library/publications/jail-inmates-2024-statistical-tables). Applied by `refresh_incarceration.py`.
 
 **Life expectancy** — CDC NCHS, [*life expectancy by state, 2024*](https://www.cdc.gov/nchs/data-visualization/state-life-expectancy/2024.htm); compare with [IHME](https://www.healthdata.org/research-analysis/gbd).
 

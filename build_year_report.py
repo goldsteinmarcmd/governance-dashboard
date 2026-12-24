@@ -23,7 +23,9 @@ from pathlib import Path
 from statistics import median
 
 from check_data import CSV_PATH, check, num
-from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR, PARTY_COLORS
+from governance_sources import ACS_PERIOD, EIA_ELECTRICITY_YEAR, LE_YEAR, LEAD_ENERGY_BURDEN_YEAR, PARTY_COLORS, UCR_YEAR
+from governance_sources import URL_BJS_JAILS, URL_FBI_CDE
+from refresh_violent_crime_ucr import US, load_crime
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "report" / "2026"
@@ -85,6 +87,13 @@ METRICS = (
      "https://data.census.gov/table/ACSDT5Y2024.B19013"),
     ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
      "EIA Form 861", "https://www.eia.gov/electricity/state/"),
+    ("college", "With a Bachelor's", "Adults with a bachelor’s degree", "pct", "high", ACS_PERIOD, "Census ACS S1501",
+     "https://data.census.gov/table/ACSST5Y2024.S1501"),
+    ("school", "With a High School", "Adults who finished high school", "pct", "high", ACS_PERIOD, "Census ACS S1501",
+     "https://data.census.gov/table/ACSST5Y2024.S1501"),
+    ("crime", "Violent crime rate", "Violent crimes per 100,000 people", "n0", "low", UCR_YEAR, "FBI estimates", URL_FBI_CDE),
+    ("prison", "Incarceration Rate", "In prison or jail per 100,000 people", "n0", "low", "2023–24",
+     "Bureau of Justice Statistics", URL_BJS_JAILS),
 )
 # Same colors as the dashboard. Nothing else in the report may be red, blue or purple.
 PARTY = {
@@ -92,7 +101,7 @@ PARTY = {
     "Mixed": {"color": PARTY_COLORS["Mixed"], "control": "Mixed control"},
     "Democrat": {"color": PARTY_COLORS["Democrat"], "control": "Democratic control"},
 }
-CARD_METRICS = ("unins", "child", "rent", "energy", "noint", "life", "wage", "income")
+CARD_METRICS = ("unins", "child", "rent", "energy", "noint", "life", "wage", "income", "college", "crime", "prison")
 
 PROTECTIONS = (
     ("med", "Medicaid expansion"),
@@ -115,6 +124,7 @@ def fmt(kind: str, v: float) -> str:
         "usd": f"${fixed(v, 2)}",
         "usd0": f"${fixed(v, 0)}",
         "cents": f"{fixed(v, 1)}¢/kWh",
+        "n0": fixed(v, 0),
     }[kind]
 
 
@@ -128,10 +138,15 @@ def load() -> dict:
     def col(prefix: str) -> str:
         return next(c for c in rows[0] if c.startswith(prefix))
 
+    crime = load_crime()
+    before = str(int(UCR_YEAR) - 1)
     states = []
     for r in rows:
         code = STATES[r["State"]]
         v = {k: num(r[col(p)]) for k, p, *_ in METRICS}
+        adults = num(r[col("Population over the age")])
+        v["college"], v["school"] = (round(100 * v[k] / adults, 2) for k in ("college", "school"))
+        v["prison"] = round(v["prison"] * 1000)  # stored as a percent; shown per 100,000
         sick = r["Sick Leave Mandate (paid)"]
         p = {
             "med": r[col("Medicaid expansion")] == "Y",
@@ -148,6 +163,7 @@ def load() -> dict:
                 "pop": int(num(r[col("Population (ACS")])),
                 "uninsN": int(num(r[col("Uninsured population")])),
                 "povN": int(num(r[col("Number in Poverty")])),
+                "crimeBefore": round(crime[r["State"].replace("_", " ")][before][1], 1),
                 "sickPartial": sick == "Partial",
                 "v": v,
                 "p": p,
@@ -173,6 +189,8 @@ def load() -> dict:
         "metrics": metrics,
         "protections": [{"key": k, "label": lab} for k, lab in PROTECTIONS],
         "party": PARTY,
+        "crimeYears": [before, UCR_YEAR],
+        "crimeUS": [round(crime[US][y][1], 1) for y in (before, UCR_YEAR)],
         "url": SITE_URL,
     }
 
@@ -202,6 +220,7 @@ def party_split(group: list[dict]) -> str:
 
 def facts(data: dict) -> dict[str, str]:
     st = data["states"]
+    before = data["crimeYears"][0]
     pop = sum(s["pop"] for s in st)
     by = {s["id"]: s for s in st}
 
@@ -232,6 +251,17 @@ def facts(data: dict) -> dict[str, str]:
         raise SystemExit("The 'except rent' finding is no longer true; rewrite that section.")
     if any(s["p"]["med"] for s in none):
         raise SystemExit("Inconsistent protections count.")
+
+    v_lo, v_hi = ends("crime")
+    change = {s["name"]: s["v"]["crime"] / s["crimeBefore"] - 1 for s in st}
+    up, flat = ([n for n, x in change.items() if test(x)] for test in (lambda x: x >= 0.005, lambda x: abs(x) < 0.005))
+    j_order = sorted(st, key=lambda s: -s["v"]["prison"])
+    j_hi, j_lo = j_order[0], j_order[-1]
+    most, least = med("crime", j_order[:10]), med("crime", j_order[-10:])
+    if not most > least:
+        raise SystemExit("The 'lock up the most people' finding is no longer true; rewrite that section.")
+    b_lo, b_hi = ends("college")
+    h_lo, h_hi = ends("school")
 
     return {
         "ALL4": words(len(all4)), "ALL4_CAP": words(len(all4)).capitalize(),
@@ -273,6 +303,14 @@ def facts(data: dict) -> dict[str, str]:
         "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),
         "G_C0": fmt("pct", med("child", none)), "G_C4": fmt("pct", med("child", all4)),
         "G_L0": f"{med('life', none):.1f}", "G_L4": f"{med('life', all4):.1f}",
+        "V_FELL": str(sum(x <= -0.005 for x in change.values())), "V_UP": listing(up), "V_FLAT": listing(flat),
+        "V_US0": f"{data['crimeUS'][0]:.0f}", "V_US1": f"{data['crimeUS'][1]:.0f}", "V_Y0": before, "V_Y1": UCR_YEAR,
+        "V_HI": v_hi["name"], "V_HI_V": fmt("n0", v_hi["v"]["crime"]), "V_LO": v_lo["name"], "V_LO_V": fmt("n0", v_lo["v"]["crime"]),
+        "J_HI": j_hi["name"], "J_HI_V": fmt("n0", j_hi["v"]["prison"]), "J_HI_IN": f"1 in {round(1e5 / j_hi['v']['prison'])}",
+        "J_LO": j_lo["name"], "J_LO_V": fmt("n0", j_lo["v"]["prison"]), "J_LO_IN": f"1 in {round(1e5 / j_lo['v']['prison'])}",
+        "J_MOST": f"{most:.0f}", "J_LEAST": f"{least:.0f}",
+        "B_HI": b_hi["name"], "B_HI_V": fmt("pct", b_hi["v"]["college"]), "B_LO": b_lo["name"], "B_LO_V": fmt("pct", b_lo["v"]["college"]),
+        "H_HI": h_hi["name"], "H_HI_V": fmt("pct", h_hi["v"]["school"]), "H_LO": h_lo["name"], "H_LO_V": fmt("pct", h_lo["v"]["school"]),
         "ACS": ACS_PERIOD,
     }
 

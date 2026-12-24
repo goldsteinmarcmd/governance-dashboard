@@ -42,23 +42,23 @@ On each `enrich_governance_csv.py` run, these **existing** sheet columns are **o
 | `No internet access ACS (% HH)` | Households with no internet access | `B28002_013E` ÷ `B28002_001E` |
 | `Medicaid expansion adopted (Y/N)` | ACA Medicaid expansion adopted | **Manual rule** in `enrich_governance_csv.py`: `N` for Alabama, Florida, Georgia, Kansas, Mississippi, South Carolina, Tennessee, Texas, Wisconsin, Wyoming; `Y` otherwise. **Verified 2026-07-11** against [KFF](https://www.kff.org/medicaid/status-of-state-medicaid-expansion-decisions/) (10 non-expansion states; GA partial program still counts as non-expansion). Re-check when a holdout adopts. |
 
-## Violent crime (FBI UCR)
+## Violent crime (FBI)
 
 | Column | Definition | Source |
 |--------|------------|--------|
-| `Total Violent Crimes Occurred per 100,000` | Violent crimes per 100,000 residents | **FBI UCR** rate for the configured year (default **2024**), taken from the Wikipedia article [*List of U.S. states and territories by violent crime rate*](https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_violent_crime_rate) (which cites published CIUS / FBI tables). |
-| `Total Violent Crimes (2020)` | **Estimated** violent-crime count | `rate ÷ 100,000 ×` **Population** (ACS **B01003** after enrichment). The header still says **(2020)** for template compatibility; the numeric rate year is set in `refresh_violent_crime_ucr.py` (`DEFAULT_UCR_YEAR`). |
+| `Violent crime rate per 100,000 (2025)` | Violent crimes per 100,000 residents, using the FBI's own population | FBI estimated crimes file, [Crime Data Explorer](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads) |
+| `Total Violent Crimes (2025)` | Violent crimes: murder, rape, robbery and aggravated assault | Same |
 
-Refreshed by **`refresh_violent_crime_ucr.py`** (also run automatically at the end of **`enrich_governance_csv.py`**). For authoritative numbers, cross-check the [FBI Crime Data Explorer](https://cde.ucr.cjis.gov/).
+Refreshed by **`refresh_violent_crime_ucr.py`** from `data/fbi_violent_crime_2025.csv` (chained after `enrich_governance_csv.py`). The FBI estimates for agencies that did not report.
 
-## Incarceration (Vera Institute)
+## Incarceration (Bureau of Justice Statistics)
 
 | Column | Definition | Source |
 |--------|------------|--------|
-| `Incarcerated Total` | **2023** jail + prison population from Vera. AK, CT, DE, HI, RI and VT run one combined system, so their `total_prison_pop` already covers everyone and jail is not added again | [Incarceration Trends — state CSV](https://raw.githubusercontent.com/vera-institute/incarceration_trends/main/incarceration_trends_state.csv) ([repo](https://github.com/vera-institute/incarceration_trends), [site](https://trends.vera.org/)). |
-| `Incarceration Rate` | `Incarcerated Total` ÷ ACS **B01003** population × 100 (% of residents) | Same; compare with [BJS](https://bjs.ojp.gov/). |
+| `Incarcerated Total` | State prisoners on December 31, 2023, less those held in local jails, plus everyone in local jails on June 28, 2024. Federal prisons are not included | [Prisoners in 2023](https://bjs.ojp.gov/library/publications/prisoners-2023-statistical-tables), [Jail Inmates in 2024](https://bjs.ojp.gov/library/publications/jail-inmates-2024-statistical-tables) |
+| `Incarceration Rate` | `Incarcerated Total` ÷ Census population for July 1, 2024 × 100 (% of residents) | Same, with Census NST-EST2025 |
 
-Refreshed by **`refresh_vera_incarceration.py`** (chained after `enrich_governance_csv.py`).
+Refreshed by **`refresh_incarceration.py`** from `data/bjs_incarceration_2024.csv` (chained after `enrich_governance_csv.py`). West Virginia's jail count is an estimate.
 
 ## Life expectancy (CDC NCHS)
 
@@ -102,7 +102,7 @@ Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise ski
 arch -arm64 python3 enrich_governance_csv.py
 ```
 
-runs ACS merge, then (in order): **`refresh_violent_crime_ucr`**, **`refresh_vera_incarceration`**, **`refresh_life_expectancy`**, **`refresh_bea_gdp`** (if `BEA_API_KEY` set), **`refresh_politics_wiki`**, **`refresh_physicians_cdc`**, **`refresh_education_nces`**, **`refresh_sick_leave`**, **`refresh_parental_leave`**, **`refresh_paid_vacation`**, **`refresh_minimum_wage`**, **`refresh_epa_aqi`**.
+runs ACS merge, then (in order): **`refresh_violent_crime_ucr`**, **`refresh_incarceration`**, **`refresh_life_expectancy`**, **`refresh_bea_gdp`** (if `BEA_API_KEY` set), **`refresh_politics_wiki`**, **`refresh_physicians_cdc`**, **`refresh_education_nces`**, **`refresh_sick_leave`**, **`refresh_parental_leave`**, **`refresh_paid_vacation`**, **`refresh_minimum_wage`**, **`refresh_epa_aqi`**.
 
 **Join key**
 
