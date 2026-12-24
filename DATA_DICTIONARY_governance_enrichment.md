@@ -74,7 +74,7 @@ Refreshed by **`refresh_life_expectancy.py`** from `data/cdc_life_expectancy_202
 |--------|------------|--------|
 | `State GDP (2022) (in millions)` | BEA Regional **SAGDP2N**, LineCode **1**, current dollars (millions) | [BEA — GDP by state](https://www.bea.gov/data/gdp/gdp-state); API User ID: [signup](https://apps.bea.gov/API/signup/index.cfm). Set **`BEA_API_KEY`**; optional **`BEA_GDP_YEAR`** (default **2023** in `refresh_bea_gdp.py`, synced with **`GDP_DATA_YEAR`** in `app.py`). |
 
-Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise skipped).
+Refreshed by **`refresh_bea_gdp.py`**, from the API when a key is present and otherwise from BEA's public download.
 
 ## Political / workforce / environment (refresh scripts)
 
@@ -102,7 +102,7 @@ Refreshed by **`refresh_bea_gdp.py`** when the API key is present (otherwise ski
 arch -arm64 python3 enrich_governance_csv.py
 ```
 
-runs ACS merge, then (in order): **`refresh_violent_crime_ucr`**, **`refresh_incarceration`**, **`refresh_life_expectancy`**, **`refresh_bea_gdp`** (if `BEA_API_KEY` set), **`refresh_politics_wiki`**, **`refresh_physicians_cdc`**, **`refresh_education_nces`**, **`refresh_sick_leave`**, **`refresh_parental_leave`**, **`refresh_paid_vacation`**, **`refresh_minimum_wage`**, **`refresh_epa_aqi`**.
+runs ACS merge, then (in order): **`refresh_violent_crime_ucr`**, **`refresh_incarceration`**, **`refresh_life_expectancy`**, **`refresh_bea_gdp`**, **`refresh_politics_wiki`**, **`refresh_physicians_cdc`**, **`refresh_education_nces`**, **`refresh_sick_leave`**, **`refresh_parental_leave`**, **`refresh_paid_vacation`**, **`refresh_minimum_wage`**, **`refresh_epa_aqi`**.
 
 **Join key**
 

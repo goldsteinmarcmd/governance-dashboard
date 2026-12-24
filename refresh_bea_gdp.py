@@ -2,8 +2,11 @@
 """
 U.S. Bureau of Economic Analysis (BEA) — **current-dollar GDP** by state (annual).
 
-Requires a free **BEA API User ID** in the environment variable **`BEA_API_KEY`**
-(sign up: https://apps.bea.gov/API/signup/index.cfm).
+Uses the BEA API when a free **BEA API User ID** is set in **`BEA_API_KEY`**
+(sign up: https://apps.bea.gov/API/signup/index.cfm). Without one, it reads the same table
+from BEA's public download, https://apps.bea.gov/regional/zip/SAGDP.zip.
+
+BEA revises recent years every September, so re-run this after each release.
 
 Uses Regional dataset **SAGDP2** (Gross domestic product by state; iTable category **SAGDP2N**),
 LineCode **1** (All industry total), GeoFIPS `SS000` (state SS FIPS padded to 5 digits + 000).
@@ -23,6 +26,8 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+import zipfile
+from io import BytesIO, TextIOWrapper
 from pathlib import Path
 
 from refresh_utils import (
@@ -34,6 +39,7 @@ from refresh_utils import (
 )
 
 BEA_URL = "https://apps.bea.gov/api/data"
+BEA_ZIP_URL = "https://apps.bea.gov/regional/zip/SAGDP.zip"
 # Keep in sync with `governance_sources.GDP_YEAR` and `GDP_DATA_YEAR` in app.py.
 GDP_YEAR_DEFAULT = "2025"
 GDP_YEAR = os.environ.get("BEA_GDP_YEAR", GDP_YEAR_DEFAULT)
@@ -101,22 +107,38 @@ def bea_state_gdp_millions(user_id: str, year: str) -> dict[str, float]:
     return out
 
 
+def bea_download_gdp_millions(year: str) -> dict[str, float]:
+    """The same SAGDP2 line 1 values from BEA's public zip, which needs no key."""
+    req = urllib.request.Request(BEA_ZIP_URL, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        zf = zipfile.ZipFile(BytesIO(resp.read()))
+    name = next(n for n in zf.namelist() if n.startswith("SAGDP2__ALL_AREAS"))
+    out: dict[str, float] = {}
+    with zf.open(name) as f:
+        for row in csv.DictReader(TextIOWrapper(f, encoding="latin-1")):
+            if (row.get("LineCode") or "").strip() != "1" or year not in row:
+                continue
+            try:
+                out[row["GeoName"].replace("*", "").strip()] = float(row[year])
+            except ValueError:
+                continue
+    return out
+
+
 def refresh_path(
     csv_path: Path,
     gdp_col: str | None = None,
     year: str | None = None,
 ) -> int:
     uid = bea_api_user_id()
-    if not uid:
-        raise RuntimeError(
-            "Set BEA_API_KEY (or BEA_API_key) in the environment, .env, or BEA_API_key file; "
-            "see refresh_bea_gdp.py docstring."
-        )
+
+    def fetch(y: str) -> dict[str, float]:
+        return bea_state_gdp_millions(uid, y) if uid else bea_download_gdp_millions(y)
 
     yr = year or GDP_YEAR
-    gdp_by_state = bea_state_gdp_millions(uid, yr)
+    gdp_by_state = fetch(yr)
     if not gdp_by_state and yr != "2024":
-        gdp_by_state = bea_state_gdp_millions(uid, "2024")
+        gdp_by_state = fetch("2024")
         yr = "2024"
     if not gdp_by_state:
         raise RuntimeError(f"BEA returned no state GDP rows for year {yr} (SAGDP2).")

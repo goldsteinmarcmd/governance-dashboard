@@ -74,7 +74,7 @@ After editing `governence_data - Sheet1.csv`:
 python3 enrich_governance_csv.py
 ```
 
-That run refreshes **ACS**, **violent crime**, **incarceration**, **life expectancy**, **BEA GDP** (needs `BEA_API_KEY`), **governors/legislature**, **physicians**, **education funding**, **sick leave**, **AQI**, **EIA residential electricity**, and **DOE LEAD LMI energy burden** columns. Optional env vars: `NCES_FISCAL_YEAR`, `EPA_AQI_YEAR`, `EIA_ELECTRICITY_YEAR`, `EIA_API_KEY`, `LEAD_ENERGY_BURDEN_YEAR` (see `.env.example`).
+That run refreshes **ACS**, **violent crime**, **incarceration**, **life expectancy**, **BEA GDP**, **governors/legislature**, **physicians**, **education funding**, **sick leave**, **AQI**, **EIA residential electricity**, and **DOE LEAD LMI energy burden** columns. Optional env vars: `NCES_FISCAL_YEAR`, `EPA_AQI_YEAR`, `EIA_ELECTRICITY_YEAR`, `EIA_API_KEY`, `LEAD_ENERGY_BURDEN_YEAR` (see `.env.example`).
 
 ## Vision deck (Marp)
 
@@ -107,7 +107,7 @@ Or use the **Marp for VS Code** extension for preview.
 ## Secrets (local only)
 
 - **Never commit** `.env`, `.streamlit/secrets.toml`, or API keys.
-- Optional **BEA GDP refresh**: copy `.env.example` → `.env` and set `BEA_API_KEY` (free [BEA API signup](https://apps.bea.gov/API/signup/index.cfm)). The dashboard runs without it; GDP refresh scripts need it.
+- **BEA GDP refresh** reads BEA's public download and needs no key. To use the BEA API instead, copy `.env.example` → `.env` and set `BEA_API_KEY` (free [BEA API signup](https://apps.bea.gov/API/signup/index.cfm)). BEA revises recent years every September, so re-run `refresh_bea_gdp.py` after each release.
 - See [SECURITY.md](SECURITY.md) for the full checklist.
 
 ## Longer written vision

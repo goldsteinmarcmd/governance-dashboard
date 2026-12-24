@@ -90,7 +90,6 @@ svg text { font-family: var(--body); fill: var(--ink); }
 .timeline h3 { font-size: 1.16rem; margin: 3px 0 6px; }
 .timeline p { font-size: 1.02rem; line-height: 1.45; }
 .timeline a { white-space: nowrap; color: var(--muted); }
-.caveat { border: 2px solid var(--deep); border-radius: 8px; padding: 16px 20px; margin-top: 28px; max-width: 48em; }
 
 .map-controls { margin-top: 20px; flex-wrap: wrap; }
 .explore-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 34px clamp(28px, 4vw, 56px); align-items: start; }
@@ -130,6 +129,5 @@ th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var
   .actions > * { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-#changed { padding-top: 0; }
 .next { margin-top: clamp(48px, 6vw, 80px); }
 @media print { .hero, .deep, .figures { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
