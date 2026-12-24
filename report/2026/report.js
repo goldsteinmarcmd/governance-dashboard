@@ -379,14 +379,14 @@
     const grid = h("div"); grid.style.cssText = `display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:26px ${gap}px`;
     box.replaceChildren(grid);
     [["unins", 0, 18, 6, "%", "lower is better"], ["child", 5, 27, 5, "%", "lower is better"], ["life", 72, 82, 5, "", "higher is better"],
-      ["crime", 0, 760, 200, "", "per 100,000 people, lower is better", "Violent crimes"]].forEach(([key, lo, hi, tick, unit, way, title]) => {
+      ["prison", 0, 1000, 250, "", "per 100,000 people, lower is better", "In prison or jail"]].forEach(([key, lo, hi, tick, unit, way, title]) => {
       const cell = h("div"), H = 270, w = (full - gap * (cols - 1)) / cols;
       cell.append(h("h3", "", title || M[key].label), h("p", "note", way)); grid.append(cell);
       const svg = el("svg", { viewBox: `0 0 ${w} ${H}`, height: H, role: "img", "aria-label": `${M[key].label} by number of protections. See the table below for values.` }, cell);
       const X = (n) => 46 + ((w - 50) / 5) * (n + 0.5), Y = scale(lo, hi, H - 40, 12), pts = [];
       for (let v = Math.ceil(lo / tick) * tick; v <= hi; v += tick) {
         el("line", { x1: 36, x2: w, y1: Y(v), y2: Y(v), stroke: C.line }, svg);
-        label(svg, 30, Y(v) + 5, v + unit, { anchor: "end", fill: C.muted });
+        label(svg, 30, Y(v) + 5, v.toLocaleString("en-US") + unit, { anchor: "end", fill: C.muted });
       }
       for (let n = 0; n <= 4; n++) {
         const g = S.filter((s) => s.n === n), mid = middle(g.map((s) => s.v[key]));

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | Reasonable Future</title>
+<style>
+  body { margin: 0; color: #1a1c20; background: #fff; font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 42em; margin: 0 auto; padding: 40px 20px 120px; }
+  h1 { font-size: 2.2rem; line-height: 1.15; margin: 24px 0 12px; } h2 { font-size: 1.3rem; margin: 32px 0 8px; }
+  a { color: inherit; } li { margin-bottom: 6px; }
+  button { min-height: 44px; padding: 0 16px; margin: 0 8px 8px 0; font: inherit; font-weight: 700; border: 2px solid #1b1d22; border-radius: 6px; background: #fff; color: #1b1d22; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="2026/">Back to the 2026 report</a></p>
+  <h1>Privacy</h1>
+  <p>This site counts visits only if you click Accept. There are no ads, and we don’t sell data. If you decline, nothing is sent and only your choice is saved, in your browser.</p>
+
+  <h2>What is recorded if you accept</h2>
+  <ul>
+    <li>The page address, including the state you picked, and the site or campaign link that brought you here</li>
+    <li>When you visit, how long the page is open, and which buttons and links you click</li>
+    <li>Your type of device, browser and operating system</li>
+    <li>Your country, worked out from your IP address. The address itself is not stored</li>
+    <li>A random ID kept in your browser, so that repeat visits aren’t counted as new people</li>
+  </ul>
+  <p>The records go to our own analytics service, which runs on Google Cloud in Europe. We don’t use Google Analytics.</p>
+
+  <h2>Your choice</h2>
+  <p id="choice" role="status"></p>
+  <p><button type="button" id="accept">Accept</button><button type="button" id="decline">Decline and delete my ID</button></p>
+
+  <h2>Other services</h2>
+  <p>GitHub hosts this site and sees the requests your browser makes. The full dashboard also loads fonts from Google and its chart library from Plotly.</p>
+
+  <h2>Questions</h2>
+  <p><a href="https://github.com/goldsteinmarcmd/governance-dashboard/issues">Open an issue on GitHub</a>.</p>
+</main>
+<script src="analytics.js" data-banner="off"></script>
+<script>
+  const say = () => {
+    const c = window.siteAnalytics?.getConsent();
+    document.getElementById("choice").textContent = c === "granted" ? "You accepted. Your visits are counted." : c === "denied" ? "You declined. Nothing is sent." : "You haven’t chosen yet, so nothing is sent.";
+  };
+  document.getElementById("accept").addEventListener("click", () => { window.siteAnalytics?.setConsent("granted"); say(); });
+  document.getElementById("decline").addEventListener("click", () => { window.siteAnalytics?.setConsent("denied"); say(); });
+  document.addEventListener("click", () => setTimeout(say));
+  say();
+</script>
+</body>
+</html>
