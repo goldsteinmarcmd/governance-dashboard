@@ -330,6 +330,7 @@ def protections(data, v) -> Card:
 
 
 MORE_IS_BETTER = "The more protections a state gives, the better the outcomes are"
+BY_PARTY = "States run by Democrats protect people more, and get better results"  # only where the charts show party
 # Same measures, ranges and grid lines as the chart on the page (together() in report.js).
 OUTCOMES = (
     ("unins", "No health insurance", "lower is better", 0, 18, 6, "%"),
@@ -367,7 +368,7 @@ def outcome(c: Card, data, x, y, w, h, spec, size, ground, preview=False, counts
 
 def outcomes(data, v) -> Card:
     c = Card(1080, 1350, WHITE)
-    y = top(c, MORE_IS_BETTER, 56, INK, 156)
+    y = top(c, BY_PARTY, 48, INK, 152)
     party_key(c, data, 64, y + 4, 27)
     y += 74
     for i, spec in enumerate(OUTCOMES):
@@ -381,7 +382,7 @@ def outcomes_wide(data, v) -> Card:
     """Link preview: words on the left, charts on the right. Reddit trims about 40 pixels from each side."""
     c, side, panel, right = Card(1200, 630, WHITE), 76, 400, 1120
     c.box(0, 0, panel, 630, GOLD)
-    c.para(side, 62, MORE_IS_BETTER, 40, panel - side - 20, INK, 800, True, 1.08)
+    c.para(side, 62, BY_PARTY, 40, panel - side - 20, INK, 800, True, 1.08)
     c.text(side, 286, "Protections counted", 21, INK, 700)
     for i, line in enumerate(("Medicaid expansion", "Paid sick leave", "Paid parental leave", "Minimum wage above $7.25")):
         c.text(side, 313 + i * 27, line, 21)
@@ -555,7 +556,7 @@ def _save_state(job) -> None:
 
 def write_cards(data, values, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    outcomes_wide(data, values).save(out / "protections-preview.png")
+    outcomes_wide(data, values).save(out / "report-preview.png")
     for i, draw in enumerate((cover, medicaid, wages, children, energy, protections, education, crime, prison, poverty, funding, outcomes), start=1):
         draw(data, values).save(out / f"post-{i}-{draw.__name__}.png")
     with ProcessPoolExecutor() as pool:
