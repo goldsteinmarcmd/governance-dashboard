@@ -238,7 +238,6 @@ def facts(data: dict) -> dict[str, str]:
     floor = [s for s in st if s["v"]["wage"] == FEDERAL_MIN_WAGE]
     fifteen = [s for s in st if s["v"]["wage"] >= 15]
     all4, none = [s for s in st if s["n"] == 4], [s for s in st if s["n"] == 0]
-    renters = sorted((s for s in st if s["v"]["rent"] > 50), key=lambda s: -s["v"]["rent"])
     kids20 = [s for s in st if s["v"]["child"] >= 20]
     u_lo, u_hi = ends("unins")
     c_lo, c_hi = ends("child")
@@ -250,6 +249,9 @@ def facts(data: dict) -> dict[str, str]:
     la = by["LA"]
     if not all(s["v"]["child"] > s["v"]["pov"] for s in st):
         raise SystemExit("The 'in every state' child poverty headline is no longer true; rewrite it.")
+    crime_by_n = [med("crime", [s for s in st if s["n"] == n]) for n in range(5)]
+    if not (crime_by_n[4] < crime_by_n[0] and min(crime_by_n) == crime_by_n[1] and max(crime_by_n) == crime_by_n[3]):
+        raise SystemExit("The violent crime text about states with none, one, three and four protections is no longer true; rewrite it.")
     if not med("rent", all4) > med("rent", none):
         raise SystemExit("The 'except rent' finding is no longer true; rewrite that section.")
     if any(s["p"]["med"] for s in none):
@@ -313,7 +315,7 @@ def facts(data: dict) -> dict[str, str]:
         "LA_E": fmt("pct1", la["v"]["energy"]), "LA_E_RANK": str(1 + e_order.index(la)),
         "E_TOP": e_order[0]["name"], "E_TOP_V": fmt("pct1", e_order[0]["v"]["energy"]),
         "E_2": e_order[1]["name"], "E_2_V": fmt("pct1", e_order[1]["v"]["energy"]),
-        "RENT_N": words(len(renters)), "RENT_TOP": renters[0]["name"], "RENT_TOP_V": fmt("pct", renters[0]["v"]["rent"]),
+        "G_V0": fmt("n0", crime_by_n[0]), "G_V4": fmt("n0", crime_by_n[4]),
         "RENT_0": fmt("pct", med("rent", none)), "RENT_4": fmt("pct", med("rent", all4)),
         "INC_0": f"${med('income', none):,.0f}", "INC_4": f"${med('income', all4):,.0f}",
         "G_U0": fmt("pct", med("unins", none)), "G_U4": fmt("pct", med("unins", all4)),
