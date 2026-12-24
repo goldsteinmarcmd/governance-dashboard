@@ -162,8 +162,6 @@ Images: `cards/tx.png` (portrait) and `cards/tx-wide.png` (landscape). The numbe
 > - The ten states that didn't expand Medicaid have 28% of the population and 42% of the uninsured.
 > - Child poverty is higher than overall poverty in all 50 states. Eight states are at 20% or more.
 > - Cheap electricity doesn't mean a light energy burden. Louisiana pays 12.5¢ per kWh and lower-income households there spend 8.6% of income on energy. Hawaii pays 40.4¢ and spends 5.5%.
-> - Rent goes the other way. In 19 states more than half of renters spend 30% or more of their income on it, and the states with all four protections are slightly worse than those with none.
->
 > - Violent crime fell in 45 states in 2025. The ten states with the highest incarceration rates have more violent crime than the ten with the lowest: 347 against 210 per 100,000 for the middle state.
 > - At least 84% of adults finished high school in every state, but the share with a bachelor's degree runs from 24% in West Virginia to 47% in Massachusetts.
 >

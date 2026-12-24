@@ -85,8 +85,6 @@ METRICS = (
      "https://data.census.gov/table/ACSST5Y2024.S1501"),
     ("pov", "Poverty Rate", "People in poverty", "pct", "low", ACS_PERIOD, "Census ACS B17001",
      "https://data.census.gov/table/ACSDT5Y2024.B17001"),
-    ("rent", "Rent burden 30", "Renters paying 30%+ of income", "pct", "low", ACS_PERIOD, "Census ACS B25070",
-     "https://data.census.gov/table/ACSDT5Y2024.B25070"),
     ("power", "Residential electricity price", "Price of electricity", "cents", "low", EIA_ELECTRICITY_YEAR,
      "EIA Form 861", "https://www.eia.gov/electricity/state/"),
     ("school", "With a High School", "Adults who finished high school", "pct", "high", ACS_PERIOD, "Census ACS S1501",
@@ -440,7 +438,11 @@ def main() -> None:
     for f in (SRC / "fonts").iterdir():
         if f.suffix in (".woff2", ".txt"):
             shutil.copy(f, OUT / "fonts" / f.name)
-    shutil.copy(CSV_PATH, OUT / "state-data.csv")
+    with CSV_PATH.open(newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.reader(f))
+    keep = [i for i, name in enumerate(rows[0]) if not name.startswith("Rent burden")]  # rent is not part of this site
+    with (OUT / "state-data.csv").open("w", newline="", encoding="utf-8") as f:
+        csv.writer(f, lineterminator="\n").writerows([r[i] for i in keep] for r in rows)
     for name in ("analytics.js", "privacy.html"):
         shutil.copy(HERE / "site" / name, OUT.parent / name)
     write_state_pages(data)

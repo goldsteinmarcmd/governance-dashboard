@@ -55,7 +55,6 @@ TABLE_COLUMNS = [
     "Minimum Wage (2026 $/hr)",
     EIA_ELECTRICITY_PRICE_COLUMN,
     "LMI energy burden (LEAD 2022, % income, AMI <80%)",
-    "Rent burden 30%+ ACS (2024 5-year, % renter HH)",
     "Child poverty rate ACS (2024 5-year, % under 18)",
 ]
 
@@ -110,7 +109,7 @@ def _json_num(v: object) -> float | None:
 
 
 def panel_payload(df: pd.DataFrame) -> dict:
-    metrics = metric_defs(df)
+    metrics = [m for m in metric_defs(df) if m[0] not in ("_rent30", "_rent50")]  # rent is not part of this site
     metric_keys = [m[0] for m in metrics]
     rows = []
     for _, r in df.iterrows():
@@ -140,7 +139,6 @@ def panel_payload(df: pd.DataFrame) -> dict:
             "_poverty_pct",
             "_uninsured_pct",
             "_child_pov_pct",
-            "_rent30",
             "_le",
             "_violent_per_100k",
             "_median_income",
@@ -201,7 +199,7 @@ INDEX_HTML = """<!DOCTYPE html>
     <div class="brand-block">
       <p class="eyebrow">Reasonable Future · evidence layer</p>
       <h1>Governance dashboard</h1>
-      <p class="lede">Same yardstick across all 50 states — policy, poverty, health, housing, energy, and more.</p>
+      <p class="lede">Same yardstick across all 50 states — policy, poverty, health, energy, and more.</p>
     </div>
     <div class="header-actions">
       <a class="btn primary" href="2026/">Read the 2026 report</a>
