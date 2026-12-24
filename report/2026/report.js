@@ -348,28 +348,28 @@
     x: { key: "power", range: [10, 45], ticks: [10, 20, 30, 40], unit: "¢", name: "Electricity price per kWh" },
     y: { key: "energy", range: [3, 11.3], ticks: [4, 6, 8, 10], unit: "%", name: "Share of income spent on energy" },
     put: { HI: [0, -14, "end"], LA: [22, -13, "end"], ME: [12, 5, "start"], CA: [0, 24, "middle"], WA: [0, 24, "middle"] },
-    more: { VT: [-12, 5, "end"], MA: [12, -8, "start"] }, ground: "#fff",
+    more: { VT: [-12, 5, "end"], MA: [12, -8, "start"] }, ground: "#f3f4f6",
     lines: (p) => [show("energy", p.s.v.energy) + " of income on energy", show("power", p.s.v.power)],
   });
   const poverty = () => scatter("chart-poverty", "Child poverty rate against violent crime rate for each state.", {
     x: { key: "child", range: [6, 28], ticks: [10, 15, 20, 25], unit: "%", name: "Children in poverty" },
     y: { key: "crime", range: [50, 780], ticks: [200, 400, 600], unit: "", name: "Violent crimes per 100,000" },
     put: { AK: [12, 5, "start"], NM: [-12, 5, "end"], LA: [0, 24, "middle"], MS: [0, 24, "middle"], NH: [0, 24, "middle"] },
-    more: { ME: [0, 24, "middle"], AR: [0, -14, "middle"], TN: [0, -14, "middle"], CO: [0, -14, "middle"], UT: [0, -14, "middle"], KY: [0, 24, "middle"] }, ground: "#f3f4f6",
+    more: { ME: [0, 24, "middle"], AR: [0, -14, "middle"], TN: [0, -14, "middle"], CO: [0, -14, "middle"], UT: [0, -14, "middle"], KY: [0, 24, "middle"] }, ground: "#fff",
     lines: (p) => [show("child", p.s.v.child) + " of children in poverty", `${show("crime", p.s.v.crime)} violent crimes per 100,000`],
   });
   const funding = () => scatter("chart-funding", "School funding per person under 25 against poverty rate for each state.", {
     x: { key: "fund", range: [5000, 15200], ticks: [6000, 8000, 10000, 12000, 14000], unit: "$", name: "School funding per person under 25" },
     y: { key: "pov", range: [6, 20], ticks: [8, 12, 16, 20], unit: "%", name: "People in poverty" },
     put: { NY: [0, -14, "end"], NJ: [0, 24, "end"], ID: [0, 24, "middle"], MS: [0, 24, "middle"], LA: [12, 5, "start"], NH: [12, 5, "start"] },
-    more: { NM: [12, 5, "start"], UT: [0, 24, "middle"], AK: [0, 24, "middle"], CT: [0, -14, "middle"], WV: [12, 5, "start"] }, ground: "#fff",
+    more: { NM: [12, 5, "start"], UT: [0, 24, "middle"], AK: [0, 24, "middle"], CT: [0, -14, "middle"], WV: [12, 5, "start"] }, ground: "#f3f4f6",
     lines: (p) => [show("fund", p.s.v.fund) + " per person under 25", show("pov", p.s.v.pov) + " of people in poverty"],
   });
   const prison = () => scatter("chart-prison", "Incarceration rate against violent crime rate for each state.", {
     x: { key: "prison", range: [150, 1000], ticks: [200, 400, 600, 800, 1000], unit: "", name: "People in prison or jail per 100,000" },
     y: { key: "crime", range: [50, 780], ticks: [200, 400, 600], unit: "", name: "Violent crimes per 100,000" },
     put: { AK: [12, 5, "start"], NM: [12, 5, "start"], LA: [0, 24, "middle"], MS: [0, 24, "middle"], ME: [0, 24, "middle"], MA: [0, -14, "middle"] },
-    more: { AR: [0, -14, "middle"], TN: [0, -14, "middle"], CA: [0, -14, "middle"], WY: [0, 24, "middle"], KY: [0, 24, "middle"] }, ground: "#f3f4f6",
+    more: { AR: [0, -14, "middle"], TN: [0, -14, "middle"], CA: [0, -14, "middle"], WY: [0, 24, "middle"], KY: [0, 24, "middle"] }, ground: "#fff",
     lines: (p) => [`${show("prison", p.s.v.prison)} in prison or jail per 100,000`, `${show("crime", p.s.v.crime)} violent crimes per 100,000`],
   });
 
