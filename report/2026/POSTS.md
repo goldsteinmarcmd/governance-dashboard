@@ -73,9 +73,9 @@ Alt text: Child poverty compared with overall poverty for the eight highest and 
 
 Alt text: Scatter plot of electricity price against the share of income that lower-income households spend on energy. Louisiana pays 12.5 cents per kilowatt-hour and spends 8.6%. Hawaii pays 40.4 cents and spends 5.5%. Maine has the heaviest burden at 10.7%.
 
-## 6. The exception: `post-6-rent.png`
+## 6. All four or none: `post-6-protections.png`
 
-> States with all four protections have fewer uninsured people, fewer poor children and longer lives.
+> States with all four protections have fewer uninsured people, fewer poor children, longer lives and less violent crime than states with none.
 >
 > Rent is the exception. In the typical state with all four, 52% of renters spend 30% or more of their income on it, against 49% in states with none.
 >
@@ -83,7 +83,9 @@ Alt text: Scatter plot of electricity price against the share of income that low
 >
 > https://goldsteinmarcmd.github.io/governance-dashboard/2026/
 
-Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Renters paying 30% or more of income: 48.8% and 51.8%.
+Alt text: Table comparing the middle state with none of the four protections and the middle state with all four. No health insurance: 10.0% and 5.9%. Children in poverty: 18.7% and 13.0%. Life expectancy: 77.4 and 80.3 years. Violent crimes per 100,000 people: 345 and 284.
+
+If someone points out that violent crime doesn't fall with each added protection: they're right. It's lowest in states with one protection (237) and highest in states with three (368). The report says so.
 
 ## 7. Education: `post-7-education.png`
 
