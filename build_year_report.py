@@ -376,9 +376,9 @@ STATE_PAGE = """<!DOCTYPE html>
 <title>{name}, end of 2026</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}{code}/">
-<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48 64x64">
-<link rel="icon" href="../../icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="../../icon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{name}: {n} of 4 basic protections, end of 2026">
 <meta property="og:description" content="{desc}">
