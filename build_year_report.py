@@ -376,6 +376,9 @@ STATE_PAGE = """<!DOCTYPE html>
 <title>{name}, end of 2026</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}{code}/">
+<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="../../icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{name}: {n} of 4 basic protections, end of 2026">
 <meta property="og:description" content="{desc}">
@@ -419,6 +422,7 @@ def inline(page: str) -> str:
     js = (SRC / "report.js").read_text(encoding="utf-8")
     page = page.replace('<link rel="stylesheet" href="report.css">', f"<style>{css}</style>")
     page = re.sub(r'<script src="../analytics.js"[^>]*></script>\n?', "", page)
+    page = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?', "", page)
     return page.replace('<script src="report.js"></script>', f"<script>{js}</script>")
 
 
@@ -449,8 +453,7 @@ def main() -> None:
     keep = [i for i, name in enumerate(rows[0]) if not name.startswith("Rent burden")]  # rent is not part of this site
     with (OUT / "state-data.csv").open("w", newline="", encoding="utf-8") as f:
         csv.writer(f, lineterminator="\n").writerows([r[i] for i in keep] for r in rows)
-    for name in ("analytics.js", "privacy.html"):
-        shutil.copy(HERE / "site" / name, OUT.parent / name)
+    shutil.copytree(HERE / "site", OUT.parent, dirs_exist_ok=True)
     write_state_pages(data)
     if not args.no_cards:
         from report_cards import write_cards
