@@ -188,6 +188,9 @@ HOME_HTML = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reasonable Future report 2026</title>
 <link rel="canonical" href="{SITE_ROOT}2026/">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="States run by Democrats protect people more, and get better results">
 <meta property="og:description" content="How all 50 states compare on health, poverty, wages, crime and more. Read the 2026 report and check your state.">
@@ -213,6 +216,9 @@ INDEX_HTML = """<!DOCTYPE html>
   <title>Governance dashboard</title>
   <meta name="description" content="State-level governance and outcomes explorer — Reasonable Future evidence layer." />
   <link rel="canonical" href="{SITE_ROOT}dashboard/" />
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+  <link rel="icon" href="../icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -770,8 +776,7 @@ def write_site(payload: dict) -> None:
         (folder / "index.html").write_text(page.replace("{SITE_ROOT}", REPORT_URL.removesuffix("2026/")), encoding="utf-8")
     (assets / "styles.css").write_text(STYLES_CSS, encoding="utf-8")
     (assets / "app.js").write_text(APP_JS, encoding="utf-8")
-    for name in ("analytics.js", "privacy.html"):
-        shutil.copy(Path(__file__).resolve().parent / "site" / name, OUT_DIR / name)
+    shutil.copytree(HERE / "site", OUT_DIR, dirs_exist_ok=True)
     (data_dir / "panel.json").write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",

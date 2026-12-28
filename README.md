@@ -94,6 +94,7 @@ Or use the **Marp for VS Code** extension for preview.
 | `.github/workflows/deploy-pages.yml` | Checks the data, builds both pages, deploys on push to `main` |
 | `check_data.py` | Data checks; a failure blocks the deploy |
 | `build_year_report.py`, `report_cards.py`, `report/2026/` | The 2026 report and its share cards |
+| `site/` | Files copied to the site root as they are: browser tab icons, analytics script, privacy page |
 | `governence_data - Sheet1.csv` | Editable source |
 | `governence_data_enriched_acs2022.csv` | Source + ACS columns |
 | `build_lead_state_burden_cache.py` | One-time/rebuild LEAD state burden cache (OpenEI downloads) |
