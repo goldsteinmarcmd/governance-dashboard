@@ -48,7 +48,7 @@
 <script>
   const say = () => {
     const c = window.siteAnalytics?.getConsent();
-    document.getElementById("choice").textContent = c === "granted" ? "You accepted. Your visits are counted." : c === "denied" ? "You declined. Nothing is sent." : "You haven’t chosen yet, so nothing is sent.";
+    document.getElementById("choice").textContent = c === "granted" ? "You accepted. Your visits are counted." : c === "denied" ? "You declined. Nothing is sent." : c === "outdated" ? "You accepted an earlier version of this notice. Nothing is sent unless you accept this one." : "You haven’t chosen yet, so nothing is sent.";
   };
   document.getElementById("accept").addEventListener("click", () => { window.siteAnalytics?.setConsent("granted"); say(); });
   document.getElementById("decline").addEventListener("click", () => { window.siteAnalytics?.setConsent("denied"); say(); });

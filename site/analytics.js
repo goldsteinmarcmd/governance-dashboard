@@ -48,6 +48,14 @@
     set: (name, value) => { try { localStorage.setItem(key(name), value); } catch { /* private mode */ } },
     drop: (name) => { try { localStorage.removeItem(key(name)); } catch { /* private mode */ } },
   };
+  // Raise the number when privacy.html lists something new. An accept is stored with the number it was
+  // given for, so everyone who accepted an earlier notice is asked again, and nothing is sent until then.
+  const NOTICE = 2;
+  const GRANTED = `granted-${NOTICE}`;
+  const consent = () => {
+    const saved = store.get("consent");
+    return saved === GRANTED ? "granted" : saved?.startsWith("granted") ? "outdated" : saved;
+  };
   const uuid = () => crypto.randomUUID?.() ||
     "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
       const r = (Math.random() * 16) | 0;
@@ -74,7 +82,7 @@
   };
 
   const track = (name, params = {}) => {
-    if (store.get("consent") !== "granted") return;
+    if (consent() !== "granted") return;
     const now = Date.now();
     let client = store.get("cid"), session = store.get("sid");
     if (!client) store.set("cid", (client = uuid()));
@@ -99,7 +107,7 @@
   const SECTIONS = "section, header, footer, nav";
   const sectionName = (el) => (el.id || el.getAttribute("aria-label") || el.tagName.toLowerCase()).slice(0, 120);
   const reportSection = (name) => {
-    if (store.get("consent") !== "granted") return;
+    if (consent() !== "granted") return;
     let seen = null;
     try { seen = JSON.parse(store.get("seen")); } catch { /* damaged */ }
     const sameVisit = seen?.sid === store.get("sid") && Date.now() - Number(store.get("sid_ts") || 0) <= SESSION_MS;
@@ -126,18 +134,18 @@
   };
   const watchSections = () => {
     stopWatching();
-    if (!observer || store.get("consent") !== "granted" || document.visibilityState === "hidden") return;
+    if (!observer || consent() !== "granted" || document.visibilityState === "hidden") return;
     document.querySelectorAll(SECTIONS).forEach((el) => observer.observe(el));
   };
 
   const setConsent = (value) => {
-    store.set("consent", value);
+    store.set("consent", value === "granted" ? GRANTED : value);
     banner?.remove();
     banner = null;
     if (value === "granted") { visibleSince = Date.now(); track("page_view"); watchSections(); }
     else { stopWatching(); ["cid", "sid", "sid_ts", "seen"].forEach(store.drop); }
   };
-  window.siteAnalytics = { setConsent, getConsent: () => store.get("consent") };
+  window.siteAnalytics = { setConsent, getConsent: consent };
 
   const ask = () => {
     const style = document.createElement("style");
@@ -154,7 +162,9 @@
     banner.id = "consent-banner";
     banner.setAttribute("role", "region");
     banner.setAttribute("aria-label", "Analytics choice");
-    banner.innerHTML = `<p>Can we count your visit? No ads, and we don’t sell data. <a href="${PRIVACY_URL}">Privacy</a></p>
+    const question = consent() === "outdated"
+      ? "We now also record which sections you see. Can we still count your visits?" : "Can we count your visit?";
+    banner.innerHTML = `<p>${question} No ads, and we don’t sell data. <a href="${PRIVACY_URL}">Privacy</a></p>
       <div><button type="button" data-consent="denied">Decline</button><button type="button" data-consent="granted">Accept</button></div>`;
     banner.addEventListener("click", (e) => {
       const button = e.target.closest("[data-consent]");
@@ -204,6 +214,6 @@
   addEventListener("pagehide", flush);
   addEventListener("pageshow", (e) => { if (e.persisted) { visibleSince = Date.now(); watchSections(); } });
 
-  if (store.get("consent") === "granted") { track("page_view"); watchSections(); }
-  else if (BANNER && store.get("consent") !== "denied") ask();
+  if (consent() === "granted") { track("page_view"); watchSections(); }
+  else if (BANNER && consent() !== "denied") ask();
 })();
