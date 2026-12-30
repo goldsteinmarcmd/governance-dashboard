@@ -25,6 +25,7 @@
   <ul>
     <li>The page address, including the state you picked, and the site or campaign link that brought you here</li>
     <li>When you visit and how long the page is on your screen</li>
+    <li>Which sections of the page are on your screen for a second or more</li>
     <li>Where on the page you click, including buttons, links, charts and text</li>
     <li>Your type of device, browser and operating system, and how wide your browser window is</li>
     <li>Your country, worked out from your IP address. The address itself is not stored</li>
@@ -47,7 +48,7 @@
 <script>
   const say = () => {
     const c = window.siteAnalytics?.getConsent();
-    document.getElementById("choice").textContent = c === "granted" ? "You accepted. Your visits are counted." : c === "denied" ? "You declined. Nothing is sent." : "You haven’t chosen yet, so nothing is sent.";
+    document.getElementById("choice").textContent = c === "granted" ? "You accepted. Your visits are counted." : c === "denied" ? "You declined. Nothing is sent." : c === "outdated" ? "You accepted an earlier version of this notice. Nothing is sent unless you accept this one." : "You haven’t chosen yet, so nothing is sent.";
   };
   document.getElementById("accept").addEventListener("click", () => { window.siteAnalytics?.setConsent("granted"); say(); });
   document.getElementById("decline").addEventListener("click", () => { window.siteAnalytics?.setConsent("denied"); say(); });
