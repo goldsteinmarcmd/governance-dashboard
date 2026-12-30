@@ -1,7 +1,8 @@
 /* First-party analytics for the shared TerryTime collector, off until the visitor accepts.
-   Sends page_view, session_start, user_engagement and click: the same standard events, field
+   Sends page_view, session_start, user_engagement, click and section_view, with the same field
    names and storage keys as the collector's other sites. The collector only accepts a SITE_ID
-   listed in its ALLOWED_SITE_IDS, and ignores the rest without the page noticing. */
+   listed in its ALLOWED_SITE_IDS and an event in its ALLOWED_EVENTS, and ignores the rest
+   without the page noticing. */
 (() => {
   const COLLECT_URL = "https://terrytime-xytglqjhja-ew.a.run.app/collect";
   const SITE_ID = "reasonablefuture";
@@ -93,12 +94,48 @@
     track("user_engagement", { engagement_ms: Math.round(ms) });
   };
 
+  // Which sections were read, not only clicked. Each is sent once per visit, after half of it (or
+  // a screenful, if it is taller than that) has stayed on screen for a second.
+  const SECTIONS = "section, header, footer, nav";
+  const sectionName = (el) => (el.id || el.getAttribute("aria-label") || el.tagName.toLowerCase()).slice(0, 120);
+  const reportSection = (name) => {
+    if (store.get("consent") !== "granted") return;
+    let seen = null;
+    try { seen = JSON.parse(store.get("seen")); } catch { /* damaged */ }
+    const sameVisit = seen?.sid === store.get("sid") && Date.now() - Number(store.get("sid_ts") || 0) <= SESSION_MS;
+    const names = sameVisit ? seen.names : [];
+    if (names.includes(name)) return;
+    track("section_view", { section: name });
+    store.set("seen", JSON.stringify({ sid: store.get("sid"), names: [...names, name] }));
+  };
+  const timers = new Map();
+  // The browser only calls back when the visible share crosses a threshold, so use many: a very tall
+  // section fills the screen at a small share of its height.
+  const observer = window.IntersectionObserver && new IntersectionObserver((entries) => {
+    for (const { target, intersectionRect: shown, boundingClientRect: whole, rootBounds } of entries) {
+      const screen = rootBounds?.height || innerHeight;
+      const inView = shown.height > 0 && shown.height >= Math.min(whole.height / 2, screen * 0.9);
+      if (inView && !timers.has(target)) timers.set(target, setTimeout(reportSection, 1000, sectionName(target)));
+      if (!inView) { clearTimeout(timers.get(target)); timers.delete(target); }
+    }
+  }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) });
+  const stopWatching = () => {
+    observer?.disconnect();
+    timers.forEach((timer) => clearTimeout(timer));
+    timers.clear();
+  };
+  const watchSections = () => {
+    stopWatching();
+    if (!observer || store.get("consent") !== "granted" || document.visibilityState === "hidden") return;
+    document.querySelectorAll(SECTIONS).forEach((el) => observer.observe(el));
+  };
+
   const setConsent = (value) => {
     store.set("consent", value);
     banner?.remove();
     banner = null;
-    if (value === "granted") { visibleSince = Date.now(); track("page_view"); }
-    else ["cid", "sid", "sid_ts"].forEach(store.drop);
+    if (value === "granted") { visibleSince = Date.now(); track("page_view"); watchSections(); }
+    else { stopWatching(); ["cid", "sid", "sid_ts", "seen"].forEach(store.drop); }
   };
   window.siteAnalytics = { setConsent, getConsent: () => store.get("consent") };
 
@@ -140,14 +177,14 @@
     let box = e.target;
     while (box.ownerSVGElement) box = box.ownerSVGElement;
     const control = e.target.closest("a, button, input, select, summary, label, [role='button']");
-    const section = e.target.closest("section, header, footer, nav");
+    const section = e.target.closest(SECTIONS);
     let host = "";
     if (control?.href) try { const u = new URL(control.href, location.href); if (u.origin !== location.origin) host = u.hostname; } catch { /* bad link */ }
     const words = [...box.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim());
     const params = {
       target: (control ? nameOf(control.control || control) : box.matches("svg, canvas, img") ? "(chart or image)" : words ? "(text)" : "(blank space)").slice(0, 120),
       outbound_host: host,
-      section: section ? (section.id || section.getAttribute("aria-label") || section.tagName.toLowerCase()).slice(0, 120) : "",
+      section: section ? sectionName(section) : "",
     };
     const r = box.getBoundingClientRect();
     // Pressing Enter on a link or button raises a click with no position.
@@ -161,12 +198,12 @@
   document.addEventListener("click", onClick, true);
   document.addEventListener("auxclick", (e) => { if (e.button === 1) onClick(e); }, true);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flush();
-    else visibleSince = Date.now();
+    if (document.visibilityState === "hidden") { flush(); stopWatching(); }
+    else { visibleSince = Date.now(); watchSections(); }
   });
   addEventListener("pagehide", flush);
-  addEventListener("pageshow", (e) => { if (e.persisted) visibleSince = Date.now(); });
+  addEventListener("pageshow", (e) => { if (e.persisted) { visibleSince = Date.now(); watchSections(); } });
 
-  if (store.get("consent") === "granted") track("page_view");
+  if (store.get("consent") === "granted") { track("page_view"); watchSections(); }
   else if (BANNER && store.get("consent") !== "denied") ask();
 })();
